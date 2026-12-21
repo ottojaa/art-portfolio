@@ -1,0 +1,55 @@
+services:
+  art-portfolio:
+    build: .
+    container_name: art-portfolio
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-art_user}:${POSTGRES_PASSWORD:-art_password}@postgres:5432/${POSTGRES_DB:-art_portfolio}
+      AUTH_SECRET: ${AUTH_SECRET:-change-this-with-openssl-rand-base64-32}
+      AUTH_TRUST_HOST: ${AUTH_TRUST_HOST:-true}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-artist@example.com}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      UPLOAD_DIR: ${UPLOAD_DIR:-public/uploads}
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./public/uploads:/app/public/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: builder
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-art_user}:${POSTGRES_PASSWORD:-art_password}@postgres:5432/${POSTGRES_DB:-art_portfolio}
+    command: pnpm db:migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: art-portfolio-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-art_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-art_password}
+      POSTGRES_DB: ${POSTGRES_DB:-art_portfolio}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-art_user} -d ${POSTGRES_DB:-art_portfolio}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

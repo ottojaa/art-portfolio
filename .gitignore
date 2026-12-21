@@ -1,0 +1,12 @@
+.next
+node_modules
+.pnpm-home
+.pnpm-store
+dist
+coverage
+tsconfig.tsbuildinfo
+.env
+.env.local
+.env.production
+public/uploads/*
+!public/uploads/.gitkeep
