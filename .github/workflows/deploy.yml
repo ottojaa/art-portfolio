@@ -1,8 +1,7 @@
 name: Deploy
 
+# Manual only until the server is set up; merges to main must not deploy yet.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
