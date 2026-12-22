@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WorksView } from "@/components/site/page-views";
+import { WorksView } from "@/components/site/works-view";
 import { publicPage } from "@/lib/auth/guard";
 import { t } from "@/lib/labels";
 import { pageMetadata } from "@/lib/public/metadata";
