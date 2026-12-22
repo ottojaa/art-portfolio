@@ -1,26 +1,33 @@
 import { Kysely, PostgresDialect } from "kysely";
-import { Pool } from "pg";
-import type { Database } from "./types";
+import pg from "pg";
+import type { Database } from "./schema";
 
-const globalForDb = globalThis as typeof globalThis & {
-  artPortfolioDb?: Kysely<Database>;
-};
+export type Db = Kysely<Database>;
 
-const defaultDevelopmentDatabaseUrl = "postgresql://art_user:art_password@localhost:5433/art_portfolio";
-const connectionString =
-  process.env.DATABASE_URL ?? (process.env.NODE_ENV === "production" ? undefined : defaultDevelopmentDatabaseUrl);
+const holder = globalThis as typeof globalThis & { artPortfolioDb?: Db };
 
-export const db =
-  globalForDb.artPortfolioDb ??
-  new Kysely<Database>({
-    dialect: new PostgresDialect({
-      pool: new Pool({
-        connectionString,
-        max: 10
-      })
-    })
+/** Opens a Kysely instance on a real Postgres (or the dev server's PGlite socket) through `pg`. */
+export function connectPostgres(connectionString: string, max = 10): Db {
+  return new Kysely<Database>({
+    dialect: new PostgresDialect({ pool: new pg.Pool({ connectionString, max }) })
   });
+}
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.artPortfolioDb = db;
+/**
+ * The app's database. Production and `pnpm start` need DATABASE_URL; `pnpm dev` sets it to the in-process
+ * PGlite it starts. Tests and scripts install their own instance with `installDb`.
+ */
+export function db(): Db {
+  if (!holder.artPortfolioDb) {
+    const url = process.env.DATABASE_URL;
+    if (!url) {
+      throw new Error("DATABASE_URL is not set. Start the dev server with `pnpm dev`, which provides a local database.");
+    }
+    holder.artPortfolioDb = connectPostgres(url);
+  }
+  return holder.artPortfolioDb;
+}
+
+export function installDb(instance: Db | undefined) {
+  holder.artPortfolioDb = instance;
 }
