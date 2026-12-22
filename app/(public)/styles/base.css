@@ -12,6 +12,8 @@ body:has(> .site) { margin: 0; }
 .site { background: var(--bg); color: var(--ink); }
 .site img { max-width: 100%; }
 .site picture { display: contents; }
+/* With the picture flattened, its <source>s would be empty boxes taking grid cells (the browser doesn't hide them). */
+.site picture > source { display: none; }
 img.art { display: block; background-size: cover; background-position: center; height: auto; }
 .site button { font: inherit; color: inherit; cursor: pointer; }
 .site a { color: inherit; }
