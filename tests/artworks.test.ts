@@ -119,9 +119,9 @@ describe("artworks", () => {
   it("keep her colour corrections when a new photo comes", async () => {
     const id = await makeArtwork(env.db, { title: "Värit", widthCm: 60, heightCm: 40 });
     await updateArtwork(env.db, id, (await load(id)).artwork.revision, input({ title: "Värit", widthCm: 60, heightCm: 40, coloursRemoved: ["punainen"], coloursAdded: ["violetti"] }));
-    await setArtworkStatus(env.db, id, "published");
     await addPhoto(env.db, { artworkId: id, bytes: await quadrantImage(600, 400).png().toBuffer(), filename: "a.png", corners: null });
     const second = await addPhoto(env.db, { artworkId: id, bytes: await quadrantImage(300, 200).png().toBuffer(), filename: "b.png", corners: null });
+    await setArtworkStatus(env.db, id, "published");
     await env.db.updateTable("artwork_photos").set({ is_main: false }).where("artwork_id", "=", id).execute();
     await env.db.updateTable("artwork_photos").set({ is_main: true }).where("id", "=", second.photoId).execute();
     const { artwork } = await load(id);
@@ -135,16 +135,19 @@ describe("artworks", () => {
 
   it("go to the bin and come back, with their photos and originals", async () => {
     const id = await makeArtwork(env.db, { title: "Roskiin" });
-    await setArtworkStatus(env.db, id, "published");
     const first = await addPhoto(env.db, { artworkId: id, bytes: await quadrantImage(300, 200).png().toBuffer(), filename: "a.png", corners: null });
     const second = await addPhoto(env.db, { artworkId: id, bytes: await quadrantImage(300, 200).png().toBuffer(), filename: "b.png", corners: null });
+    await setArtworkStatus(env.db, id, "published");
 
+    // On a published work, removing a photo waits for Julkaise (tests/cms-artworks.test.ts); this one is a draft.
+    await setArtworkStatus(env.db, id, "draft");
     await binPhoto(env.db, first.photoId, true);
     let photos = (await load(id)).photos;
     expect(photos.find((p) => p.id === second.photoId)?.is_main).toBe(true);
     await binPhoto(env.db, first.photoId, false);
     photos = (await load(id)).photos;
     expect(photos.filter((p) => !p.deleted_at)).toHaveLength(2);
+    await setArtworkStatus(env.db, id, "published");
 
     await binArtwork(env.db, id, true);
     expect(await publicArtworkBySlug(env.db, "roskiin")).toBeUndefined();

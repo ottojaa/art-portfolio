@@ -1,0 +1,213 @@
+.app {
+  --sidebar: 15.5rem;
+  --tabbar: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 20;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--ink);
+  color: var(--paper);
+}
+.skip:focus {
+  top: var(--space-3);
+}
+
+.main {
+  padding: var(--space-5) var(--space-4) calc(var(--tabbar) + var(--space-6));
+  max-width: 76rem;
+  margin: 0 auto;
+}
+.main:focus {
+  outline: none;
+}
+
+.sidebar {
+  display: none;
+}
+
+.brand {
+  display: block;
+  padding: var(--space-2) var(--space-3) var(--space-5);
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.addButton {
+  width: 100%;
+  margin-bottom: var(--space-5);
+}
+
+.sideList,
+.sheetList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sideLink,
+.sheetLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  justify-content: flex-start;
+  transition: background var(--quick) var(--ease), color var(--quick) var(--ease);
+}
+.sideLink:hover,
+.sheetLink:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+.sideLink[aria-current="page"],
+.sheetLink[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.sideFoot {
+  margin-top: auto;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+.who {
+  padding: 0 var(--space-3);
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: var(--tabbar);
+  padding: 0 var(--space-1) env(safe-area-inset-bottom);
+  background: rgb(255 253 250 / 94%);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 0;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+.tab:hover {
+  border: 0;
+}
+.tab[aria-current="page"] {
+  color: var(--accent);
+}
+.tab[aria-current="page"] svg {
+  stroke-width: 2.2;
+}
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tabAddIcon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.sheet[open] {
+  animation: rise var(--quick) var(--ease);
+}
+.sheet::backdrop {
+  background: rgb(36 32 27 / 35%);
+}
+.sheetBody {
+  padding: var(--space-3) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheetLink {
+  min-height: 3.25rem;
+  font-size: 1.1rem;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5) var(--space-4);
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    overflow-y: auto;
+  }
+  .tabbar,
+  .sheet {
+    display: none;
+  }
+  .main {
+    margin-left: var(--sidebar);
+    margin-right: 0;
+    max-width: none;
+    padding: var(--space-6) clamp(var(--space-5), 4vw, var(--space-7)) var(--space-7);
+  }
+}

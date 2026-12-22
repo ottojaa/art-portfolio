@@ -9,3 +9,8 @@ export const markHeartsSeenAction = cmsAction(async (session) => {
   await markHeartsSeen(db(), session.userId);
   redirect("/hallinta/sydamet");
 });
+
+/** Opening the hearts page counts as having seen them: next time, only newer ones are new. */
+export const heartsViewedAction = cmsAction(async (session) => {
+  await markHeartsSeen(db(), session.userId);
+});

@@ -9,7 +9,11 @@ const messages: Record<string, string> = {
   kuva: t.cms.photoAdded,
   roskakoriin: t.cms.movedToBin,
   palautettu: t.cms.restored,
-  vaihdettu: t.password.done
+  vaihdettu: t.password.done,
+  suoristettu: t.studio.crop.done,
+  suoristettuOdottaa: t.studio.crop.donePending,
+  luonnokset: t.studio.upload.madeDrafts,
+  annettu: t.cms.saved
 };
 
 /** Error codes of the CMS forms. They share the address with the photo error codes, so none may reuse one. */
@@ -36,7 +40,7 @@ export function Notice({ search }: { search: Search }) {
     ...all(search.odota).map((seconds) => ({ role: "alert", text: t.signIn.wait(Number(seconds) || 1) }))
   ].filter((line) => line.text);
   return lines.map((line, i) => (
-    <p key={i} role={line.role}>
+    <p key={i} role={line.role} className="notice">
       {line.text}
     </p>
   ));

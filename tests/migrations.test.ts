@@ -21,7 +21,7 @@ describe("migrations", () => {
     try {
       expect(await migrate(db)).toEqual([]);
       const applied = await db.selectFrom("schema_migrations").select("name").execute();
-      expect(applied.map((row) => row.name)).toEqual(["001_initial.sql"]);
+      expect(applied.map((row) => row.name)).toEqual(["001_initial.sql", "002_cms_artworks.sql"]);
     } finally {
       await db.destroy();
     }
