@@ -7,14 +7,18 @@ import { HeartButton } from "@/components/public/heart-button";
 import { Icon } from "@/components/public/icon";
 import { Picture } from "@/components/public/picture";
 import { ViewButton } from "@/components/public/view-button";
+import { RoomSlot } from "@/components/room/room-slot";
 import { publicPage } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import { t } from "@/lib/labels";
-import { labelRows, outerSize, paintingSize, sizeText } from "@/lib/public/artwork-facts";
+import { framing, labelRows, outerSize, paintingSize, sizeText } from "@/lib/public/artwork-facts";
 import { pageMetadata } from "@/lib/public/metadata";
 import { publicArtworkBySlug, type ViewerEntry } from "@/lib/public/queries";
 import { loadSiteData } from "@/lib/public/site-data";
 import type { PublicArtwork, PublicArtworkCard } from "@/lib/public/types";
+import { roomPictureSizes } from "@/lib/room/layout";
+import { roomFor } from "@/lib/room/settings";
+import { pageWallFor } from "@/lib/room/walls";
 import { accentOf, artworkSurface, surfaceAttributes } from "@/lib/site/colour";
 
 function withoutLuminance(picture: NonNullable<PublicArtwork["picture"]>): ViewerEntry["picture"] {
@@ -54,7 +58,7 @@ function neighbours(works: PublicArtworkCard[], id: string) {
 function Neighbour({ work, dir }: { work: PublicArtworkCard; dir: "prev" | "next" }) {
   return (
     <Link className={`nb nb-${dir}`} href={`/teokset/${work.slug}`}>
-      <span className="nb-k">{dir === "prev" ? `← ${t.work.prev}` : `${t.work.next} →`}</span>
+      <span className="nb-k">{dir === "prev" ? `←\u00a0${t.work.prev}` : `${t.work.next}\u00a0→`}</span>
       {work.picture ? <Picture picture={work.picture} alt="" slug={work.slug} sizes="88px" /> : null}
       <span className="nb-t">{work.title}</span>
     </Link>
@@ -175,8 +179,26 @@ export default publicPage(async ({ params }: Props) => {
           ))}
         </div>
       ) : null}
-      {/* The room, and her own wall, come here (a part of their own). */}
-      <div className="room-slot" data-room-slot={work.slug} />
+      {/* The painting at true size in a room, and on the visitor's own wall: only for a work with a size. */}
+      {picture && work.widthCm && work.heightCm ? (
+        <RoomSlot
+          artwork={{
+            id: work.id,
+            title: work.title,
+            outerCm: outer,
+            framed: framing(work).kind !== "none",
+            turnable: work.hangsBothWays
+          }}
+          painting={
+            // its own copy of the picture: not the page's main one, so page transitions never pick it up
+            <Framed work={work}>
+              <Picture picture={picture} alt="" sizes={roomPictureSizes(outer)} />
+            </Framed>
+          }
+          settings={roomFor(site.settings.room, work.room)}
+          pageWall={pageWallFor(site.settings.colourVersion, surface, accent)}
+        />
+      ) : null}
       {near ? (
         <nav className="neighbours" aria-label={t.work.otherWorks}>
           <Neighbour work={near.prev} dir="prev" />

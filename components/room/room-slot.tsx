@@ -5,6 +5,7 @@ import { t } from "@/lib/labels";
 import { sizeText } from "@/lib/room/format";
 import type { Size } from "@/lib/room/layout";
 import type { RoomSettings } from "@/lib/room/settings";
+import { tone } from "@/lib/room/walls";
 import styles from "./room-slot.module.css";
 
 export interface RoomArtwork {
@@ -59,7 +60,7 @@ export function RoomSlot(props: RoomSlotProps) {
   const headingId = `huone-${artwork.id}`;
   const placeholder = <div className={styles.placeholder} style={{ background: pageWall }} />;
   return (
-    <section ref={ref} className={styles.slot} aria-labelledby={headingId}>
+    <section ref={ref} className={styles.slot} aria-labelledby={headingId} data-tone={tone(pageWall)}>
       <header className={styles.head}>
         <h2 id={headingId}>{t.room.title}</h2>
         <p>

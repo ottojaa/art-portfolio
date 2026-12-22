@@ -112,7 +112,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 .placard dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 14px; margin: 0 0 24px; }
 .placard dt { color: var(--muted); }
 .placard dd { margin: 0; }
-.story { font-family: var(--serif); font-size: 20px; line-height: 1.5; margin: 0 0 28px; }
+.story { font-family: var(--serif); font-size: 20px; line-height: 1.5; margin: 0 0 28px; overflow-wrap: break-word; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; border-top: 1px solid var(--line); padding-top: 18px; }
 .heart { font-size: 14px; }
 .look { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; font-size: 14px; padding: .4em 0; }
@@ -157,7 +157,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
   .mode-scale .wall-grid { --k: 1.6; gap: 56px 28px; }
   .mode-even .wall-grid { gap: 48px; }
   .mode-even .hang { width: 100%; }
-  .p-work { grid-template-columns: 1fr; padding-top: 84px; gap: 32px; }
+  .p-work { grid-template-columns: minmax(0, 1fr); padding-top: 84px; gap: 32px; }
   .work-wall { min-height: 0; }
   .work-canvas { width: 100%; }
   .placard { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }

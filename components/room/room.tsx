@@ -6,7 +6,8 @@ import { dimsText, sizeText } from "@/lib/room/format";
 import { fitRoom, layout, propOnStage, type Box, type FittedRoom } from "@/lib/room/layout";
 import { COS, FLOOR_TILE_CM, PROPS, ROOM_PROPS, ROOM_SETS, SIN, SKIRTING_CM, WALL_TILE_CM, type RoomProp } from "@/lib/room/props";
 import { propsOf, setOf, toggleProp, withSet, withWall, type RoomSettings } from "@/lib/room/settings";
-import { HER_WALLS, HOME_WALLS, isCustomWall, tone, wallHex } from "@/lib/room/walls";
+import { HOME_WALLS, WALLS } from "@/lib/documents/content";
+import { isCustomWall, tone, wallHex } from "@/lib/room/walls";
 import { TurnIcon, WallIcon } from "./icons";
 import type { RoomSlotProps } from "./room-slot";
 import styles from "./room.module.css";
@@ -101,7 +102,7 @@ export default function Room({ artwork, painting, settings, pageWall }: RoomSlot
   }
 
   return (
-    <div className={styles.room} data-ready={ready || undefined} style={{ ["--page-wall" as string]: pageWall }}>
+    <div className={styles.room} data-ready={ready || undefined} data-tone={tone(pageWall)} style={{ ["--page-wall" as string]: pageWall }}>
       <div
         ref={stageRef}
         className={styles.stage}
@@ -177,8 +178,8 @@ export default function Room({ artwork, painting, settings, pageWall }: RoomSlot
           <span className={styles.key} id={`${artwork.id}-wall`}>{t.room.wall}</span>
           <div className={styles.swatches} role="group" aria-labelledby={`${artwork.id}-wall`}>
             <Swatch value="sivu" hex={pageWall} room={room} onPick={(w) => change(withWall(room, w))} page />
-            {(Object.keys(HER_WALLS) as (keyof typeof HER_WALLS)[]).map((k) => (
-              <Swatch key={k} value={k} hex={HER_WALLS[k]} room={room} onPick={(w) => change(withWall(room, w))} />
+            {(Object.keys(WALLS) as (keyof typeof WALLS)[]).map((k) => (
+              <Swatch key={k} value={k} hex={WALLS[k]} room={room} onPick={(w) => change(withWall(room, w))} />
             ))}
             <span className={styles.divider} aria-hidden="true" />
             {(Object.keys(HOME_WALLS) as (keyof typeof HOME_WALLS)[]).map((k) => (

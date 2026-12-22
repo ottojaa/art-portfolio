@@ -41,9 +41,6 @@
 .work-photos figure { margin: 0; flex: 1 1 260px; max-width: 420px; }
 .work-photos img.art { width: 100%; box-shadow: var(--shadow); }
 
-/* Where the room comes on the artwork page (built next as its own part). */
-.room-slot:empty { display: none; }
-
 /* The 404 and error pages. */
 .p-missing { min-height: 72vh; display: grid; place-content: center; text-align: center; padding: 160px var(--pad) 80px; gap: 18px; }
 .p-missing h1 { font-size: clamp(44px, 5vw, 80px); }

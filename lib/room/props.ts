@@ -2,19 +2,11 @@
 // Each picture is K pixels per centimetre; `origin` is the pixel where the prop's floor point (its centre, against
 // the wall) lands, so a prop is placed by putting that pixel on the line where wall meets floor.
 
-export const ROOM_PROPS = ["sohva", "nojatuoli", "tv", "lamppu", "kasvi", "poyta"] as const;
-export type RoomProp = (typeof ROOM_PROPS)[number];
+import { ROOM_PROPS, ROOM_SET_PROPS, ROOM_SETS, type RoomProp } from "@/lib/documents/content";
 
-export const ROOM_SETS = ["olohuone", "tv", "lukunurkka", "tyhja"] as const;
+// The sets and props are the site settings' own (lib/documents/content.ts); this file adds their pictures.
+export { ROOM_PROPS, ROOM_SET_PROPS, ROOM_SETS, type RoomProp };
 export type RoomSet = (typeof ROOM_SETS)[number];
-
-/** The props each set has. */
-export const SET_PROPS: Record<RoomSet, readonly RoomProp[]> = {
-  olohuone: ["sohva", "poyta", "kasvi"],
-  tv: ["tv", "kasvi"],
-  lukunurkka: ["nojatuoli", "lamppu", "poyta"],
-  tyhja: []
-};
 
 export interface PropImage {
   file: string;

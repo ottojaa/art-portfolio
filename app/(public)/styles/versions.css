@@ -90,6 +90,8 @@ section[data-block], .p-work[data-block], .sec-head, .room-head, .works-head, .s
     .room-head p:last-child { grid-column: 1; }
     .sec-head h2, .room-head h2, .works-head h1 { font-size: 52px; }
     .works-head { margin-top: -100px; padding-top: 110px; }
+    /* the rule stays on the left on phones, so the text keeps clear of it */
+    .placard { padding-left: 18px; }
   }
 }
 

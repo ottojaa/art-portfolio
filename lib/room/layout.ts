@@ -219,3 +219,13 @@ export function propOnStage(F: FittedRoom, item: Placed): Box {
     height: (p.h / p.K) * s
   };
 }
+
+/**
+ * The `sizes` attribute for the painting in the room: at most the share of the stage it can take. The room is at least
+ * 90 cm wider than the painting, or 60 cm on a phone, where it may be cropped; turned, its height is its width.
+ */
+export function roomPictureSizes(outer: Size): string {
+  const w = Math.max(outer.w, outer.h);
+  const share = (extra: number, of: number) => Math.ceil((of * 100 * w) / (w + extra));
+  return `(max-width: 760px) ${share(60, 1)}vw, ${share(90, 0.9)}vw`;
+}

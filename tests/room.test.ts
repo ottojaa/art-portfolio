@@ -22,9 +22,9 @@ import {
   type Quad,
   type Samples
 } from "@/lib/room/own-wall";
-import { PROPS, ROOM_PROPS, SET_PROPS, type RoomProp } from "@/lib/room/props";
-import { DEFAULT_ROOM, parseRoom, propsOf, setOf, toggleProp, withSet } from "@/lib/room/settings";
-import { isRoomWall, tone, wallHex } from "@/lib/room/walls";
+import { PROPS, ROOM_PROPS, ROOM_SET_PROPS, type RoomProp } from "@/lib/room/props";
+import { DEFAULT_ROOM, parseRoom, propsOf, roomFor, setOf, toggleProp, withSet } from "@/lib/room/settings";
+import { pageWallFor, tone, wallHex } from "@/lib/room/walls";
 
 // Every combination of props, as a visitor can switch them on one by one.
 const ALL_SUBSETS: RoomProp[][] = Array.from({ length: 1 << ROOM_PROPS.length }, (_, m) => ROOM_PROPS.filter((_, i) => m & (1 << i)));
@@ -96,7 +96,7 @@ describe("the room's layout", () => {
   });
 
   it("turns a painting that hangs either way: its width and height swap", () => {
-    const L = layout({ w: 120, h: 60 }, SET_PROPS.olohuone, true);
+    const L = layout({ w: 120, h: 60 }, ROOM_SET_PROPS.olohuone, true);
     expect([L.art.w, L.art.h]).toEqual([60, 120]);
   });
 
@@ -126,11 +126,11 @@ describe("the room's layout", () => {
       expect(centre, item.key).toBeLessThanOrEqual(390);
     }
     // a desktop shows the whole room
-    expect(fitRoom(layout({ w: 74, h: 62 }, SET_PROPS.olohuone, false), 1440, 900).offsetX).toBe(0);
+    expect(fitRoom(layout({ w: 74, h: 62 }, ROOM_SET_PROPS.olohuone, false), 1440, 900).offsetX).toBe(0);
   });
 
   it("keeps true size: one scale for the painting and every prop", () => {
-    const F = fitRoom(layout({ w: 200, h: 99 }, SET_PROPS.olohuone, false), 1440, 900);
+    const F = fitRoom(layout({ w: 200, h: 99 }, ROOM_SET_PROPS.olohuone, false), 1440, 900);
     expect(artOnStage(F).width / F.scale).toBeCloseTo(200);
     const sofa = F.items.find((i) => i.key === "sohva")!;
     expect((propOnStage(F, sofa).width / F.scale) * PROPS.sohva.K).toBeCloseTo(PROPS.sohva.w);
@@ -151,13 +151,28 @@ describe("the room's settings", () => {
     expect(propsOf(toggleProp(r, "lamppu"))).toEqual(["tv", "kasvi"]);
   });
 
-  it("reads back a stored room, and drops one that doesn't fit", () => {
+  it("reads back a stored room with the settings' schema: a field that doesn't fit falls back on its own", () => {
     expect(parseRoom({ set: "lukunurkka", props: null, wall: "#AABBCC" })).toEqual({ set: "lukunurkka", props: null, wall: "#AABBCC" });
     expect(parseRoom({ set: "tv", props: ["kasvi", "tv"], wall: "greige" })).toEqual({ set: "tv", props: ["tv", "kasvi"], wall: "greige" });
-    expect(parseRoom({ set: "keittio", props: null, wall: "sivu" })).toBeNull();
-    expect(parseRoom({ set: "tv", props: ["sauna"], wall: "sivu" })).toBeNull();
-    expect(parseRoom({ set: "tv", props: null, wall: "red" })).toBeNull();
+    expect(parseRoom({ set: "keittio", props: ["lamppu"], wall: "yo" })).toEqual({ set: "olohuone", props: ["lamppu"], wall: "yo" });
+    expect(parseRoom({ set: "tv", props: ["sauna"], wall: "red" })).toEqual({ set: "tv", props: null, wall: "sivu" });
     expect(parseRoom("olohuone")).toBeNull();
+    expect(parseRoom(null)).toBeNull();
+  });
+
+  it("uses the work's own room when she gave it one, else the site's", () => {
+    const site = { set: "tv" as const, props: null, wall: "greige" };
+    const own = { set: "tyhja" as const, props: null, wall: "yo" };
+    expect(roomFor(site, null)).toBe(site);
+    expect(roomFor(site, own)).toBe(own);
+  });
+
+  it("takes the page's own wall in each colour version", () => {
+    const surface = { wall: "#2f4a4f", tint: null, band: "#c4562f" };
+    expect(pageWallFor("huoneet", surface, "#c0392b")).toBe("#2f4a4f");
+    expect(pageWallFor("valo", surface, "#c0392b")).toBe("#ecd3cb");
+    expect(pageWallFor("valo", { ...surface, tint: "#1f2838" }, "#c0392b")).toBe("#d1d0cd");
+    expect(pageWallFor("graafinen", surface, "#c0392b")).toBe("#f3f1ec");
   });
 
   it("paints the page's own wall, her walls, home colours and any colour", () => {
@@ -165,8 +180,8 @@ describe("the room's settings", () => {
     expect(wallHex("yo", "#ffffff")).toBe("#1f2838");
     expect(wallHex("greige", "#ffffff")).toBe("#cbc2b3");
     expect(wallHex("#ABCDEF", "#ffffff")).toBe("#abcdef");
-    expect(isRoomWall("tummanharmaa")).toBe(true);
-    expect(isRoomWall("#abc")).toBe(false);
+    expect(wallHex("tummanharmaa", "#ffffff")).toBe("#4b4c4e");
+    expect(wallHex("#abc", "#123456")).toBe("#123456");
     expect(tone("#1f2838")).toBe("dark");
     expect(tone("#f2f0eb")).toBe("light");
   });
@@ -278,5 +293,13 @@ describe("the own-wall painting at the photo's edge", () => {
     const q = rectQuad([500, 400], { w: 300, h: 200 });
     expect(centroid(moveQuadWithin(q, 5000, -5000, { w: 1400, h: 1050 }))).toEqual([1400, 0]);
     expect(centroid(moveQuadWithin(q, 10, 20, { w: 1400, h: 1050 }))).toEqual([510, 420]);
+  });
+});
+
+describe("the painting's picture in the room", () => {
+  it("asks for no more width than the painting can take on the stage", async () => {
+    const { roomPictureSizes } = await import("@/lib/room/layout");
+    expect(roomPictureSizes({ w: 74, h: 62 })).toBe("(max-width: 760px) 56vw, 41vw");
+    expect(roomPictureSizes({ w: 99, h: 200 })).toBe("(max-width: 760px) 77vw, 63vw");
   });
 });

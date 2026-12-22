@@ -4,7 +4,7 @@
 .head h2 { font-size: clamp(30px, 3vw, 42px); margin: 0 0 8px; }
 .head p { margin: 0; color: var(--muted); }
 .head strong { color: var(--ink); font-weight: 600; }
-:global([data-tone="dark"]) .head strong { color: inherit; }
+.slot[data-tone="dark"] .head strong { color: inherit; }
 /* the stage's own height rule (lib/room/layout.ts, stageHeight), so nothing below jumps when the room arrives */
 .placeholder { height: min(74svh, 720px, 52cqi); border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
 
