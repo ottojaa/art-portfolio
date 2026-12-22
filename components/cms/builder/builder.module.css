@@ -428,6 +428,110 @@ fieldset.control {
   color: var(--warn);
 }
 
+/* ---- Pills: a set, a piece of furniture, a colour version, which page the frame shows */
+
+.pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.pillOption {
+  position: relative;
+  display: inline-flex;
+}
+.pillOption input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.pillOption span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 500;
+}
+.pillOption:has(input:checked) span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.pillOption:has(input:focus-visible) span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.customColour {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  font-weight: 500;
+}
+.customColour input {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+}
+.customColour > span {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+}
+.versionCards {
+  display: grid;
+  gap: var(--space-2);
+}
+.versionCard {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  cursor: pointer;
+}
+.versionCard input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.versionCard:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.versionCard:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.versionCard strong {
+  font-weight: 600;
+}
+.showing {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.showing select {
+  min-height: 44px;
+}
+
 /* ---- Hero styles as little pictures */
 
 .styles {
