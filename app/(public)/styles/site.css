@@ -11,7 +11,7 @@
 .site[data-ver="graafinen"]:has(> .site-main > .p-works[data-band-tone="dark"]:first-of-type) .site-head:not(.scrolled),
 .site:has(> .site-main > .hero-varikentta.tone-dark.side-right:first-child) .site-head:not(.scrolled) .brand { color: #f6f1e9; }
 /* Valo washes the slideshow's wall, so its header stays dark. */
-.site[data-ver="valo"]:has(> .site-main > .hero-vuorottelu:first-child) .site-head:not(.scrolled) { color: var(--ink); }
+.site[data-ver="valo"]:has(> .site-main > .hero.hero-vuorottelu:first-child) .site-head:not(.scrolled) { color: var(--ink); } /* outweighs the dark-hero rule above */
 @media (min-width: 761px) {
   .site:has(> .site-main > .hero-panoraama.ink-light:first-child) .site-head:not(.scrolled) { color: #f6f1e9; }
 }

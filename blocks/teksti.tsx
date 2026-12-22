@@ -23,7 +23,7 @@ export const teksti = defineBlock({
     { name: "quote", label: t.blocks.teksti.quote, kind: "textarea" }
   ],
   Render: ({ props, place }) => (
-    <section className="b-text" {...blockSection(place.key, props.title, props.walls, place.bandIndex)} data-reveal="">
+    <section className="b-text" {...blockSection(place.key, props.title, props.walls, place.bandIndex)} data-reveal="" suppressHydrationWarning>
       {props.title ? <h2>{props.title}</h2> : null}
       {paragraphs(props.body).map((paragraph, index) => (
         <p key={index}>{paragraph}</p>

@@ -20,7 +20,7 @@ export const kaikkiTeokset = defineBlock({
     { name: "text", label: t.blocks["kaikki-teokset"].text, kind: "text" }
   ],
   Render: ({ props, site }) => (
-    <section className="b-all" data-reveal="">
+    <section className="b-all" data-reveal="" suppressHydrationWarning>
       <Link href="/teokset" className="all-link">
         <span className="all-strip" aria-hidden="true">
           {site.newest.slice(0, 9).map((work) => {

@@ -44,7 +44,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 
 /* reveal: rise gently into place */
 [data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
-[data-reveal].in { opacity: 1; transform: none; }
+[data-reveal].in, [data-reveal][data-seen] { opacity: 1; transform: none; }
 .hang[data-reveal] { transition-delay: calc(var(--i, 0) * 80ms); }
 
 .lead { font-family: var(--serif); font-size: clamp(20px, 1.6vw, 24px); line-height: 1.45; margin: 0 0 32px; max-width: 30ch; }

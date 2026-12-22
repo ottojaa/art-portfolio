@@ -25,7 +25,7 @@ export function SiteEffects() {
         }),
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
     );
-    const observe = () => main.querySelectorAll("[data-reveal]:not(.in)").forEach((el) => io.observe(el));
+    const observe = () => main.querySelectorAll("[data-reveal]:not(.in):not([data-seen])").forEach((el) => io.observe(el));
     observe();
     const mo = new MutationObserver(observe);
     mo.observe(main, { childList: true, subtree: true });

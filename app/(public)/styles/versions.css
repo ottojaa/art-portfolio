@@ -58,7 +58,7 @@ section[data-block], .p-work[data-block], .sec-head, .room-head, .works-head, .s
   --terra: #c4562f; --navy: #1f2a44; --lime: #c9cf5c; --sky: #8ec3dc; --maroon: #6e1f2e; --heart: #c4562f;
   .sec-head, .room-head, .works-head { background: var(--band); color: var(--navy); margin: 0 calc(var(--pad) * -1) 64px; padding: 56px var(--pad) 40px;
     clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(.7,0,.2,1), background-color .7s ease, color .7s ease, opacity .3s !important; opacity: 1 !important; transform: none !important; }
-  .sec-head.in, .room-head.in, .works-head.in { clip-path: inset(0 0 0 0); }
+  :is(.sec-head, .room-head, .works-head):is(.in, [data-seen]) { clip-path: inset(0 0 0 0); }
   [data-band-tone="dark"] :is(.sec-head, .room-head, .works-head) { color: #f6f1e9; }
   [data-band-tone="dark"] .more { color: #f6f1e9; }
   .sec-head { margin-left: 0; margin-right: 0; }

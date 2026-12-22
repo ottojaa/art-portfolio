@@ -39,7 +39,7 @@ export function Hang({
     <figure
       className="hang"
       style={{ "--wcm": size.w, "--hcm": size.h, "--owcm": outer.w, "--ohcm": outer.h, "--accent": accent, "--i": index % 6 } as CSSProperties}
-      data-reveal=""
+      data-reveal="" suppressHydrationWarning
       data-amb={accent}
       data-colours={work.colours.join(" ")}
       hidden={hidden}

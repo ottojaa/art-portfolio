@@ -26,7 +26,7 @@ export const viimeksiLisatyt = defineBlock({
     const works = site.newest.slice(0, props.count);
     return (
       <section className="b-recent" {...blockSection(place.key, props.title, props.walls, place.bandIndex)}>
-        <div className="sec-head" data-reveal="">
+        <div className="sec-head" data-reveal="" suppressHydrationWarning>
           <h2>{props.title}</h2>
           <Link className="more" href="/teokset">
             {t.site.seeAll} <span aria-hidden="true">→</span>
@@ -37,7 +37,7 @@ export const viimeksiLisatyt = defineBlock({
             <Hang key={work.id} work={work} scale={RECENT_SCALE} index={i} />
           ))}
         </div>
-        <p className="scale-note" data-reveal="">
+        <p className="scale-note" data-reveal="" suppressHydrationWarning>
           <span className="bar" /> {t.site.scaleNote}
         </p>
       </section>

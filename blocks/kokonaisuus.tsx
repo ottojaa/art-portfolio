@@ -29,7 +29,7 @@ export const kokonaisuus = defineBlock({
     if (!works.length) return null;
     return (
       <section className="b-highlight" {...blockSection(place.key, props.title, props.walls, place.bandIndex)}>
-        <div className="room-head" data-reveal="">
+        <div className="room-head" data-reveal="" suppressHydrationWarning>
           <p className="eyebrow">{t.site.highlightEyebrow(works.length)}</p>
           <h2>{props.title}</h2>
           {props.intro ? <p>{props.intro}</p> : null}

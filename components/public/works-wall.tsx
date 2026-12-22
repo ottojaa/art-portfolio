@@ -89,7 +89,7 @@ export function WorksWall({ attrs, title, total, colours, families, children }: 
 
   return (
     <section ref={section} className={`p-works mode-${view.even ? "even" : "scale"}`} {...attrs}>
-      <div className="works-head" data-reveal="">
+      <div className="works-head" data-reveal="" suppressHydrationWarning>
         <h1>{title}</h1>
         <p>{t.site.worksCount(total)}.</p>
         <div className="seg" role="group" aria-label={t.works.view}>

@@ -17,6 +17,11 @@ import "./styles/site.css";
 
 // Without script nothing waits to be revealed.
 const NO_SCRIPT = "[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}";
+// What is on the first screen starts rising at first paint, not once the page's script has woken up (seconds later on
+// a slow phone, which held back the largest paint). It runs as the HTML arrives; the rest waits for SiteEffects.
+// The data-seen it sets is there before React hydrates, so every [data-reveal] element says suppressHydrationWarning.
+const FIRST_SCREEN =
+  "document.querySelectorAll('#sisalto [data-reveal]').forEach(function(e){if(e.getBoundingClientRect().top<innerHeight*.92)e.setAttribute('data-seen','')})";
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const [{ settings }, pages] = await Promise.all([loadSiteData(), publicPageLinks(db())]);
@@ -32,6 +37,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <main id="sisalto" className="site-main" tabIndex={-1}>
         {children}
       </main>
+      <script dangerouslySetInnerHTML={{ __html: FIRST_SCREEN }} />
       <TransitionDirector />
       <footer className="site-foot">
         <p>
