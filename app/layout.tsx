@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import type { ReactNode } from "react";
+import { db } from "@/lib/db";
+import { t } from "@/lib/labels";
+import { publicSettings } from "@/lib/public/queries";
+import { sans, serif } from "./fonts";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Art Portfolio",
-    template: "%s | Art Portfolio"
-  },
-  description: "A self-hosted art portfolio and lightweight CMS."
-};
+// Every page reads the database, so nothing is rendered at build time.
+export const dynamic = "force-dynamic";
 
-export default function RootLayout({
-  children
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await publicSettings(db());
+  return {
+    title: { default: settings.siteName, template: `%s · ${settings.siteName}` },
+    robots: settings.searchVisible ? undefined : { index: false, follow: false }
+  };
+}
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang={t.lang} className={`${serif.variable} ${sans.variable}`}>
+      <body style={{ fontFamily: "var(--font-sans)" }}>{children}</body>
     </html>
   );
 }

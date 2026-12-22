@@ -1,3 +1,7 @@
+# Production containers. Everything specific to the server comes from its env file (passed with --env-file):
+# POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, and optionally APP_PORT, CLIENT_IP_HEADER, and
+# ART_PORTFOLIO_STORAGE / ART_PORTFOLIO_DATABASE (a Docker volume name, or a host folder) for the originals and the
+# database. Untested here (Docker isn't run on the dev machine).
 services:
   art-portfolio:
     build:
@@ -5,27 +9,31 @@ services:
       dockerfile: Dockerfile
     container_name: art-portfolio
     env_file:
-      - ${ART_PORTFOLIO_ENV_FILE:-/opt/art-portfolio/.env.production}
+      - ${ART_PORTFOLIO_ENV_FILE:-.env.production}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     ports:
-      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:${APP_PORT:-3001}:3000"
     volumes:
-      - /mnt/nas/art-portfolio/uploads:/app/public/uploads
+      - ${ART_PORTFOLIO_STORAGE:-storage}:/data/storage
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
 
+  # Tools: docker compose -f docker-compose.prod.yml --env-file <file> run --rm migrate pnpm user:create
   migrate:
     build:
       context: .
       dockerfile: Dockerfile
       target: builder
     env_file:
-      - ${ART_PORTFOLIO_ENV_FILE:-/opt/art-portfolio/.env.production}
+      - ${ART_PORTFOLIO_ENV_FILE:-.env.production}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      NODE_ENV: production
+    volumes:
+      - ${ART_PORTFOLIO_STORAGE:-storage}:/data/storage
     command: pnpm db:migrate
     depends_on:
       postgres:
@@ -34,14 +42,14 @@ services:
       - tools
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: art-portfolio-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ${ART_PORTFOLIO_DATABASE:-postgres_data}:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -51,3 +59,4 @@ services:
 
 volumes:
   postgres_data:
+  storage:
