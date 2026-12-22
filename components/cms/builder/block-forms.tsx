@@ -6,7 +6,7 @@ import { HERO_STYLES, heroSchema, type HeroProps, type HeroStyle } from "@/block
 import type { ColourVersion, SurfaceWalls } from "@/lib/documents/content";
 import { autoWalls } from "@/lib/documents/content";
 import { estimatedView, readability, readNote, type PanoramaHeight, type PanoramaSettings } from "@/lib/heroes/readability";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { pickWorks } from "@/lib/public/pick-works";
 import type { PublicArtworkCard, SiteData } from "@/lib/public/types";
 import { accentOf, wallFor } from "@/lib/site/colour";
@@ -17,7 +17,7 @@ import { autoSwatch, herWalls, panoramaBackgrounds, SurfaceWallsControl } from "
 import { WorkPicker } from "./work-picker";
 import styles from "./builder.module.css";
 
-const b = t.builder;
+const b = te.builder;
 const h = b.hero;
 const f = b.fields;
 
@@ -157,7 +157,7 @@ export function HeroForm({ ctx, props }: { ctx: FormContext; props: HeroProps })
         <WorkPicker label={max === 1 ? h.work : h.works} ids={s.works} min={min} max={max} works={ctx.site.works} onChange={setS("works", h.works)} />
       </Group>
 
-      <Group title={t.builder.panel} open onReset={resetS(t.builder.panel, Object.keys(defaults).filter((k) => !["works", "eyebrow", "title", "text"].includes(k)))}>
+      <Group title={te.builder.panel} open onReset={resetS(te.builder.panel, Object.keys(defaults).filter((k) => !["works", "eyebrow", "title", "text"].includes(k)))}>
         {style === "seina" ? (
           <>
             <Swatches label={h.wall} value={String(s.wall)} options={[autoSwatch(autoWall), ...herWalls()]} onChange={setS("wall", h.wall)} />

@@ -5,12 +5,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { publishDocumentsAction, saveDocumentAction } from "@/app/hallinta/_actions/documents";
-import { t } from "@/lib/labels";
+import { te } from "@/lib/labels";
 import { useAutosave } from "../editor/use-autosave";
 import type { VersionEntry } from "./editor-shell";
 import { useHistory } from "./use-history";
 
-const b = t.builder;
+const b = te.builder;
 
 export function useDocumentDraft<V>({ id, revision, draft, published, parse }: { id: string; revision: number; draft: V; published: V | null; parse: (value: unknown) => V }) {
   const router = useRouter();

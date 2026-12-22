@@ -3,11 +3,11 @@
 // The colour choices the panel offers, with their names, from the same tables the site paints with.
 import { BANDS, BAND_KEYS, COLOUR_VERSIONS, HOME_WALLS, WALLS, WALL_KEYS, type ColourVersion, type SurfaceWalls } from "@/lib/documents/content";
 import { PANORAMA_EXTRA } from "@/lib/heroes/readability";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { Swatches, type Swatch } from "./controls";
 import styles from "./builder.module.css";
 
-const b = t.builder;
+const b = te.builder;
 const wallName = (key: string) => (t.room.walls as Record<string, string>)[key] ?? key;
 
 export const autoSwatch = (hex: string | null = null): Swatch => ({ value: "auto", name: b.auto, hex });

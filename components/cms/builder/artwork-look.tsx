@@ -10,15 +10,15 @@ import type { CmsArtwork } from "@/lib/artworks/cms-view";
 import { artworkInput } from "@/lib/artworks/input";
 import { previewArtwork } from "@/lib/artworks/preview";
 import { BANDS, BAND_KEYS, COLOUR_VERSIONS, WALLS, WALL_KEYS, type ColourVersion, type RoomSettings, type SiteSettings } from "@/lib/documents/content";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { accentOf, wallFor } from "@/lib/site/colour";
 import { Swatches, Switch, type Swatch } from "./controls";
 import { PageFrame } from "./editor-shell";
 import { RoomControls } from "./room-controls";
 import styles from "./builder.module.css";
 
-const a = t.artworkLook;
-const b = t.builder;
+const a = te.artworkLook;
+const b = te.builder;
 const wallName = (key: string) => (t.room.walls as Record<string, string>)[key] ?? key;
 
 /** The fields of the artwork form this part changes. Colours are hex; "" is automatic. */
@@ -126,12 +126,12 @@ export function ArtworkLook({
           </div>
         </fieldset>
         <fieldset className={styles.control}>
-          <legend className={styles.label}>{t.preview.width}</legend>
+          <legend className={styles.label}>{te.preview.width}</legend>
           <div className={styles.pillRow}>
             {(["phone", "computer"] as const).map((w) => (
               <label key={w} className={styles.pillOption}>
                 <input type="radio" name={widthName} checked={width === w} onChange={() => setWidth(w)} />
-                <span>{w === "phone" ? t.preview.phone : t.preview.computer}</span>
+                <span>{w === "phone" ? te.preview.phone : te.preview.computer}</span>
               </label>
             ))}
           </div>

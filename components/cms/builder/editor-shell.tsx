@@ -6,13 +6,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { EditorMessage, FrameMessage } from "@/components/preview/protocol";
 import { formatDateTime } from "@/lib/format";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Icon } from "../icons";
 import type { SaveStatus } from "../editor/use-autosave";
 import styles from "./builder.module.css";
 
-const b = t.builder;
+const b = te.builder;
 const s = t.studio.saving;
 const time = (date: Date) => new Intl.DateTimeFormat("fi-FI", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Helsinki" }).format(date);
 

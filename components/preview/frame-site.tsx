@@ -16,7 +16,7 @@ import { HomeView, TextPageView } from "@/components/site/page-views";
 import { WorksView } from "@/components/site/works-view";
 import { SiteFrame } from "@/components/site/site-frame";
 import type { SiteSettings } from "@/lib/documents/content";
-import { t } from "@/lib/labels";
+import { te } from "@/lib/labels";
 import { renderBlockList } from "@/lib/public/render-blocks";
 import type { PublicArtworkCard } from "@/lib/public/types";
 import { framePath, FRAME_ROOT, type EditorMessage, type FrameMessage, type FrameView } from "./protocol";
@@ -122,7 +122,7 @@ export function FrameSite({ initial, edit }: { initial: FrameData; edit: boolean
       if (target.closest(".heart")) {
         event.preventDefault();
         event.stopPropagation();
-        heartStore.toast(t.preview.noHearts);
+        heartStore.toast(te.preview.noHearts);
         return;
       }
       const link = target.closest<HTMLAnchorElement>("a[href]");

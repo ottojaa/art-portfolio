@@ -4,13 +4,13 @@
 // searchable sheet of every published work to pick from, within the section's limits. A chosen work that is no
 // longer public stays listed, marked, so she sees why it has gone from the page; the page itself just leaves it out.
 import { useEffect, useId, useRef, useState } from "react";
-import { t } from "@/lib/labels";
+import { te } from "@/lib/labels";
 import type { PublicArtworkCard } from "@/lib/public/types";
 import { ArtworkPicture } from "../artwork-picture";
 import { Icon } from "../icons";
 import styles from "./builder.module.css";
 
-const p = t.builder.picker;
+const p = te.builder.picker;
 
 function matches(work: PublicArtworkCard, query: string) {
   const hay = `${work.title} ${work.year ?? ""}`.toLocaleLowerCase("fi");

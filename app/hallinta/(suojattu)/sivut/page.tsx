@@ -5,10 +5,10 @@ import page from "@/components/cms/page.module.css";
 import { cmsPage } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import { documentForEditor, ensureCoreDocuments, HOME_SLUG, pagesForEditor } from "@/lib/documents/repo";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { createPageAction } from "../../_actions/documents";
 
-const l = t.builder.list;
+const l = te.builder.list;
 
 export default cmsPage(async ({ searchParams }) => {
   await ensureCoreDocuments(db());

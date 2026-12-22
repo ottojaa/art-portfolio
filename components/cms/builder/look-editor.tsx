@@ -9,7 +9,7 @@ import type { NavPage } from "@/components/public/site-header";
 import { framePath } from "@/components/preview/protocol";
 import { settingsChanges } from "@/lib/documents/changes";
 import { COLOUR_VERSIONS, siteSettings, type SiteSettings } from "@/lib/documents/content";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { Icon } from "../icons";
 import { TextField } from "../editor/fields";
 import { Group, Switch } from "./controls";
@@ -19,8 +19,8 @@ import { useDocumentDraft } from "./use-document";
 import { SurfaceWallsControl } from "./walls";
 import styles from "./builder.module.css";
 
-const b = t.builder;
-const l = t.look;
+const b = te.builder;
+const l = te.look;
 
 export interface LookEditorProps {
   look: { id: string; revision: number; draft: SiteSettings; published: SiteSettings | null; liveVersionId: string | null; versions: VersionEntry[] };

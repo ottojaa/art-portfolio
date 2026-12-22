@@ -6,13 +6,13 @@ import { useEffect, useId, useRef } from "react";
 import { blockDefinitions } from "@/blocks";
 import type { StoredBlock } from "@/lib/documents/content";
 import { blockName } from "@/lib/documents/changes";
-import { t } from "@/lib/labels";
+import { te } from "@/lib/labels";
 import { Icon } from "../icons";
 import { SECTION_THUMBS } from "./thumbs";
 import { useSortable } from "./use-sortable";
 import styles from "./builder.module.css";
 
-const b = t.builder;
+const b = te.builder;
 const typeName = (type: string) => (b.types as Record<string, { name: string; about: string }>)[type];
 
 export interface SectionActions {

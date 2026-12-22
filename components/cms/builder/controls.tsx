@@ -5,13 +5,13 @@
 // at least 44 px and a visible focus.
 import { useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import type { CmsPicture } from "@/lib/artworks/cms-view";
-import { t } from "@/lib/labels";
+import { te } from "@/lib/labels";
 import { tone } from "@/lib/site/colour";
 import { ArtworkPicture } from "../artwork-picture";
 import { Icon } from "../icons";
 import styles from "./builder.module.css";
 
-const b = t.builder;
+const b = te.builder;
 
 export interface Swatch {
   value: string;

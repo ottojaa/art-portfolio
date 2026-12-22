@@ -6,11 +6,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { framePath, type FrameMessage } from "@/components/preview/protocol";
-import { t } from "@/lib/labels";
+import { te } from "@/lib/labels";
 import { Icon } from "../icons";
 import styles from "./builder.module.css";
 
-const p = t.preview;
+const p = te.preview;
 
 export function PreviewScreen({ path, back }: { path: string; back: string }) {
   const router = useRouter();

@@ -11,7 +11,7 @@ import { framePath } from "@/components/preview/protocol";
 import { blockName, pageChanges, settingsChangeCount } from "@/lib/documents/changes";
 import { newBlock, resolveBlock } from "@/lib/documents/blocks";
 import { pageContent, type PageContent, type SiteSettings, type StoredBlock } from "@/lib/documents/content";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import type { PublicArtworkCard, SiteData } from "@/lib/public/types";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Icon } from "../icons";
@@ -23,7 +23,7 @@ import { SectionList, SectionMenu, SectionPicker } from "./sections";
 import { useDocumentDraft } from "./use-document";
 import styles from "./builder.module.css";
 
-const b = t.builder;
+const b = te.builder;
 
 export interface PageEditorProps {
   page: {

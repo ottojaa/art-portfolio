@@ -17,20 +17,20 @@ import {
   reorderPages,
   saveDraft
 } from "@/lib/documents/repo";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { publicPageLinks } from "@/lib/public/queries";
 import { renderBlockList } from "@/lib/public/render-blocks";
 import type { SiteData } from "@/lib/public/types";
 import { setupTestEnvironment } from "./helpers";
 
-const c = t.builder.changes;
+const c = te.builder.changes;
 const text = (title: string, body = "x") => ({ ...newBlock("teksti")!, props: { title, body, quote: "" } });
 const page = (blocks: PageContent["blocks"], over: Partial<PageContent> = {}): PageContent => ({ title: "Sivu", inMenu: true, blocks, ...over });
 const emptySite: SiteData = { settings: siteSettings.parse({}), works: [], newest: [] };
 
 describe("what Julkaise will change", () => {
   it("says a page is new the first time", () => {
-    expect(pageChanges(null, page([]))).toEqual([t.builder.publish.firstTime]);
+    expect(pageChanges(null, page([]))).toEqual([te.builder.publish.firstTime]);
   });
 
   it("names added, changed, hidden, shown and removed sections, the order, the name and the menu", () => {
@@ -60,10 +60,10 @@ describe("what Julkaise will change", () => {
   });
 
   it("names a section by its kind, a hero by its style and others by their heading", () => {
-    expect(blockName(text(""))).toBe(t.builder.types.teksti.name);
-    expect(blockName(text("Ateljee"))).toBe(`${t.builder.types.teksti.name} ”Ateljee”`);
+    expect(blockName(text(""))).toBe(te.builder.types.teksti.name);
+    expect(blockName(text("Ateljee"))).toBe(`${te.builder.types.teksti.name} ”Ateljee”`);
     const hero = newBlock("hero")!;
-    expect(blockName({ ...hero, props: { ...(hero.props as object), style: "panoraama" } })).toBe(`${t.builder.types.hero.name} (${t.blocks.hero.styles.panoraama})`);
+    expect(blockName({ ...hero, props: { ...(hero.props as object), style: "panoraama" } })).toBe(`${te.builder.types.hero.name} (${t.blocks.hero.styles.panoraama})`);
   });
 
   it("lists the look's changed settings against the defaults before the first Julkaise", () => {

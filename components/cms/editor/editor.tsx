@@ -14,7 +14,7 @@ import type { NavPage } from "@/components/public/site-header";
 import type { ArtworkSuggestions, CmsArtwork } from "@/lib/artworks/cms-view";
 import type { SiteSettings } from "@/lib/documents/content";
 import { formatSize } from "@/lib/format";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Icon } from "../icons";
 import { StatusBadge } from "../status-badge";
@@ -339,7 +339,7 @@ export function ArtworkEditor({ artwork, suggestions, site, menu }: { artwork: C
             {values.given ? <TextField label={e.givenTo} hint={e.givenToHint} value={values.givenTo} list="ihmiset" onChange={(v) => set("givenTo", v)} /> : null}
           </Section>
 
-          <Section title={e.room} summary={values.room ? t.artworkLook.ownRoom : e.siteRoom} id="huone">
+          <Section title={e.room} summary={values.room ? te.artworkLook.ownRoom : e.siteRoom} id="huone">
             <ArtworkLook
               artwork={artwork}
               values={{ wallColour: values.wallColour, valoTint: values.valoTint, bandColour: values.bandColour, room: values.room }}

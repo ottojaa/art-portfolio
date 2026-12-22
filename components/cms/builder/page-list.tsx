@@ -6,12 +6,12 @@
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { reorderPagesAction, binPageAction } from "@/app/hallinta/_actions/documents";
-import { t } from "@/lib/labels";
+import { te } from "@/lib/labels";
 import { Icon } from "../icons";
 import { useSortable } from "./use-sortable";
 import styles from "./builder.module.css";
 
-const b = t.builder;
+const b = te.builder;
 const l = b.list;
 
 export interface ListedPage {

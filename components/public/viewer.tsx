@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import type { ColourVersion } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 import { srcSet, pictureUrl } from "@/lib/pictures";
-import { paintingSize, sizeText } from "@/lib/public/artwork-facts";
+import { paintingSize, sizeText } from "@/lib/public/sizes";
 import type { ViewerEntry } from "@/lib/public/queries";
 import { accentOf, tone, wallFor } from "@/lib/site/colour";
 import { Icon } from "./icon";

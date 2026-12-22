@@ -5,13 +5,13 @@
 // piece of furniture or a wall means the same thing in both places.
 import { useId } from "react";
 import { HOME_WALLS, ROOM_PROPS, ROOM_SETS, WALLS, WALL_KEYS, type RoomSettings } from "@/lib/documents/content";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import { isCustomWall } from "@/lib/room/walls";
 import { propsOf, toggleProp, withSet, withWall } from "@/lib/room/settings";
 import { Swatches, type Swatch } from "./controls";
 import styles from "./builder.module.css";
 
-const l = t.look;
+const l = te.look;
 const r = t.room;
 
 const wallOptions = (pageWall: string | null): Swatch[] => [

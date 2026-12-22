@@ -1,15 +1,15 @@
 // What Julkaise will change, in a few plain sentences: the draft against what is public now. Pure, for the editors'
 // question before publishing, and tested.
 import { blockDefinition } from "@/blocks";
-import { t } from "@/lib/labels";
+import { t, te } from "@/lib/labels";
 import type { PageContent, SiteSettings, StoredBlock } from "./content";
 
-const c = t.builder.changes;
+const c = te.builder.changes;
 const MAX = 8;
 
 /** A section as she knows it: its kind, and its own heading if it has one. */
 export function blockName(block: StoredBlock): string {
-  const kind = (t.builder.types as Record<string, { name: string }>)[block.type]?.name ?? blockDefinition(block.type)?.label ?? block.type;
+  const kind = (te.builder.types as Record<string, { name: string }>)[block.type]?.name ?? blockDefinition(block.type)?.label ?? block.type;
   const props = (block.props ?? {}) as Record<string, unknown>;
   if (block.type === "hero") {
     const style = props.style as keyof typeof t.blocks.hero.styles | undefined;
@@ -27,7 +27,7 @@ function capped(lines: string[]) {
 
 /** A page's changes. `before` is null when it has never been published. */
 export function pageChanges(before: PageContent | null, after: PageContent): string[] {
-  if (!before) return [t.builder.publish.firstTime];
+  if (!before) return [te.builder.publish.firstTime];
   const lines: string[] = [];
   if (before.title !== after.title) lines.push(c.title(before.title, after.title));
   if (before.inMenu !== after.inMenu) lines.push(c.inMenu(after.inMenu));
@@ -46,7 +46,7 @@ export function pageChanges(before: PageContent | null, after: PageContent): str
   return lines.length ? capped(lines) : [c.none];
 }
 
-const names = t.look.fieldNames;
+const names = te.look.fieldNames;
 
 /** The look's changes, by setting. `before` is null before the first Julkaise (the site shows the defaults then). */
 export function settingsChanges(before: SiteSettings | null, after: SiteSettings, defaults: SiteSettings): string[] {

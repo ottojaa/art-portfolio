@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { t } from "@/lib/labels";
-import { paintingSize, sizeText } from "@/lib/public/artwork-facts";
+import { paintingSize, sizeText } from "@/lib/public/sizes";
 import type { PublicArtworkCard } from "@/lib/public/types";
 import { Picture } from "./picture";
 import { Icon } from "./icon";
