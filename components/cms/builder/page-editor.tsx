@@ -240,7 +240,7 @@ export function PageEditor({ page, look, pages, works, newest }: PageEditorProps
             {isHome ? (
               <p className="hint">{b.page.homeNote}</p>
             ) : (
-              <Group title={b.page.title} summary={values.inMenu ? b.page.inMenu : undefined} open={!values.title}>
+              <Group title={b.page.title} summary={values.inMenu ? b.page.inMenu : undefined} open={!values.title || !doc.published}>
                 <TextField label={b.page.name} hint={b.page.nameHint} value={values.title} onChange={(v) => history.change(b.steps.edit(b.page.name), (c) => ({ ...c, title: v }), "title")} />
                 <Check label={b.page.inMenu} hint={b.page.inMenuHint} checked={values.inMenu} onChange={(v) => history.change(b.steps.edit(b.page.inMenu), (c) => ({ ...c, inMenu: v }))} />
                 <p className="hint">

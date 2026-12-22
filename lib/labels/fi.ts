@@ -563,7 +563,7 @@ export const fi = {
       defaultText: "Koko kokoelma yhdellä sivulla."
     },
     hero: {
-      label: "Hero",
+      label: "Aloituskuva",
       styles: {
         seina: "Seinällä",
         lahikuva: "Lähikuva",
@@ -658,11 +658,33 @@ export const fi = {
     moveCancelled: (what: string) => `${what}: siirto peruttu.`,
     broken: "Tätä osiota ei voi näyttää, koska sen tiedot ovat vanhentuneet. Se ei näy sivulla; voit poistaa sen.",
     types: {
-      hero: { name: "Hero", about: "Sivun avaava iso kuva ja otsikko. Kuusi tyyliä." },
+      hero: { name: "Aloituskuva", about: "Sivun avaava iso kuva ja otsikko. Kuusi tyyliä." },
       "viimeksi-lisatyt": { name: "Viimeksi lisätyt", about: "Uusimmat teokset rivissä oikeissa kokosuhteissa." },
       kokonaisuus: { name: "Kokonaisuus", about: "Valitsemasi teokset yhdessä, otsikon ja muutaman sanan kanssa." },
       teksti: { name: "Teksti ja lainaus", about: "Otsikko, kappaleita ja halutessasi lainaus." },
       "kaikki-teokset": { name: "Kaikki teokset -nauha", about: "Nauha uusimmista teoksista. Siitä pääsee kaikkiin teoksiin." }
+    },
+    // The list of pages: her order is the menu's order.
+    list: {
+      lead: "Etusivu ja muut sivut. Valikon järjestys on sama kuin tässä; järjestä vetämällä kahvasta tai nuolilla.",
+      home: "Etusivu",
+      homeHint: "Sivuston ensimmäinen sivu",
+      pagesTitle: "Muut sivut",
+      none: "Ei vielä muita sivuja. Tee ensimmäinen alla.",
+      notInMenu: "Ei valikossa",
+      notPublic: "Ei vielä julkaistu",
+      changed: "Julkaisemattomia muutoksia",
+      upToDate: "Julkaistu",
+      handle: (what: string) => `Siirrä sivua ${what}`,
+      saved: "Valikon järjestys tallennettu. Se näkyy sivustolla heti.",
+      failed: "Järjestystä ei saatu tallennettua. Yritä uudelleen.",
+      newTitle: "Uusi sivu",
+      newName: "Sivun nimi",
+      newHint: "Esimerkiksi Tietoa tai Näyttelyt. Nimen voi vaihtaa myöhemmin.",
+      create: "Tee sivu",
+      toBin: "Roskakoriin",
+      toBinLabel: (what: string) => `Siirrä roskakoriin: ${what}`,
+      binHint: "Roskakorista sivun saa takaisin milloin tahansa."
     },
     page: {
       title: "Sivu",

@@ -192,13 +192,29 @@ export async function documentForEditor(db: Db, where: { id: string } | { slug: 
   };
 }
 
-/** Every page outside the bin, in menu order, with its drafted name and menu choice. */
+/**
+ * Every page outside the bin, in menu order, with its drafted name and menu choice, and whether it is public yet and
+ * has changes that are not.
+ */
 export async function pagesForEditor(db: Db) {
-  const rows = await listPages(db);
-  return rows
-    .filter((row) => row.kind === "page")
-    .map((row) => {
-      const content = parseContent("page", row.draft) as PageContent;
-      return { id: row.id, slug: row.slug, title: content.title || row.slug, inMenu: content.inMenu };
-    });
+  const rows = await db
+    .selectFrom("documents")
+    .leftJoin("document_versions", "document_versions.id", "documents.published_version_id")
+    .select(["documents.id", "documents.slug", "documents.draft", "document_versions.content as published"])
+    .where("documents.kind", "=", "page")
+    .where("documents.deleted_at", "is", null)
+    .orderBy("documents.sort_order")
+    .execute();
+  return rows.map((row) => {
+    const content = parseContent("page", row.draft) as PageContent;
+    const published = row.published === null ? null : (parseContent("page", row.published) as PageContent);
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: content.title || row.slug,
+      inMenu: content.inMenu,
+      isPublic: published !== null,
+      changed: published === null || JSON.stringify(published) !== JSON.stringify(content)
+    };
+  });
 }
