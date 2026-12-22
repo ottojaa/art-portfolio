@@ -1119,7 +1119,7 @@ fieldset.control {
   }
   .handle {
     flex: 1;
-    min-height: 32px;
+    min-height: 44px;
     border: 0;
     background: none;
     touch-action: none;
@@ -1134,7 +1134,8 @@ fieldset.control {
     background: var(--line-strong);
   }
   .handleRow button:not(.handle) {
-    min-height: 36px;
+    min-height: 44px;
+    min-width: 44px;
   }
   .panelHead {
     padding-top: 0;
@@ -1157,9 +1158,6 @@ fieldset.control {
   }
   .panelHead {
     gap: 0;
-  }
-  .actions button {
-    min-height: 40px;
   }
 }
 

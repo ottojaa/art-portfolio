@@ -49,7 +49,7 @@ export function PageFrame({ src, message, onSelect, width }: { src: string; mess
 }
 
 type SheetSize = "low" | "half" | "high";
-const SHEET: Record<SheetSize, string> = { low: "8.5rem", half: "52dvh", high: "88dvh" };
+const SHEET: Record<SheetSize, string> = { low: "9rem", half: "52dvh", high: "88dvh" };
 
 /**
  * The editor's screen: the page, and the panel beside it from 900 px. On a phone the panel is a sheet over the
