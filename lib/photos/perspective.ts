@@ -43,7 +43,7 @@ export function straightenedSize(corners: Corners, aspect: number) {
  * Maps the unit square onto the quadrilateral (Heckbert's square-to-quad projective mapping):
  * (0,0) → top left, (1,0) → top right, (1,1) → bottom right, (0,1) → bottom left.
  */
-function squareToQuad([p0, p1, p2, p3]: Corners) {
+export function squareToQuad([p0, p1, p2, p3]: Corners) {
   const dx1 = p1.x - p2.x, dx2 = p3.x - p2.x, dx3 = p0.x - p1.x + p2.x - p3.x;
   const dy1 = p1.y - p2.y, dy2 = p3.y - p2.y, dy3 = p0.y - p1.y + p2.y - p3.y;
   let g = 0, h = 0;

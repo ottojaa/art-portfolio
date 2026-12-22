@@ -1,0 +1,43 @@
+.dialog {
+  width: min(92vw, 30rem);
+  padding: var(--space-5);
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.dialog[open] {
+  animation: appear var(--quick) var(--ease);
+}
+.dialog::backdrop {
+  background: rgb(36 32 27 / 38%);
+}
+.title {
+  font-size: 1.6rem;
+}
+.body {
+  color: var(--ink-soft);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.danger:hover {
+  background: #842222;
+  border-color: #842222;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

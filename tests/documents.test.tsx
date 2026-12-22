@@ -22,6 +22,7 @@ import {
 import { ConflictError } from "@/lib/errors";
 import { publicHomeContent, publicPageContent, publicPageLinks, publicSettings } from "@/lib/public/queries";
 import { renderBlocks } from "@/lib/public/render-blocks";
+import type { SiteData } from "@/lib/public/types";
 import { setupTestEnvironment } from "./helpers";
 
 let env: Awaited<ReturnType<typeof setupTestEnvironment>>;
@@ -35,7 +36,7 @@ afterEach(async () => {
 
 const home = async () => (await getDocumentForCms(env.db, { slug: HOME_SLUG }))!;
 const textBlock = (body: string) => ({ ...newBlock("teksti")!, props: { title: "", body } });
-const noContext = { recentArtworks: async () => [] };
+const emptySite: SiteData = { settings: siteSettings.parse({}), works: [], newest: [] };
 
 describe("drafts and publishing", () => {
   it("keeps edits as a draft until Julkaise, and keeps every published version", async () => {
@@ -125,15 +126,18 @@ describe("site settings", () => {
       siteName: "Elämän värit",
       artist: "Taiteilijan nimi",
       colourVersion: "huoneet",
-      stripe: false,
-      room: { wallColour: "#e9e4da", props: [] },
+      stripe: true,
+      colourFilter: true,
+      room: { set: "olohuone", props: null, wall: "sivu" },
+      allWorksWalls: { huoneet: "auto", valo: "auto", graafinen: "auto" },
       searchVisible: false
     });
-    const odd = siteSettings.parse({ siteName: "Oma nimi", colourVersion: "neon", stripe: "yes", room: { wallColour: 5 } });
+    const odd = siteSettings.parse({ siteName: "Oma nimi", colourVersion: "neon", stripe: "yes", room: { set: "tv", wall: 5 }, allWorksWalls: { valo: "meri", graafinen: "kalkki" } });
     expect(odd.siteName).toBe("Oma nimi");
     expect(odd.colourVersion).toBe("huoneet");
-    expect(odd.stripe).toBe(false);
-    expect(odd.room.wallColour).toBe("#e9e4da");
+    expect(odd.stripe).toBe(true);
+    expect(odd.room).toEqual({ set: "tv", props: null, wall: "sivu" });
+    expect(odd.allWorksWalls).toEqual({ huoneet: "auto", valo: "meri", graafinen: "auto" });
   });
 });
 
@@ -179,7 +183,7 @@ describe("blocks", () => {
       expect(resolveBlock(stored.blocks[1]!)).toMatchObject({ ok: false, reason: "unknown-type" });
       expect(resolveBlock(stored.blocks[2]!)).toMatchObject({ ok: false, reason: "invalid" });
       expect(resolveBlock(stored.blocks[3]!)).toMatchObject({ ok: false, reason: "newer-version" });
-      const html = renderToStaticMarkup(<>{await renderBlocks(stored.blocks, noContext)}</>);
+      const html = renderToStaticMarkup(<>{renderBlocks(stored.blocks, emptySite)}</>);
       expect(html).toContain("ensimmäinen");
       expect(html).toContain("viimeinen");
     } finally {

@@ -62,7 +62,7 @@ export default cmsPage(async ({ params, searchParams }) => {
                   })}
                 </>
               ) : (
-                <p role="alert">{t.cms.blockBroken}</p>
+                <p role="alert" className="alert">{t.cms.blockBroken}</p>
               )}
               <button name="op" value={`up:${block.id}`}>{t.cms.moveUp}</button>
               <button name="op" value={`down:${block.id}`}>{t.cms.moveDown}</button>

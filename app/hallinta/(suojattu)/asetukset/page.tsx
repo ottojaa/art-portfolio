@@ -2,7 +2,7 @@ import { Notice } from "@/components/cms/notice";
 import { Versions } from "@/components/cms/versions";
 import { cmsPage } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
-import { ROOM_PROPS, type SiteSettings } from "@/lib/documents/content";
+import { ROOM_PROPS, ROOM_SET_PROPS, type SiteSettings } from "@/lib/documents/content";
 import { ensureCoreDocuments, getDocumentForCms, SETTINGS_SLUG } from "@/lib/documents/repo";
 import { t } from "@/lib/labels";
 import { saveSettingsAction } from "../../_actions/documents";
@@ -33,12 +33,15 @@ export default cmsPage(async ({ searchParams }) => {
           </label>
         </p>
         <p><label><input type="checkbox" name="stripe" defaultChecked={settings.stripe} /> {t.settings.stripe}</label></p>
-        <p><label>{t.settings.roomWallColour} <input name="roomWallColour" defaultValue={settings.room.wallColour} /></label></p>
+        <p><label><input type="checkbox" name="colourFilter" defaultChecked={settings.colourFilter} /> {t.settings.colourFilter}</label></p>
+        <input type="hidden" name="roomSet" value={settings.room.set} />
+        <input type="hidden" name="allWorksWalls" value={JSON.stringify(settings.allWorksWalls)} />
+        <p><label>{t.settings.roomWallColour} <input name="roomWallColour" defaultValue={settings.room.wall} /></label></p>
         <fieldset>
           <legend>{t.settings.roomProps}</legend>
           {ROOM_PROPS.map((prop) => (
             <label key={prop}>
-              <input type="checkbox" name="roomProps" value={prop} defaultChecked={settings.room.props.includes(prop)} /> {t.settings.roomPropNames[prop]}{" "}
+              <input type="checkbox" name="roomProps" value={prop} defaultChecked={(settings.room.props ?? ROOM_SET_PROPS[settings.room.set]).includes(prop)} /> {t.settings.roomPropNames[prop]}{" "}
             </label>
           ))}
         </fieldset>

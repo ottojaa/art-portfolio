@@ -1,38 +1,55 @@
-import Link from "next/link";
-import { ArtworkCard } from "@/components/artwork-card";
+import type { Metadata } from "next";
+import { Hang, type WallScale } from "@/components/public/hang";
+import { WorksWall } from "@/components/public/works-wall";
 import { publicPage } from "@/lib/auth/guard";
-import { db } from "@/lib/db";
 import { t } from "@/lib/labels";
 import { COLOUR_FAMILIES } from "@/lib/photos/families";
-import { publicArtworkCards } from "@/lib/public/queries";
+import { outerSize } from "@/lib/public/artwork-facts";
+import { blockSection } from "@/lib/public/block-surface";
+import { pageMetadata } from "@/lib/public/metadata";
+import { loadSiteData } from "@/lib/public/site-data";
+import { parseWorksView, showsWork } from "@/lib/public/works-query";
 
-export const metadata = { title: t.site.allWorks };
+const SCALE: WallScale = { desktop: 3, phone: 1.6 };
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export default publicPage(async ({ searchParams }: { searchParams: Promise<{ vari?: string }> }) => {
-  const { vari } = await searchParams;
-  const colour = COLOUR_FAMILIES.find((family) => family === vari);
-  const works = await publicArtworkCards(db(), { colour });
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await loadSiteData();
+  return pageMetadata({
+    title: t.site.allWorks,
+    description: `${t.site.worksCount(site.works.length)}. ${t.site.description(site.settings.artist)}`,
+    picture: site.newest.find((w) => w.picture)?.picture,
+    siteName: site.settings.siteName
+  });
+}
+
+/** The picture's width in either view: true size, or 300 px tall. */
+function sizes(work: Parameters<typeof outerSize>[0]) {
+  const o = outerSize(work);
+  return `(max-width: 760px) 100vw, ${Math.max(Math.round(o.w * SCALE.desktop), Math.round((o.w / o.h) * 300))}px`;
+}
+
+export default publicPage(async ({ searchParams }: Props) => {
+  const [site, params] = await Promise.all([loadSiteData(), searchParams]);
+  const { settings, works } = site;
+  const present = new Set(works.flatMap((w) => w.colours));
+  const families = settings.colourFilter ? COLOUR_FAMILIES.filter((c) => present.has(c)) : null;
+  const asked = parseWorksView(params);
+  const picked = families ? asked.colours.filter((c) => families.includes(c)) : [];
   return (
-    <>
-      <h1>{t.site.allWorks}</h1>
-      <p>
-        {t.artwork.colours}:{" "}
-        {COLOUR_FAMILIES.map((family) => (
-          <span key={family}>
-            <Link href={colour === family ? "/teokset" : `/teokset?vari=${encodeURIComponent(family)}`}>
-              {colour === family ? <strong>{t.colours[family]}</strong> : t.colours[family]}
-            </Link>{" "}
-          </span>
+    <WorksWall
+      attrs={blockSection("works", t.site.allWorks, settings.allWorksWalls, 0)}
+      title={t.site.allWorks}
+      total={works.length}
+      colours={works.map((w) => w.colours)}
+      families={families}
+    >
+      {works.length === 0 ? <p className="works-empty">{t.site.noWorksYet}</p> : null}
+      <div className="wall-grid">
+        {works.map((work, i) => (
+          <Hang key={work.id} work={work} scale={SCALE} index={i} evenSizes={sizes(work)} hidden={!showsWork(work.colours, picked)} />
         ))}
-      </p>
-      {works.length === 0 ? <p>{t.site.noWorksYet}</p> : null}
-      <ul>
-        {works.map((work) => (
-          <li key={work.id}>
-            <ArtworkCard work={work} />
-          </li>
-        ))}
-      </ul>
-    </>
+      </div>
+    </WorksWall>
   );
 });

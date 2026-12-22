@@ -2,7 +2,7 @@ import type { Db } from "@/lib/db";
 import { hashToken } from "@/lib/auth/tokens";
 
 export const HEART_COOKIE = "sydan";
-export const MAX_NAME_LENGTH = 80;
+export { MAX_NAME_LENGTH } from "./limits";
 
 /** Only published works can be hearted; anything else is "not found" to the public side. */
 async function isPublic(db: Db, artworkId: string) {

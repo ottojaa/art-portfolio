@@ -1,0 +1,114 @@
+/* Ported from the design prototype's base.css: structure shared by the whole public site. */
+.site {
+  --bg: #fff; --ink: #111; --muted: #666; --line: rgba(0,0,0,.12);
+  --viewer-bg: rgba(12,12,12,.97); --viewer-ink: #f3f1ec;
+  --dialog-bg: #fff; --dialog-ink: #111; --heart: #b4342d;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html:has(> body > .site) { -webkit-text-size-adjust: 100%; }
+html:has(> body > .site) { background: #f3f1ec; }
+body:has(> .site) { margin: 0; }
+.site { background: var(--bg); color: var(--ink); }
+.site img { max-width: 100%; }
+.site picture { display: contents; }
+/* With the picture flattened, its <source>s would be empty boxes taking grid cells (the browser doesn't hide them). */
+.site picture > source { display: none; }
+img.art { display: block; background-size: cover; background-position: center; height: auto; }
+.site button { font: inherit; color: inherit; cursor: pointer; }
+.site a { color: inherit; }
+.site :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html.viewer-open { overflow: hidden; }
+
+/* ---- heart ---- */
+.heart { display: inline-flex; align-items: center; gap: .5em; background: none; border: 0; padding: .4em .1em; }
+.heart-icon { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 1.5; transition: fill .25s, stroke .25s, transform .25s var(--ease); }
+.heart[aria-pressed="true"] .heart-icon { fill: var(--heart); stroke: var(--heart); }
+.heart:hover .heart-icon { transform: scale(1.08); }
+.heart.pop .heart-icon { animation: heart-pop .5s var(--ease); }
+@keyframes heart-pop { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.given { display: inline-flex; align-items: center; gap: .45em; }
+.given::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: currentColor; opacity: .55; }
+
+/* ---- name prompt ---- */
+.name-dialog { border: 0; padding: 0; background: var(--dialog-bg); color: var(--dialog-ink); width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
+.name-dialog::backdrop { background: rgba(10,10,10,.45); backdrop-filter: blur(3px); }
+.name-dialog form { padding: 32px 32px 24px; display: grid; gap: 6px; }
+.name-dialog h2 { margin: 6px 0 2px; }
+.name-dialog .nd-heart .heart-icon { width: 30px; height: 30px; fill: var(--heart); stroke: var(--heart); }
+.name-dialog label { margin-top: 14px; font-weight: 600; }
+.name-dialog input { font: inherit; padding: 12px 14px; border: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; }
+.name-dialog input[aria-invalid="true"] { border-color: var(--heart); box-shadow: 0 0 0 1px var(--heart); }
+.nd-error { color: var(--heart); margin: 0; min-height: 1.2em; font-size: .9em; }
+.nd-help, .nd-text { margin: 0; opacity: .72; font-size: .92em; }
+.nd-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.btn-quiet, .btn-solid { padding: 11px 18px; border: 1px solid currentColor; background: none; }
+.btn-solid { background: var(--dialog-ink); color: var(--dialog-bg); border-color: var(--dialog-ink); }
+dialog[open].name-dialog { animation: dlg-in .32s var(--ease); }
+dialog[open].name-dialog::backdrop { animation: fade-in .32s ease; }
+dialog.closing.name-dialog { animation: dlg-out .18s ease-in forwards; }
+dialog.closing.name-dialog::backdrop { animation: fade-out .18s ease-in forwards; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes dlg-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* ---- toast ---- */
+.toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--dialog-ink); color: var(--dialog-bg); padding: 12px 18px; max-width: calc(100vw - 32px); transition: opacity .3s, transform .4s var(--ease); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- viewer ---- */
+.viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--viewer-bg); color: var(--viewer-ink); overflow: hidden; }
+.viewer::backdrop { background: transparent; }
+.vw-stage { position: absolute; inset: 0; touch-action: none; cursor: zoom-in; overflow: hidden; }
+.viewer.zoomed .vw-stage { cursor: grab; }
+.viewer.zoomed .vw-stage:active { cursor: grabbing; }
+.vw-img { position: absolute; max-width: none; transform-origin: center; background-size: cover; user-select: none; -webkit-user-drag: none; will-change: transform; }
+.vw-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 14px 24px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,.45), transparent); }
+.vw-top > * { pointer-events: auto; }
+.vw-title { margin: 0; font-size: 15px; }
+.vw-title span { opacity: .65; margin-left: .6em; }
+.vw-bar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; background: rgba(20,20,20,.72); backdrop-filter: blur(10px); border-radius: 999px; }
+.vw-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--viewer-ink); }
+.vw-btn:hover { background: rgba(255,255,255,.12); }
+.vw-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vw-count, .vw-zoom { font-size: 13px; min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; opacity: .85; }
+.vw-sep { width: 1px; height: 22px; background: rgba(255,255,255,.2); margin: 0 6px; }
+.vw-hint { position: absolute; left: 0; right: 0; bottom: 84px; text-align: center; font-size: 12px; opacity: .55; margin: 0; padding: 0 16px; transition: opacity .4s; }
+.viewer.zoomed .vw-hint { opacity: 0; }
+@media (max-width: 700px) {
+  .vw-top { padding: 8px 8px 8px 16px; }
+  .vw-title { font-size: 13px; }
+  .vw-title span { display: block; margin: 2px 0 0; }
+  .vw-bar { bottom: max(14px, env(safe-area-inset-bottom)); }
+  .vw-zoom, .vw-sep { display: none; }
+  .vw-hint { display: none; }
+}
+
+/* ---- page transitions (View Transitions API) ---- */
+::view-transition-group(morph) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2,.75,.15,1); }
+::view-transition-old(morph), ::view-transition-new(morph) { height: 100%; object-fit: cover; }
+/* The old page stays opaque underneath while the new one fades in on top: nothing of the canvas shows through mid-way. */
+::view-transition-old(root) { animation: none; }
+/* The literal curve: the page's custom properties live on .site, and these pseudo-elements hang off <html>. */
+::view-transition-new(root) { animation: .45s .08s cubic-bezier(.2,.7,.2,1) both vt-in; }
+/* Round 4: a big painting with no counterpart on the new page leaves with the page, not on top of it. */
+html[data-vt-solo]::view-transition-old(morph) { animation: .28s ease-in both vt-out; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+
+/* ---- Reduce Motion: everything still works, with fades or no motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .2s !important; }
+  ::view-transition-old(root) { animation: none !important; }
+  ::view-transition-new(root) { animation: .2s ease both vt-in !important; }
+  ::view-transition-old(morph) { animation: .2s ease both vt-out !important; }
+  ::view-transition-new(morph) { animation: .2s ease both vt-in !important; }
+}

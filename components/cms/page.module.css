@@ -1,0 +1,45 @@
+/* Shared page parts of the CMS: a heading row, sections and their headings. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.head h1 {
+  margin-bottom: var(--space-1);
+}
+.section {
+  margin: var(--space-6) 0;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.sectionHead h2 {
+  margin: 0;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target);
+  margin-bottom: var(--space-2);
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--ink);
+}
+.panel {
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}

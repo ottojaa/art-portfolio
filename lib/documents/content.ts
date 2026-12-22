@@ -22,8 +22,83 @@ export const pageContent = z.object({
 });
 export type PageContent = z.infer<typeof pageContent>;
 
-export const ROOM_PROPS = ["tv", "sohva", "nojatuoli", "poyta", "kasvi", "lamppu"] as const;
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+
+/** Her six walls: the painted rooms of Huoneet, the tints of Valo, the hero walls. Values are the paint colours. */
+export const WALLS = {
+  kalkki: "#ece6dc",
+  savi: "#d8c9b1",
+  salvia: "#b7bfae",
+  meri: "#2f4a4f",
+  yo: "#1f2838",
+  terra: "#8d4a3b"
+} as const;
+export type WallKey = keyof typeof WALLS;
+export const WALL_KEYS = Object.keys(WALLS) as WallKey[];
+
+/** Graafinen's band colours. */
+export const BANDS = {
+  terra: "#c4562f",
+  navy: "#1f2a44",
+  lime: "#c9cf5c",
+  sky: "#8ec3dc",
+  maroon: "#6e1f2e"
+} as const;
+export type BandKey = keyof typeof BANDS;
+export const BAND_KEYS = Object.keys(BANDS) as BandKey[];
+
+/** Ordinary home wall colours for the room, beside her six walls. */
+export const HOME_WALLS = {
+  valkoinen: "#f2f0eb",
+  murrettu: "#e8e2d6",
+  vaaleanharmaa: "#d5d3ce",
+  greige: "#cbc2b3",
+  tummanharmaa: "#4b4c4e"
+} as const;
+export type HomeWallKey = keyof typeof HOME_WALLS;
+
+export const ROOM_SETS = ["olohuone", "tv", "lukunurkka", "tyhja"] as const;
+export const ROOM_PROPS = ["sohva", "nojatuoli", "tv", "lamppu", "kasvi", "poyta"] as const;
+export type RoomProp = (typeof ROOM_PROPS)[number];
+/** The props each room set has when she hasn't picked her own. */
+export const ROOM_SET_PROPS: Record<(typeof ROOM_SETS)[number], RoomProp[]> = {
+  olohuone: ["sohva", "poyta", "kasvi"],
+  tv: ["tv", "kasvi"],
+  lukunurkka: ["nojatuoli", "lamppu", "poyta"],
+  tyhja: []
+};
+
+const roomWall = z.union([z.enum(["sivu", ...WALL_KEYS, ...(Object.keys(HOME_WALLS) as HomeWallKey[])]), hex]);
+/**
+ * The room on an artwork page: a set, its props (null: the set's own), and the wall (`sivu`: the page's own wall,
+ * her walls, the home colours, or any colour). The site has one; a work may have its own.
+ */
+export const roomSettings = z
+  .object({
+    set: z.enum(ROOM_SETS).catch("olohuone"),
+    props: z.array(z.enum(ROOM_PROPS)).nullable().catch(null),
+    wall: roomWall.catch("sivu")
+  })
+  .catch({ set: "olohuone", props: null, wall: "sivu" });
+export type RoomSettings = z.infer<typeof roomSettings>;
+
+/**
+ * The colour of a block, a page or a work, one choice per colour version (each keeps its own, so switching version
+ * loses nothing). `auto` everywhere by default: Huoneet uses the block's default wall, Valo the work in view,
+ * Graafinen the five bands in turn.
+ */
+export const surfaceWalls = z
+  .object({
+    huoneet: z.enum(["auto", ...WALL_KEYS]).catch("auto"),
+    valo: z.enum(["auto", ...WALL_KEYS]).catch("auto"),
+    graafinen: z.enum(["auto", ...BAND_KEYS]).catch("auto")
+  })
+  .catch({ huoneet: "auto", valo: "auto", graafinen: "auto" });
+export type SurfaceWalls = z.infer<typeof surfaceWalls>;
+export const autoWalls = (): SurfaceWalls => ({ huoneet: "auto", valo: "auto", graafinen: "auto" });
+
+export const COLOUR_VERSIONS = ["huoneet", "valo", "graafinen"] as const;
+export type ColourVersion = (typeof COLOUR_VERSIONS)[number];
 
 /**
  * The site settings, versioned like a block. Every field falls back to its default on its own, so a stored value
@@ -33,14 +108,14 @@ export const SETTINGS_VERSION = 1;
 export const siteSettings = z.object({
   siteName: z.string().trim().min(1).max(100).catch("Elämän värit"),
   artist: z.string().trim().max(100).catch("Taiteilijan nimi"),
-  colourVersion: z.enum(["huoneet", "valo", "graafinen"]).catch("huoneet"),
-  stripe: z.boolean().catch(false),
-  room: z
-    .object({
-      wallColour: hex.catch("#e9e4da"),
-      props: z.array(z.enum(ROOM_PROPS)).catch([])
-    })
-    .catch({ wallColour: "#e9e4da", props: [] }),
+  colourVersion: z.enum(COLOUR_VERSIONS).catch("huoneet"),
+  /** The painting's own colours as a stripe on its page and in the viewer. */
+  stripe: z.boolean().catch(true),
+  /** The colour swatches on all works. */
+  colourFilter: z.boolean().catch(true),
+  room: roomSettings,
+  /** The all-works page's own colour in each version. */
+  allWorksWalls: surfaceWalls,
   searchVisible: z.boolean().catch(false)
 });
 export type SiteSettings = z.infer<typeof siteSettings>;
