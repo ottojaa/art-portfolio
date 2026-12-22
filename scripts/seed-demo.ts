@@ -47,6 +47,13 @@ async function main() {
   if (!folderArg) throw new Error("Usage: pnpm seed:demo <folder of pictures> [demo.json]");
   const folder = path.resolve(folderArg);
   const data = demo.parse(JSON.parse(await fs.readFile(path.resolve(jsonArg ?? path.join(folder, "demo.json")), "utf8")));
+  // Check everything that can be checked before writing anything: a half-seeded database refuses the next run.
+  const inputs = data.artworks.map((entry) => artworkInput.parse(entry));
+  const missing: string[] = [];
+  for (const entry of data.artworks) {
+    await fs.access(path.join(folder, entry.file)).catch(() => missing.push(entry.file));
+  }
+  if (missing.length) throw new Error(`These pictures are not in ${folder}: ${missing.join(", ")}`);
 
   const { db, where, close } = await openScriptDatabase();
   try {
@@ -57,7 +64,7 @@ async function main() {
     await ensureCoreDocuments(db);
 
     for (const [index, entry] of data.artworks.entries()) {
-      const input = artworkInput.parse(entry);
+      const input = inputs[index]!;
       const id = await createArtwork(db, input);
       const bytes = await fs.readFile(path.join(folder, entry.file));
       const { warnings } = await addPhoto(db, { artworkId: id, bytes, filename: entry.file, corners: null });

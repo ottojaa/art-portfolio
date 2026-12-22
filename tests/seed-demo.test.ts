@@ -30,6 +30,15 @@ describe("pnpm seed:demo", () => {
       expect(refused.code).toBe(1);
       expect(refused.output).toContain("refuses to run in production");
 
+      // A picture missing from the folder: refused before anything is written, so a corrected run still works.
+      const listed = JSON.parse(await fs.readFile(path.join(folder, "demo.json"), "utf8"));
+      const broken = path.join(folder, "broken.json");
+      await fs.writeFile(broken, JSON.stringify({ ...listed, artworks: [...listed.artworks, { file: "c.jpg", title: "Kolmas" }] }));
+      const missing = await runScript("seed-demo.ts", [folder, broken], environment);
+      expect(missing.code).toBe(1);
+      expect(missing.output).toContain("c.jpg");
+      expect(await served.db.selectFrom("artworks").select("id").execute()).toHaveLength(0);
+
       const seeded = await runScript("seed-demo.ts", [folder], environment);
       expect(seeded.output).toContain("Done.");
       const works = await served.db.selectFrom("artworks").select(["title", "status"]).orderBy("sort_order").execute();
