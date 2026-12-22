@@ -108,11 +108,11 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 .work-canvas { cursor: zoom-in; width: min(100%, calc((100svh - 220px) * var(--ar))); }
 .placard { align-self: center; border-left: 1px solid var(--line); padding-left: 32px; }
 .placard .artist { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
-.placard h1 { font-size: 40px; margin-bottom: 24px; }
+.placard h1 { font-size: 40px; margin-bottom: 24px; overflow-wrap: break-word; hyphens: auto; }
 .placard dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 14px; margin: 0 0 24px; }
 .placard dt { color: var(--muted); }
 .placard dd { margin: 0; }
-.story { font-family: var(--serif); font-size: 20px; line-height: 1.5; margin: 0 0 28px; }
+.story { font-family: var(--serif); font-size: 20px; line-height: 1.5; margin: 0 0 28px; overflow-wrap: break-word; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; border-top: 1px solid var(--line); padding-top: 18px; }
 .heart { font-size: 14px; }
 .look { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; font-size: 14px; padding: .4em 0; }
@@ -157,15 +157,19 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
   .mode-scale .wall-grid { --k: 1.6; gap: 56px 28px; }
   .mode-even .wall-grid { gap: 48px; }
   .mode-even .hang { width: 100%; }
-  .p-work { grid-template-columns: 1fr; padding-top: 84px; gap: 32px; }
+  .p-work { grid-template-columns: minmax(0, 1fr); padding-top: 84px; gap: 32px; }
   .work-wall { min-height: 0; }
   .work-canvas { width: 100%; }
   .placard { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
   .placard h1 { font-size: 34px; }
-    .nb { grid-template-columns: 64px auto; }
-  .nb img { width: 64px; }
-  .nb-next { grid-template-columns: auto 64px; }
-  .nb-t { font-size: 17px; }
+  /* side by side, a thumbnail and a one-line "← Edellinen" don't fit half a phone: each stacks, and the halves share the row */
+  .neighbours { gap: 16px; }
+  .nb { flex: 1 1 0; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 64px auto 1fr; gap: 6px 0; }
+  /* a 64 px row, each thumbnail on its floor, so both labels line up whatever the pictures' shapes */
+  .nb img { grid-row: 1; grid-column: 1; align-self: end; width: auto; height: auto; max-width: 64px; max-height: 64px; }
+  .nb-next img { grid-row: 1; grid-column: 1; justify-self: end; }
+  .nb-k { white-space: nowrap; }
+  .nb-t { font-size: 17px; overflow-wrap: break-word; hyphens: auto; }
   .site-foot { flex-direction: column; margin-top: 80px; }
   .all-strip { gap: 8px; }
   .all-strip span { width: calc(var(--wcm) * .3px); }

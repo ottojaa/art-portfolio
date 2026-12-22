@@ -1,0 +1,85 @@
+/* "Kokeile omalla seinällä": a full-screen dark view over the page. Every control is at least 44 px. */
+.dialog { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #151413; color: #f3f1ec; display: none; grid-template-rows: auto 1fr auto; font: 14px/1.45 var(--font-sans, system-ui, sans-serif); }
+.dialog[open] { display: grid; }
+.dialog::backdrop { background: rgba(0,0,0,.6); }
+.dialog svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.dialog :focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 20px; }
+.top h2 { font: 600 15px/1.2 var(--font-sans, inherit); margin: 0; }
+.topActions { display: flex; gap: 2px; }
+.icon { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.icon:disabled { opacity: .35; cursor: default; }
+
+/* clip, not hidden: focusing a handle near the edge must not scroll the stage under the pointer maths */
+.stage { position: relative; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; }
+.start { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; overflow-y: auto; }
+.lead { max-width: 420px; margin: 0 0 8px; font-size: 16px; }
+.privacy { max-width: 400px; margin: 8px 0 0; color: rgba(243,241,236,.66); font-size: 13px; }
+.error { max-width: 420px; margin: 4px 0 0; padding: 10px 14px; border-radius: 8px; background: rgba(255,216,74,.12); color: #ffe48a; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; font: 15px/1 var(--font-sans, inherit);
+  padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(243,241,236,.5); background: transparent; color: inherit; cursor: pointer; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.btn svg { width: 18px; height: 18px; stroke-width: 1.6; }
+.main { background: #f3f1ec; color: #1f1d1a; border-color: #f3f1ec; position: relative; }
+.main input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.main:has(input:focus-visible) { outline: 2px solid #ffd84a; outline-offset: 2px; }
+.small { padding: 10px 14px; font-size: 13px; }
+.small[aria-pressed="true"] { background: #f3f1ec; color: #1f1d1a; border-color: #f3f1ec; }
+
+/* the photo and everything on it, in the photo's own pixels; --ik undoes the zoom for the handles */
+.layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.layer[hidden] { display: none; }
+/* the painting is cut off at the photo's edge, as a wall's would be */
+.clip { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.art { position: absolute; left: 0; top: 0; transform-origin: 0 0; cursor: grab; filter: brightness(var(--b, 1));
+  box-shadow: calc(2.2px * var(--sh)) calc(3.8px * var(--sh)) calc(5px * var(--sh)) rgba(0,0,0,.32),
+    calc(.3px * var(--sh)) calc(.5px * var(--sh)) calc(.9px * var(--sh)) rgba(0,0,0,.3); }
+.dialog[data-dragging] .art, .dialog[data-dragging] .grab { cursor: grabbing; }
+/* while measuring, the wall shows through the painting; it turns solid for Paikka and Kulmat */
+.art { transition: opacity .3s ease; }
+.dialog[data-step="scale"] .art { opacity: .3; }
+.pic { position: absolute; left: 50%; top: 50%; transition: transform .5s cubic-bezier(.3,.7,.2,1); }
+.pic > * { display: block; width: 100%; height: 100%; }
+.pic img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.tint { position: absolute; inset: 0; background: var(--tint, #fff); mix-blend-mode: multiply; pointer-events: none; }
+.grab { position: absolute; left: 0; top: 0; transform-origin: 0 0; cursor: grab; }
+.grab:focus-visible { outline: calc(3px * var(--ik)) solid #ffd84a; outline-offset: 0; }
+/* .dialog in front: the icon rule above (`.dialog svg`, 22 px) must not shrink the photo-sized line */
+.dialog .line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.dialog .line line { stroke: #ffd84a; stroke-width: calc(3px * var(--ik)); stroke-dasharray: calc(10px * var(--ik)) calc(6px * var(--ik));
+  filter: drop-shadow(0 0 calc(2px * var(--ik)) rgba(0,0,0,.8)); }
+/* a 44 px target around a smaller ring */
+.handle { position: absolute; width: calc(44px * var(--ik)); height: calc(44px * var(--ik)); margin: calc(-22px * var(--ik)) 0 0 calc(-22px * var(--ik));
+  padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.handle::before { content: ""; position: absolute; inset: calc(6px * var(--ik)); border-radius: 50%; border: calc(3px * var(--ik)) solid #ffd84a;
+  background: rgba(0,0,0,.25); box-shadow: 0 0 0 calc(1px * var(--ik)) rgba(0,0,0,.5); }
+.corner::before { inset: calc(9px * var(--ik)); border-color: #fff; border-radius: calc(4px * var(--ik)); }
+.handle:focus-visible { outline: calc(2px * var(--ik)) solid #ffd84a; outline-offset: 0; border-radius: 50%; }
+.dialog:not([data-step="scale"]) :is(.end, .line) { display: none; }
+.dialog:not([data-step="angle"]) .corner { display: none; }
+
+.bar { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: #1f1e1c; display: grid; gap: 10px; }
+.steps { display: flex; gap: 6px; }
+.steps button { flex: 1; min-height: 44px; font: 13px/1 var(--font-sans, inherit); padding: 10px 8px; border-radius: 8px;
+  border: 1px solid rgba(243,241,236,.25); background: none; color: inherit; cursor: pointer; }
+.steps button[aria-pressed="true"] { background: #f3f1ec; color: #1f1d1a; border-color: #f3f1ec; }
+.step { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 44px; }
+.step p { margin: 0; flex: 1 1 260px; color: rgba(243,241,236,.82); font-size: 13px; }
+.step p.estimate { flex-basis: 100%; color: rgba(243,241,236,.6); }
+.cm input { width: 92px; min-height: 44px; box-sizing: border-box; font: 16px/1 var(--font-sans, inherit); padding: 9px 10px; border-radius: 8px;
+  border: 1px solid rgba(243,241,236,.4); background: #121110; color: inherit; }
+.range { display: flex; align-items: center; gap: 10px; font-size: 13px; min-height: 44px; }
+.range input { width: 140px; height: 44px; accent-color: #ffd84a; }
+.range output { width: 3.5em; color: rgba(243,241,236,.7); }
+.foot { display: flex; justify-content: space-between; align-items: center; }
+.link { min-height: 44px; padding: 0 4px; font: 14px/1 var(--font-sans, inherit); background: none; border: 0; color: inherit; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; }
+.done { padding: 11px 22px; background: #f3f1ec; color: #1f1d1a; border-color: #f3f1ec; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pic, .art { transition: none !important; }
+}
