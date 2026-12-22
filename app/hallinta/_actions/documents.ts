@@ -6,7 +6,7 @@ import { cmsAction } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import { t } from "@/lib/labels";
 import { newBlock } from "@/lib/documents/blocks";
-import { ROOM_PROPS, type PageContent, type SiteSettings } from "@/lib/documents/content";
+import { ROOM_PROPS, roomSettings, surfaceWalls, type PageContent, type SiteSettings } from "@/lib/documents/content";
 import { binPage, createPage, getDocumentForCms, publish, restoreVersion, saveDraft } from "@/lib/documents/repo";
 import { ConflictError } from "@/lib/errors";
 
@@ -69,6 +69,14 @@ export const savePageAction = cmsAction(async (session, form: FormData) => {
   await saveAndMaybePublish(id, loaded.document.kind, Number(field(form, "revision")), content, op === "publish", session.userId);
 });
 
+const safeJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
+
 export const saveSettingsAction = cmsAction(async (session, form: FormData) => {
   const id = field(form, "id");
   const content: SiteSettings = {
@@ -76,10 +84,13 @@ export const saveSettingsAction = cmsAction(async (session, form: FormData) => {
     artist: field(form, "artist"),
     colourVersion: field(form, "colourVersion") as SiteSettings["colourVersion"],
     stripe: form.get("stripe") === "on",
-    room: {
-      wallColour: field(form, "roomWallColour"),
+    colourFilter: form.get("colourFilter") === "on",
+    room: roomSettings.parse({
+      set: field(form, "roomSet"),
+      wall: field(form, "roomWallColour") || "sivu",
       props: ROOM_PROPS.filter((prop) => form.getAll("roomProps").includes(prop))
-    },
+    }),
+    allWorksWalls: surfaceWalls.parse(safeJson(field(form, "allWorksWalls"))),
     searchVisible: form.get("searchVisible") === "on"
   };
   await saveAndMaybePublish(id, "settings", Number(field(form, "revision")), content, field(form, "op") === "publish", session.userId);

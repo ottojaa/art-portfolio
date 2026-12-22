@@ -8,7 +8,65 @@ export const fi = {
     allWorks: "Kaikki teokset",
     home: "Etusivu",
     notFound: "Sivua ei löytynyt.",
-    noWorksYet: "Teoksia ei ole vielä julkaistu."
+    noWorksYet: "Teoksia ei ole vielä julkaistu.",
+    works: "Teokset",
+    mainNav: "Päävalikko",
+    footerTagline: "Maalauksia perheelle ja ystäville",
+    changeName: "Vaihda nimi",
+    seeAll: "Katso kaikki",
+    worksCount: (n: number) => `${n} ${n === 1 ? "teos" : "teosta"}`,
+    scaleNote: "1 metri. Teokset on ripustettu oikeassa kokosuhteessa.",
+    highlightEyebrow: (n: number) => `Kokonaisuus · ${n} ${n === 1 ? "teos" : "teosta"}`,
+    loading: "Ladataan…",
+    notFoundTitle: "Täällä ei ole mitään",
+    notFoundText: "Sivua ei löytynyt. Se on ehkä siirretty tai poistettu.",
+    errorTitle: "Jokin meni vikaan",
+    errorText: "Sivua ei voitu näyttää juuri nyt. Yritä hetken päästä uudelleen.",
+    tryAgain: "Yritä uudelleen",
+    backHome: "Etusivulle",
+    description: (artist: string) => `${artist}: maalauksia perheelle ja ystäville.`
+  },
+  works: {
+    view: "Näkymä",
+    trueSize: "Oikeassa koossa",
+    evenSize: "Tasakokoisina",
+    filter: "Värit",
+    filterGroup: "Rajaa värin mukaan",
+    showAll: "Näytä kaikki",
+    filtered: (count: string, colours: string[]) => `${count}: ${colours.join(" tai ")}.`,
+    noneMatch: "Yhdessäkään teoksessa ei ole näitä värejä."
+  },
+  work: {
+    look: "Katso lähempää",
+    otherWorks: "Muut teokset",
+    prev: "Edellinen",
+    next: "Seuraava",
+    givenLong: "Tämä teos on jo annettu.",
+    framedSize: (size: string) => `kehyksineen ${size}`,
+    turnable: "Voi ripustaa vaaka- tai pystyasentoon",
+    hanging: "Ripustus",
+    frameText: (kind: string, width: string) => `${kind} kehys ${width} cm`,
+    matText: (width: string) => `paspartuu ${width} cm`,
+    noMat: "ei paspartuuta",
+    detail: "yksityiskohta",
+    roomSlot: "Huone"
+  },
+  viewer: {
+    label: "Teoksen katselu",
+    close: "Sulje",
+    prev: "Edellinen",
+    next: "Seuraava",
+    zoomIn: "Lähennä",
+    zoomOut: "Loitonna",
+    reset: "Koko kuva",
+    turn: "Käännä",
+    hint: "Vieritä tai nipistä lähentääksesi, vedä siirtääksesi. Nuolinäppäimet: edellinen ja seuraava. Esc sulkee."
+  },
+  slideshow: {
+    role: "kuvakaruselli",
+    pause: "Pysäytä",
+    play: "Jatka",
+    slide: (n: number) => `Teos ${n}`
   },
   artwork: {
     title: "Nimi",
@@ -461,12 +519,31 @@ export const fi = {
     colourVersion: "Väriversio",
     colourVersions: { huoneet: "Huoneet", valo: "Valo", graafinen: "Graafinen" },
     stripe: "Värijuova",
+    colourFilter: "Värisuodatin kaikissa teoksissa",
     roomWallColour: "Huoneen seinän väri",
     roomProps: "Huoneen kalusteet",
     roomPropNames: { tv: "Televisio", sohva: "Sohva", nojatuoli: "Nojatuoli", poyta: "Pöytä", kasvi: "Kasvi", lamppu: "Lamppu" },
     searchVisible: "Näkyy hakukoneille"
   },
   hearts: {
+    mark: "Kiinnostaa",
+    marked: "Kiinnostaa sinua",
+    markAria: (title: string) => `Merkitse kiinnostavaksi: ${title}`,
+    unmarkAria: (title: string) => `Poista merkintä: ${title}`,
+    nameTitle: "Kuka olet?",
+    nameText: "Kerro nimesi, niin taiteilija tietää kuka toivoo mitäkin.",
+    nameLabel: "Nimi",
+    namePlaceholder: "esim. Anna",
+    nameHelp: "Nimi muistetaan tällä laitteella. Tiliä ei tarvita.",
+    nameRequiredLong: "Nimi on pakollinen.",
+    cancel: "Peruuta",
+    save: "Merkitse",
+    saveName: "Tallenna",
+    nameSaved: (name: string) => `Nimi tallennettu: ${name}.`,
+    toastMarked: (name: string, title: string) => `Merkitty, ${name}: ”${title}” kiinnostaa sinua.`,
+    toastUnmarked: (title: string) => `Merkintä poistettu: ”${title}”.`,
+    offline: "Yhteys ei toimi juuri nyt, joten merkintää ei tallennettu. Yritä hetken päästä uudelleen.",
+    failed: "Merkintää ei voitu tallentaa. Yritä hetken päästä uudelleen.",
     heart: "Sydän",
     yourName: "Nimesi",
     give: "Merkitse sydämellä",
@@ -475,8 +552,48 @@ export const fi = {
     tooMany: "Liian monta yritystä. Yritä hetken päästä uudelleen."
   },
   blocks: {
-    teksti: { label: "Teksti", title: "Otsikko", body: "Teksti" },
-    "viimeksi-lisatyt": { label: "Viimeksi lisätyt", title: "Otsikko", count: "Montako teosta", defaultTitle: "Viimeksi lisätyt" }
+    teksti: { label: "Teksti", title: "Otsikko", body: "Teksti", quote: "Lainaus" },
+    "viimeksi-lisatyt": { label: "Viimeksi lisätyt", title: "Otsikko", count: "Montako teosta", defaultTitle: "Viimeksi lisätyt" },
+    kokonaisuus: { label: "Kokonaisuus", title: "Otsikko", intro: "Johdanto", works: "Teokset", defaultTitle: "Kokonaisuus" },
+    "kaikki-teokset": {
+      label: "Kaikki teokset -nauha",
+      title: "Otsikko",
+      text: "Teksti",
+      defaultTitle: "Kaikki teokset",
+      defaultText: "Koko kokoelma yhdellä sivulla."
+    },
+    hero: {
+      label: "Hero",
+      styles: {
+        seina: "Seinällä",
+        lahikuva: "Lähikuva",
+        ripustus: "Ripustus",
+        varikentta: "Värikenttä",
+        vuorottelu: "Vuorottelu",
+        panoraama: "Panoraama"
+      },
+      defaults: {
+        eyebrow: "Taiteilijan nimi",
+        title: "Maalauksia vuosien varrelta",
+        seinaText: "Akryyliä kankaalle ja paperille: värejä, kerroksia ja muotoja. Jos jokin teos puhuttelee, merkitse se sydämellä.",
+        lahikuvaEyebrow: "Uusin työ",
+        lahikuvaTitle: "Lähempää",
+        lahikuvaText: "Lähempää katsottuna joka kerros on oma maalauksensa.",
+        ripustusEyebrow: "Viimeksi valmistuneet",
+        ripustusTitle: "Värejä seinältä",
+        ripustusText: "Uusimmat työt yhdessä, oikeissa kokosuhteissa.",
+        varikenttaText: "Värit ovat teoksesta itsestään.",
+        vuorotteluText: "Teokset vaihtuvat hitaasti; viemällä hiiren kuvan päälle vaihto pysähtyy.",
+        panoraamaText: "Akryyliä kankaalle ja paperille. Jos jokin teos puhuttelee, merkitse se sydämellä."
+      },
+      readNote: {
+        bad: (value: string, forced: boolean) =>
+          `Heikko: ${value}. Teksti jää vaikealukuiseksi vielä varjostuksenkin kanssa. ${forced ? "Kokeile automaattista tekstin väriä tai " : "Kokeile "}suurempaa sumennusta tai pienempää peittävyyttä.`,
+        fixed: (value: string, busy: boolean, percent: number) =>
+          `Hyvä: ${value}. Tausta on ${busy ? "kirjava" : "liian vaalea tai tumma"} tekstille, joten tekstin taakse on lisätty pehmeä varjostus (${percent} %).`,
+        good: (value: string) => `Hyvä: ${value}, ilman varjostusta.`
+      }
+    }
   }
 } as const;
 

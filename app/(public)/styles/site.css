@@ -1,0 +1,98 @@
+/* What the real site adds to the prototype's styles: the header over dark first blocks (the prototype did this in
+   script), Panoraama's per-screen estimates, the loading line, extra photos, and the 404 and error pages. */
+
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.no-photo { display: grid; place-items: center; aspect-ratio: 1; background: rgba(0,0,0,.06); color: var(--muted); font-size: 13px; }
+
+/* The header over a dark first block: light text until the page scrolls under it. */
+.site:has(> .site-main > .hero.tone-dark:first-child:not(.hero-varikentta)) .site-head:not(.scrolled),
+.site[data-ver="huoneet"]:has(> .site-main > [data-tone="dark"]:first-of-type:not(.hero)) .site-head:not(.scrolled),
+.site[data-ver="huoneet"]:has(> .site-main > .p-page > [data-tone="dark"]:first-of-type) .site-head:not(.scrolled),
+.site[data-ver="graafinen"]:has(> .site-main > .p-works[data-band-tone="dark"]:first-of-type) .site-head:not(.scrolled),
+.site:has(> .site-main > .hero-varikentta.tone-dark.side-right:first-child) .site-head:not(.scrolled) .brand { color: #f6f1e9; }
+/* Valo washes the slideshow's wall, so its header stays dark. */
+.site[data-ver="valo"]:has(> .site-main > .hero.hero-vuorottelu:first-child) .site-head:not(.scrolled) { color: var(--ink); } /* outweighs the dark-hero rule above */
+@media (min-width: 761px) {
+  .site:has(> .site-main > .hero-panoraama.ink-light:first-child) .site-head:not(.scrolled) { color: #f6f1e9; }
+}
+@media (max-width: 760px) {
+  .site:has(> .site-main > .hero-panoraama.n-ink-light:first-child) .site-head:not(.scrolled) { color: #f6f1e9; }
+}
+
+/* Panoraama: the server's estimate for a computer, and for a phone; the measured values (set inline) win. */
+.hero-panoraama { --sc: var(--sc-w); --sa: var(--sa-w); --ta: var(--ta-w); --th: var(--th-w); }
+.hero-panoraama.ink-light a, .hero-panoraama.ink-dark a { color: inherit; }
+@media (max-width: 760px) {
+  .hero-panoraama { --sc: var(--sc-n); --sa: var(--sa-n); --ta: var(--ta-n); --th: var(--th-n); }
+  .hero-panoraama.n-ink-light { color: #f6f1e9; --muted: rgba(246,241,233,.72); }
+  .hero-panoraama.n-ink-dark { color: #1d1b18; --muted: rgba(29,27,24,.66); }
+  .hero-panoraama.n-ink-light .hp-text { text-shadow: 0 1px 22px rgba(0,0,0,.18); }
+  .hero-panoraama.n-ink-dark .hp-text { text-shadow: none; }
+}
+
+/* A page that is taking a while: a thin line under the header, after a moment. */
+.nav-progress { position: fixed; z-index: 25; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; opacity: 0;
+  background: currentColor; transform-origin: left; transform: scaleX(.08); transition: opacity .3s; color: var(--ink); }
+.nav-progress.on { opacity: .55; animation: nav-progress 8s cubic-bezier(.1,.6,.2,1) forwards; }
+@keyframes nav-progress { to { transform: scaleX(.92); } }
+
+/* More photos of a work: details, on a wall. */
+.work-photos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 24px; margin: 72px 0 0; }
+.work-photos figure { margin: 0; flex: 1 1 260px; max-width: 420px; }
+.work-photos img.art { width: 100%; box-shadow: var(--shadow); }
+
+/* Where the room comes on the artwork page (built next as its own part). */
+.room-slot:empty { display: none; }
+
+/* The 404 and error pages. */
+.p-missing { min-height: 72vh; display: grid; place-content: center; text-align: center; padding: 160px var(--pad) 80px; gap: 18px; }
+.p-missing h1 { font-size: clamp(44px, 5vw, 80px); }
+.p-missing p { font-family: var(--serif); font-size: 22px; margin: 0; }
+.p-missing .actions-row { display: flex; gap: 24px; justify-content: center; margin-top: 18px; font-size: 14px; letter-spacing: .08em; }
+.p-missing button { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The invisible marker that makes React start a view transition on each page change: never seen, never animated. */
+.vt-key { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; opacity: 0; }
+::view-transition-group(.vt-key) { animation: none; opacity: 0; }
+::view-transition-old(.vt-key), ::view-transition-new(.vt-key) { animation: none; opacity: 0; }
+/* Clicks during a change reach the page. */
+::view-transition { pointer-events: none; }
+
+/* Her words may hold a long address (a picture credit): it wraps rather than widening the page. */
+.story, .colour-note, .b-text p { overflow-wrap: anywhere; }
+/* A page's own heading, for screen readers, comes before its blocks: the rules for "the first block" skip it
+   (they say :first-of-type). */
+
+/* Small text at 4.5:1 or better on every wall. The design's one grey (#77716a) was 4.27:1 on the default wall and 2.5:1
+   on the darkest light one, so the muted ink is made from the wall it sits on: the wall's own hue, at an OKLCH lightness
+   that holds 4.6:1 on all six walls, at both ends of Huoneet's gradient. Only Huoneet paints a block's wall; heroes
+   paint theirs in every version; Valo's page is its tint. Text over a picture (Panoraama) has its own rule. */
+.site { --muted: oklch(from var(--wall) calc(l * .72 - .2) calc(c * .6) h); }
+.site[data-ver="valo"] { --muted: oklch(from var(--tint) calc(l * .72 - .2) calc(c * .6) h); }
+.site[data-ver="huoneet"] [style*="--wall"]:not([data-tone="dark"], .hero),
+.site .hero:not(.tone-dark, .hero-panoraama) { --muted: oklch(from var(--wall) calc(l * .72 - .2) calc(c * .6) h); }
+.site[data-ver="huoneet"] [data-tone="dark"]:not(.hero),
+.site .hero.tone-dark:not(.hero-panoraama) { --muted: oklch(from var(--wall) calc(l * .9 + .52) calc(c * .3) h); }
+
+/* Valo washes the hero's wall with the page's light. A dark wall keeps more of itself, or its light text fades into it;
+   the slideshow has a pale wash and dark text (the design wrote that, but its general hero rule outweighed it). */
+.site[data-ver="valo"] .hero.tone-dark:not(.hero-panoraama, .hero-vuorottelu) { background: color-mix(in oklab, var(--wall) 92%, var(--tint)); }
+.site[data-ver="valo"] .hero.tone-dark:not(.hero-panoraama, .hero-vuorottelu) .eyebrow { color: inherit; }
+.site[data-ver="valo"] .hero.hero-vuorottelu {
+  background: color-mix(in oklab, var(--wall) 20%, var(--tint));
+  --muted: oklch(from color-mix(in oklab, var(--wall) 20%, var(--tint)) calc(l * .72 - .2) calc(c * .6) h);
+}
+/* The muted ink is already as light as it may be, so these aren't faded on top of it. */
+.site .hero:not(.hero-panoraama) .hero-cap { opacity: 1; }
+.site[data-ver="huoneet"] .room-head .eyebrow { color: var(--muted); opacity: 1; }
+/* Valo's coloured small text keeps the painting's hue, but no lighter than the tint can carry. */
+.site[data-ver="valo"] :is(.label .t, .placard h1 em, .nb-t) { color: oklch(from color-mix(in oklab, var(--accent) 55%, #1f1d1a) min(l, .42) c h); }
+.site[data-ver="valo"] :is(.eyebrow, .placard .artist, .more):not(.tone-dark:not(.hero-vuorottelu) *) { color: oklch(from color-mix(in oklab, var(--amb) 50%, #1f1d1a) min(l, .42) c h); }
+
+/* Graafinen's bands: small text in the band's full ink, and the chosen size readable (it was the band's colour on itself). */
+.site[data-ver="graafinen"] :is(.sec-head, .room-head, .works-head) { --muted: var(--navy); }
+.site[data-ver="graafinen"] [data-band-tone="dark"] :is(.sec-head, .room-head, .works-head) { --muted: #fff; --on-band: #f6f1e9; }
+.site[data-ver="graafinen"] :is([data-band-tone="dark"] .more, .works-head .col-filter .cf-k, .works-head .cf-count, .room-head .eyebrow) { color: var(--muted); opacity: 1; }
+.site[data-ver="graafinen"] .works-head .seg button { color: var(--muted); }
+.site[data-ver="graafinen"] .works-head .seg button[aria-pressed="true"] { background: var(--on-band, var(--navy)); color: var(--band); }
+.site[data-ver="graafinen"] [data-band-tone="dark"] .works-head .seg button[aria-pressed="true"] { color: var(--navy); }

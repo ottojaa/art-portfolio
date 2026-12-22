@@ -3,7 +3,7 @@
 import type { Db } from "@/lib/db";
 import type { RenditionFile, LuminanceMap } from "@/lib/db/schema";
 import { parseContent, HOME_SLUG, SETTINGS_SLUG } from "@/lib/documents/repo";
-import { defaultSettings, type PageContent, type SiteSettings } from "@/lib/documents/content";
+import { defaultSettings, roomSettings, type PageContent, type SiteSettings } from "@/lib/documents/content";
 import { effectiveColours } from "@/lib/photos/families";
 import type { PublicArtwork, PublicArtworkCard, PublicPicture } from "./types";
 
@@ -62,6 +62,11 @@ export async function publicArtworkCards(
       "artworks.given",
       "artworks.colours_added",
       "artworks.colours_removed",
+      "artworks.frame",
+      "artworks.frame_width_cm",
+      "artworks.glazing",
+      "artworks.mat",
+      "artworks.mat_width_cm",
       "photo_renditions.id as rendition_id",
       "photo_renditions.width as r_width",
       "photo_renditions.height as r_height",
@@ -74,7 +79,7 @@ export async function publicArtworkCards(
     ]);
   query = options.newestFirst
     ? query.orderBy("artworks.published_at", "desc").orderBy("artworks.created_at", "desc")
-    : query.orderBy("artworks.sort_order");
+    : query.orderBy("artworks.sort_order").orderBy("artworks.created_at");
   const rows = await query.execute();
   const cards = rows.map((row) => ({
     id: row.id,
@@ -85,10 +90,79 @@ export async function publicArtworkCards(
     heightCm: row.height_cm,
     given: row.given,
     colours: effectiveColours(row.colours ?? [], row.colours_added, row.colours_removed),
-    picture: toPicture(row)
+    picture: toPicture(row),
+    frame: row.frame,
+    frameWidthCm: row.frame_width_cm,
+    glazing: row.glazing,
+    mat: row.mat,
+    matWidthCm: row.mat_width_cm
   }));
   const filtered = options.colour ? cards.filter((card) => card.colours.includes(options.colour!)) : cards;
   return options.limit ? filtered.slice(0, options.limit) : filtered;
+}
+
+/** One work as the full-screen viewer needs it: its picture, its label line and its own colours. */
+export interface ViewerEntry {
+  slug: string;
+  title: string;
+  year: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
+  turnable: boolean;
+  wallColour: string | null;
+  valoTint: string | null;
+  picture: Omit<PublicPicture, "luminance">;
+}
+
+/** Every published work with a picture, in her order, for stepping through in the viewer. */
+export async function publicViewerEntries(db: Db): Promise<ViewerEntry[]> {
+  const rows = await publishedArtworks(db)
+    .innerJoin("artwork_photos", (join) =>
+      join
+        .onRef("artwork_photos.artwork_id", "=", "artworks.id")
+        .on("artwork_photos.is_main", "=", true)
+        .on("artwork_photos.deleted_at", "is", null)
+    )
+    .innerJoin("photo_renditions", "photo_renditions.id", "artwork_photos.rendition_id")
+    .select([
+      "artworks.slug",
+      "artworks.title",
+      "artworks.year",
+      "artworks.width_cm",
+      "artworks.height_cm",
+      "artworks.hangs_both_ways",
+      "artworks.wall_colour",
+      "artworks.valo_tint",
+      "photo_renditions.id as rendition_id",
+      "photo_renditions.width as r_width",
+      "photo_renditions.height as r_height",
+      "photo_renditions.files",
+      "photo_renditions.lqip",
+      "photo_renditions.average_colour",
+      "photo_renditions.palette"
+    ])
+    .orderBy("artworks.sort_order")
+    .orderBy("artworks.created_at")
+    .execute();
+  return rows.map((row) => ({
+    slug: row.slug,
+    title: row.title,
+    year: row.year,
+    widthCm: row.width_cm,
+    heightCm: row.height_cm,
+    turnable: row.hangs_both_ways,
+    wallColour: row.wall_colour,
+    valoTint: row.valo_tint,
+    picture: {
+      renditionId: row.rendition_id,
+      width: row.r_width,
+      height: row.r_height,
+      files: row.files,
+      lqip: row.lqip,
+      averageColour: row.average_colour,
+      palette: row.palette
+    }
+  }));
 }
 
 /** A published work by any address it has had. `canonicalSlug` differs when the address is an old one. */
@@ -119,6 +193,8 @@ export async function publicArtworkBySlug(
       "artworks.colour_note",
       "artworks.description",
       "artworks.wall_colour",
+      "artworks.valo_tint",
+      "artworks.band_colour",
       "artworks.room",
       "artworks.given"
     ])
@@ -174,7 +250,9 @@ export async function publicArtworkBySlug(
       colourNote: row.colour_note,
       description: row.description,
       wallColour: row.wall_colour,
-      room: row.room
+      valoTint: row.valo_tint,
+      bandColour: row.band_colour,
+      room: row.room ? roomSettings.parse(row.room) : null
     }
   };
 }

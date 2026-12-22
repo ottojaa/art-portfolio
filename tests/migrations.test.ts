@@ -1,3 +1,5 @@
+import { readdir } from "node:fs/promises";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { migrate, splitStatements } from "@/lib/db/migrate";
 import { openPglite } from "@/lib/db/pglite";
@@ -21,7 +23,9 @@ describe("migrations", () => {
     try {
       expect(await migrate(db)).toEqual([]);
       const applied = await db.selectFrom("schema_migrations").select("name").execute();
-      expect(applied.map((row) => row.name)).toEqual(["001_initial.sql", "002_cms_artworks.sql"]);
+      const files = (await readdir(path.join(process.cwd(), "migrations"))).filter((f) => f.endsWith(".sql")).sort();
+      expect(files[0]).toBe("001_initial.sql");
+      expect(applied.map((row) => row.name)).toEqual(files);
     } finally {
       await db.destroy();
     }
