@@ -183,6 +183,80 @@ export const fi = {
   blocks: {
     teksti: { label: "Teksti", title: "Otsikko", body: "Teksti" },
     "viimeksi-lisatyt": { label: "Viimeksi lisätyt", title: "Otsikko", count: "Montako teosta", defaultTitle: "Viimeksi lisätyt" }
+  },
+  // The room on the artwork page, and "Kokeile omalla seinällä".
+  room: {
+    title: "Huoneessa",
+    leadSize: "Teos oikeassa koossa:",
+    leadRest: "Vaihda kalusteita ja seinän väriä, tai kokeile omalla seinälläsi.",
+    framed: (size: string) => `${size} kehyksineen`,
+    stageLabel: (title: string, props: string, size: string) =>
+      `${title} seinällä${props ? `: ${props}` : ""}. Oikea koko ${size}.`,
+    set: "Huone",
+    sets: { olohuone: "Olohuone", tv: "Tv-seinä", lukunurkka: "Lukunurkka", tyhja: "Tyhjä seinä" },
+    props: "Kalusteet",
+    propNames: {
+      sohva: "Sohva",
+      nojatuoli: "Nojatuoli",
+      tv: "Televisio tasolla",
+      lamppu: "Lattiavalaisin",
+      kasvi: "Huonekasvi",
+      poyta: "Sivupöytä"
+    },
+    wall: "Seinä",
+    walls: {
+      sivu: "Sivun väri",
+      kalkki: "Kalkki",
+      savi: "Savi",
+      salvia: "Salvia",
+      meri: "Merensini",
+      yo: "Yönsini",
+      terra: "Terrakotta",
+      valkoinen: "Valkoinen",
+      murrettu: "Murrettu valkoinen",
+      vaaleanharmaa: "Vaaleanharmaa",
+      greige: "Greige",
+      tummanharmaa: "Tummanharmaa"
+    },
+    customWall: "Oma väri",
+    turn: "Käännä",
+    ownWall: "Kokeile omalla seinällä",
+    reset: "Palauta taiteilijan valinta",
+    dimsTitle: "Kalusteiden mitat",
+    dimsNote:
+      "Leveys × korkeus × syvyys. Teos ripustetaan keskikohdastaan 150 cm korkeudelle, tai 20 cm sohvan tai tuolin selkänojan yläpuolelle.",
+    dims: (w: string, h: string, d: string) => `${w} × ${h} × ${d} cm`,
+    own: {
+      close: "Sulje",
+      lead: "Ota kuva seinästä, jolle teos sopisi, tai valitse kuva puhelimestasi. Teos asettuu kuvaan oikeassa koossa.",
+      pick: "Valitse tai ota kuva",
+      demo: "Kokeile esimerkkikuvalla",
+      privacy: "Kuva pysyy tällä laitteella. Sitä ei lähetetä minnekään eikä tallenneta, ja se katoaa, kun suljet tämän.",
+      opening: "Avataan kuvaa…",
+      heic: "Tämä selain ei osaa avata HEIC-kuvia. Valitse kuva, joka on tallennettu JPEG-muodossa, tai kokeile toisella selaimella.",
+      broken: "Kuvaa ei voitu avata. Kokeile toista kuvaa.",
+      photo: "Oma seinäkuva, jossa teos",
+      steps: { scale: "Mittakaava", place: "Paikka", angle: "Kulmat" },
+      stepsLabel: "Vaiheet",
+      scaleHelp: "Vedä viivan päät jonkin tutun asian reunoille (ovi, ikkuna, pistorasia, sohva) ja kirjoita sen pituus.",
+      length: "pituus",
+      lengthLabel: "Viivan pituus senttimetreinä",
+      sizeKnown: (size: string) => `Teos ${size}.`,
+      sizeGuess: "Koko on arvio, kunnes kirjoitat pituuden.",
+      placeHelp: "Vedä teos paikalleen.",
+      brightness: "Valoisuus",
+      angleHelp: "Jos kuva on otettu vinosti, vedä teoksen kulmat seinän linjojen suuntaisiksi.",
+      straighten: "Suorista",
+      newPhoto: "Vaihda kuva",
+      done: "Valmis",
+      lineStart: "Mittaviivan alku",
+      lineEnd: "Mittaviivan loppu",
+      corner: (n: number) => `Teoksen kulma ${n}`,
+      painting: "Teos",
+      moveHint: "Siirrä nuolinäppäimillä. Vaihto-näppäimen kanssa siirto on suurempi.",
+      zoomIn: "Lähennä",
+      zoomOut: "Loitonna"
+    }
   }
 } as const;
 

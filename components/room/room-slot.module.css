@@ -1,0 +1,18 @@
+/* The room's section on the artwork page: its heading, and the stage's place until the room loads. */
+.slot { grid-column: 1 / -1; margin: 110px 0 20px; container-type: inline-size; }
+.head { max-width: 640px; margin: 0 0 26px; }
+.head h2 { font-size: clamp(30px, 3vw, 42px); margin: 0 0 8px; }
+.head p { margin: 0; color: var(--muted); }
+.head strong { color: var(--ink); font-weight: 600; }
+:global([data-tone="dark"]) .head strong { color: inherit; }
+/* the stage's own height rule (lib/room/layout.ts, stageHeight), so nothing below jumps when the room arrives */
+.placeholder { height: min(74svh, 720px, 52cqi); border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+
+@media (max-width: 760px) {
+  .slot { margin: 64px calc(var(--pad, 20px) * -1) 0; }
+  .head { padding: 0 var(--pad, 20px); }
+  .placeholder { border-radius: 0; box-shadow: none; }
+}
+@container (max-width: 699px) {
+  .placeholder { height: min(74svh, 720px, 82cqi); }
+}
