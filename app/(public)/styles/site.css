@@ -1,0 +1,64 @@
+/* What the real site adds to the prototype's styles: the header over dark first blocks (the prototype did this in
+   script), Panoraama's per-screen estimates, the loading line, extra photos, and the 404 and error pages. */
+
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.no-photo { display: grid; place-items: center; aspect-ratio: 1; background: rgba(0,0,0,.06); color: var(--muted); font-size: 13px; }
+
+/* The header over a dark first block: light text until the page scrolls under it. */
+.site:has(> .site-main > .hero.tone-dark:first-child:not(.hero-varikentta)) .site-head:not(.scrolled),
+.site[data-ver="huoneet"]:has(> .site-main > [data-tone="dark"]:first-of-type:not(.hero)) .site-head:not(.scrolled),
+.site[data-ver="huoneet"]:has(> .site-main > .p-page > [data-tone="dark"]:first-of-type) .site-head:not(.scrolled),
+.site[data-ver="graafinen"]:has(> .site-main > .p-works[data-band-tone="dark"]:first-of-type) .site-head:not(.scrolled),
+.site:has(> .site-main > .hero-varikentta.tone-dark.side-right:first-child) .site-head:not(.scrolled) .brand { color: #f6f1e9; }
+/* Valo washes the slideshow's wall, so its header stays dark. */
+.site[data-ver="valo"]:has(> .site-main > .hero-vuorottelu:first-child) .site-head:not(.scrolled) { color: var(--ink); }
+@media (min-width: 761px) {
+  .site:has(> .site-main > .hero-panoraama.ink-light:first-child) .site-head:not(.scrolled) { color: #f6f1e9; }
+}
+@media (max-width: 760px) {
+  .site:has(> .site-main > .hero-panoraama.n-ink-light:first-child) .site-head:not(.scrolled) { color: #f6f1e9; }
+}
+
+/* Panoraama: the server's estimate for a computer, and for a phone; the measured values (set inline) win. */
+.hero-panoraama { --sc: var(--sc-w); --sa: var(--sa-w); --ta: var(--ta-w); --th: var(--th-w); }
+.hero-panoraama.ink-light a, .hero-panoraama.ink-dark a { color: inherit; }
+@media (max-width: 760px) {
+  .hero-panoraama { --sc: var(--sc-n); --sa: var(--sa-n); --ta: var(--ta-n); --th: var(--th-n); }
+  .hero-panoraama.n-ink-light { color: #f6f1e9; --muted: rgba(246,241,233,.72); }
+  .hero-panoraama.n-ink-dark { color: #1d1b18; --muted: rgba(29,27,24,.66); }
+  .hero-panoraama.n-ink-light .hp-text { text-shadow: 0 1px 22px rgba(0,0,0,.18); }
+  .hero-panoraama.n-ink-dark .hp-text { text-shadow: none; }
+}
+
+/* A page that is taking a while: a thin line under the header, after a moment. */
+.nav-progress { position: fixed; z-index: 25; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; opacity: 0;
+  background: currentColor; transform-origin: left; transform: scaleX(.08); transition: opacity .3s; color: var(--ink); }
+.nav-progress.on { opacity: .55; animation: nav-progress 8s cubic-bezier(.1,.6,.2,1) forwards; }
+@keyframes nav-progress { to { transform: scaleX(.92); } }
+
+/* More photos of a work: details, on a wall. */
+.work-photos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 24px; margin: 72px 0 0; }
+.work-photos figure { margin: 0; flex: 1 1 260px; max-width: 420px; }
+.work-photos img.art { width: 100%; box-shadow: var(--shadow); }
+
+/* Where the room comes on the artwork page (built next as its own part). */
+.room-slot:empty { display: none; }
+
+/* The 404 and error pages. */
+.p-missing { min-height: 72vh; display: grid; place-content: center; text-align: center; padding: 160px var(--pad) 80px; gap: 18px; }
+.p-missing h1 { font-size: clamp(44px, 5vw, 80px); }
+.p-missing p { font-family: var(--serif); font-size: 22px; margin: 0; }
+.p-missing .actions-row { display: flex; gap: 24px; justify-content: center; margin-top: 18px; font-size: 14px; letter-spacing: .08em; }
+.p-missing button { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The invisible marker that makes React start a view transition on each page change: never seen, never animated. */
+.vt-key { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; opacity: 0; }
+::view-transition-group(.vt-key) { animation: none; opacity: 0; }
+::view-transition-old(.vt-key), ::view-transition-new(.vt-key) { animation: none; opacity: 0; }
+/* Clicks during a change reach the page. */
+::view-transition { pointer-events: none; }
+
+/* Her words may hold a long address (a picture credit): it wraps rather than widening the page. */
+.story, .colour-note, .b-text p { overflow-wrap: anywhere; }
+/* A page's own heading, for screen readers, comes before its blocks: the rules for "the first block" skip it
+   (they say :first-of-type). */

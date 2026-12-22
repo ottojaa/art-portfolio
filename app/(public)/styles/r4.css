@@ -1,0 +1,68 @@
+/* Round 4: frames drawn from her facts, the room on the artwork page, the own-wall view, the colour filter,
+   the fuller label. Loaded after r3.css. */
+
+/* ===== Frames: none, wood, black or white; a mat or none; glass or acrylic. Frame and mat are padding in % of the
+   outer width (r4-art.js), so the true proportions hold at any size. ===== */
+.fr { display: block; position: relative; padding: var(--fp); box-sizing: border-box; }
+.fr > .fr-mat { display: block; padding: var(--mp); background: #f8f6f0; box-sizing: border-box;
+  box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08), inset 1.5px 2.5px 3px -1px rgba(0,0,0,.28); }
+.fr > .fr-mat.no-mat { padding: 0; background: none; box-shadow: none; }
+.fr > .fr-mat img { display: block; width: 100%; height: auto; }
+/* the mat's cut window: a thin bright bevel */
+.fr > .fr-mat:not(.no-mat) img { box-shadow: 0 0 0 1.5px #fdfcf9, 0 0 0 2px rgba(0,0,0,.12); }
+.fr > .fr-mat.no-mat img { box-shadow: inset 0 0 3px rgba(0,0,0,.3); }
+.fr-musta { background: linear-gradient(135deg, #2b2a28, #121110 60%, #1b1a19); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), inset 1px 1px 0 rgba(255,255,255,.12); }
+.fr-valkoinen { background: linear-gradient(135deg, #fbfaf7, #ebe8e1 70%, #f3f1ec); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), inset -1px -1px 0 rgba(0,0,0,.08); }
+.fr-puu { background:
+    repeating-linear-gradient(90deg, rgba(90,55,25,.0) 0 3px, rgba(90,55,25,.10) 3px 4px, rgba(90,55,25,0) 4px 9px),
+    linear-gradient(135deg, #c19a6b, #a87d4f 55%, #b48a5c);
+  box-shadow: inset 0 0 0 1px rgba(60,35,15,.25), inset 1px 1px 0 rgba(255,240,215,.3); }
+/* glazing: one soft reflection across the glass, fainter for acrylic */
+.fr-glass { position: absolute; inset: var(--fp); pointer-events: none;
+  background: linear-gradient(118deg, rgba(255,255,255,0) 28%, rgba(255,255,255,.16) 40%, rgba(255,255,255,.04) 47%, rgba(255,255,255,0) 58%),
+    linear-gradient(to bottom, rgba(255,255,255,.05), rgba(255,255,255,0) 40%); }
+.gl-akryyli .fr-glass { opacity: .62; }
+.gl-none .fr-glass { display: none; }
+/* a framed work: the frame is the edge, so the canvas shadow wraps the frame */
+.canvas:has(.fr) { background: none; }
+
+/* every hang uses the outer width (frame and mat included) */
+.hang { width: calc(var(--owcm, var(--wcm)) * var(--k) * 1px); }
+.mode-even .hang { width: calc(var(--owcm, var(--wcm)) / var(--ohcm, var(--hcm)) * 300px); }
+@media (max-width: 760px) { .mode-even .hang { width: 100%; } }
+
+/* ===== The label ===== */
+.placard dl { grid-template-columns: auto 1fr; }
+.placard dd .sub { color: var(--muted); font-size: 13px; }
+.placard .colour-note { margin: -8px 0 22px; font-style: italic; color: var(--muted); }
+.placard .colour-note::before { content: "”"; }
+.placard .colour-note::after { content: "”"; }
+.work-canvas .fr { width: 100%; }
+
+/* turn: the big image on the artwork page and its button */
+.turn-btn { display: inline-flex; align-items: center; gap: 8px; }
+.turn-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ===== Colour filter on the works page ===== */
+.col-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 26px 0 0; }
+.col-filter .cf-k { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.cf-sw { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 0; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.16); cursor: pointer; position: relative; transition: transform .2s; }
+.cf-sw:hover { transform: scale(1.08); }
+.cf-sw[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 3px; }
+.cf-sw[aria-pressed="true"]::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.cf-sw[data-c="valkoinen"][aria-pressed="true"]::after { background: rgba(0,0,0,.55); }
+.cf-clear { font-size: 13px; margin-left: 4px; }
+.cf-clear[hidden] { display: none; }
+.cf-count { font-size: 13px; color: var(--muted); flex-basis: 100%; margin: 2px 0 0; min-height: 1.4em; }
+.wall-grid .hang[hidden] { display: none; }
+.site[data-ver="graafinen"] .works-head .col-filter .cf-k, .site[data-ver="graafinen"] .works-head .cf-count { color: inherit; opacity: .8; }
+
+/* the viewer's turn button shows only for a work that hangs either way */
+.viewer [data-vw="turn"][hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-sw { transition: none !important; }
+}
+
+/* the room's colour stays a filter's own transition: wall cards do not cross-fade */
+html[data-vt-filter]::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3,.7,.2,1); }

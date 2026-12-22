@@ -1,29 +1,50 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { ChangeName, HeartDialog, Toast } from "@/components/public/heart-dialog";
+import { SiteEffects } from "@/components/public/site-effects";
+import { SiteHeader } from "@/components/public/site-header";
+import { TransitionDirector } from "@/components/public/transitions";
+import { Viewer } from "@/components/public/viewer";
 import { db } from "@/lib/db";
 import { t } from "@/lib/labels";
-import { publicPageLinks, publicSettings } from "@/lib/public/queries";
+import { publicPageLinks } from "@/lib/public/queries";
+import { loadSiteData } from "@/lib/public/site-data";
+import "./styles/base.css";
+import "./styles/sali.css";
+import "./styles/heroes.css";
+import "./styles/versions.css";
+import "./styles/r4.css";
+import "./styles/site.css";
+
+// Without script nothing waits to be revealed.
+const NO_SCRIPT = "[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}";
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [settings, pages] = await Promise.all([publicSettings(db()), publicPageLinks(db())]);
+  const [{ settings }, pages] = await Promise.all([loadSiteData(), publicPageLinks(db())]);
   return (
-    <>
-      <a href="#sisalto">{t.site.skipToContent}</a>
-      <header>
-        <p style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", margin: 0 }}>
-          <Link href="/">{settings.siteName}</Link>
+    <div className="site" data-ver={settings.colourVersion} data-stripe={settings.stripe ? "" : undefined}>
+      <noscript>
+        <style>{NO_SCRIPT}</style>
+      </noscript>
+      <a className="skip" href="#sisalto">
+        {t.site.skipToContent}
+      </a>
+      <SiteHeader siteName={settings.siteName} pages={pages} />
+      <main id="sisalto" className="site-main" tabIndex={-1}>
+        {children}
+      </main>
+      <TransitionDirector />
+      <footer className="site-foot">
+        <p>
+          {settings.artist} · {t.site.footerTagline}
         </p>
-        <nav>
-          <Link href="/">{t.site.home}</Link> · <Link href="/teokset">{t.site.allWorks}</Link>
-          {pages.map((page) => (
-            <span key={page.slug}>
-              {" · "}
-              <Link href={`/${page.slug}`}>{page.title}</Link>
-            </span>
-          ))}
-        </nav>
-      </header>
-      <main id="sisalto">{children}</main>
-    </>
+        <p>
+          <ChangeName />
+        </p>
+      </footer>
+      <HeartDialog />
+      <Toast />
+      <Viewer version={settings.colourVersion} stripe={settings.stripe} />
+      <SiteEffects />
+    </div>
   );
 }

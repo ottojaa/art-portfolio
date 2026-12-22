@@ -92,6 +92,8 @@ export interface ArtworksTable {
   colour_note: string;
   description: string;
   wall_colour: string | null;
+  valo_tint: WithDefault<string | null>;
+  band_colour: WithDefault<string | null>;
   room: NullableJson<Record<string, unknown>>;
   sort_order: WithDefault<number>;
   status: ArtworkStatus;

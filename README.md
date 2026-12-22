@@ -36,6 +36,10 @@ photo pipeline. The JSON (default `<folder>/demo.json`) names each artwork's pic
 `scripts/seed-demo.ts` for its shape. It refuses to run in production and on a database that already has content.
 No pictures are kept in this repository.
 
+An artwork may carry a `ref` (say `"w07"`); a block names it as `"@w07"` anywhere in its props, such as a list of works,
+and the seed puts in that artwork's id. An artwork's `addedAt` date becomes its publishing date, and dated works are put
+newest first, so "latest" and the order of all works come out as dated.
+
 ## Accounts
 
 Accounts exist only when made on the command line. There is no sign-up, no e-mail and no third-party sign-in.
@@ -60,13 +64,15 @@ pnpm test        # just the tests (vitest), on an in-memory Postgres
 
 | Where | What |
 | --- | --- |
-| `app/(public)` | The public pages: home, all works, an artwork, a text page. Plain for now; the design comes next. |
+| `app/(public)` | The public pages: home, all works, an artwork, a text page, the 404 and error pages. Their styles are in `app/(public)/styles`, ported from the design round's prototype with its class names, and used only by these pages. |
+| `components/public` | What the pages draw with: a work hung at true size, frames, the six heroes, the viewer, the heart, the header, and the page transitions (`transitions.tsx` says how they work). |
 | `app/hallinta` | The CMS. Every page, action and route checks the session itself (`lib/auth/guard.ts`); `tests/entry-points.test.ts` fails if one doesn't. |
 | `app/kuvat` | Serves the web pictures: published works' to anyone (cached for a year), others only to a signed-in session. |
 | `lib/photos` | The photo pipeline: keeps the original byte for byte, turns by EXIF, reads HEIC, straightens from four corners to the real size, makes AVIF and WebP sizes, a blurred preview, the palette, the colour families and a brightness map. Published pictures carry no metadata. |
 | `lib/documents` | Pages and site settings: a draft, Julkaise, and every published version kept. |
 | `blocks/` | The page builder's block types. Adding one is a file here and a line in `blocks/index.ts`. |
-| `lib/public` | Everything the public side may read. It never selects private fields. |
+| `lib/public` | Everything the public side may read (it never selects private fields), and the rules the pages share: label rows, frame sizes, the all-works address. |
+| `lib/site/colour.ts`, `lib/heroes/readability.ts` | Colour arithmetic and Panoraama's readability rule: plain functions, for the site and the CMS alike. |
 | `lib/labels/fi.ts` | Every fixed text, in Finnish. Another language is one more file of the same type. |
 | `migrations/` | Plain SQL, applied in order at start-up (and by `pnpm db:migrate`). |
 | `app/fonts` | Cormorant Garamond and Inter, self-hosted, with their licences (SIL OFL 1.1). |

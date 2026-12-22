@@ -1,0 +1,119 @@
+/* Sali, round 3: the three round-2 colour versions in one stylesheet, each scoped to .site[data-ver],
+   so the demo panel can switch between them live. Every block carries all three versions' colours
+   (--wall, --band, data-amb-fixed); only the active version's rules use them. Colours transition, so a
+   switch eases over instead of jumping (Reduce Motion makes it instant, via base.css). */
+@property --amb { syntax: "<color>"; inherits: true; initial-value: #d8cfc0; }
+
+section[data-block], .p-work[data-block], .sec-head, .room-head, .works-head, .site-foot, .placard, .label .t, .label .m {
+  transition: background-color .7s ease, color .7s ease, border-color .7s ease; }
+.canvas { transition: box-shadow .8s ease, transform .5s var(--ease, ease); }
+
+/* ===== Huoneet: painted rooms ===== */
+.site[data-ver="huoneet"] {
+  section[data-block]:not(.hero), .p-work[data-block] {
+    background: linear-gradient(to bottom, rgba(255,250,240,.10), rgba(0,0,0,.07)), var(--wall); }
+  .b-recent { padding-bottom: 80px; }
+  .b-highlight { padding-bottom: 140px; margin-top: 0; }
+  /* a text block is a room too: full width, the text column centred in it */
+  .b-text { max-width: none; margin: 0; box-sizing: border-box; padding: 130px max(var(--pad), calc((100% - 640px) / 2)) 140px; }
+  .p-page { padding-top: 0; }
+  .p-page .b-text:first-of-type { padding-top: 200px; }
+  .p-works { padding-bottom: 120px; }
+  [data-tone="dark"]:not(.hero) { color: #f4efe7; --muted: rgba(244,239,231,.66); --line: rgba(244,239,231,.2); }
+  [data-tone="dark"] .label .t, [data-tone="dark"] .given-sm { color: #f8f4ec; }
+  [data-tone="dark"] .canvas { box-shadow: 0 1px 1px rgba(0,0,0,.25), 6px 12px 22px -6px rgba(0,0,0,.45), 20px 36px 70px -20px rgba(0,0,0,.5); }
+  [data-tone="dark"] .scale-note .bar { border-color: currentColor; }
+  [data-tone="dark"] .scale-fig .person { fill: rgba(244,239,231,.5); }
+  [data-tone="dark"] .scale-fig .floor { stroke: rgba(244,239,231,.3); }
+  [data-tone="dark"] .seg { border-color: currentColor; }
+  [data-tone="dark"] .seg button[aria-pressed="true"] { background: #f4efe7; color: #1f1d1a; }
+  [data-tone="dark"] .b-text blockquote { border-color: currentColor; }
+  .p-work[data-block] { padding-bottom: 60px; margin-bottom: -120px; }
+  .p-work .neighbours { border-color: var(--line); }
+  .p-work[data-tone="dark"] .placard { border-color: var(--line); }
+  .p-work + * { position: relative; }
+  .site-foot { position: relative; background: var(--bg); }
+  .room-head .eyebrow { color: inherit; opacity: .7; }
+  .room-head h2 { font-size: clamp(40px, 4.4vw, 68px); }
+  .site-head.scrolled { background: rgba(243,241,236,.9); }
+}
+
+/* ===== Valo: a light ground lit by the paintings ===== */
+.site[data-ver="valo"] {
+  --tint: color-mix(in oklab, var(--amb) 17%, #f5f2ec);
+  transition: --amb 1.8s ease;
+  background: var(--tint);
+  & { background: var(--tint) radial-gradient(ellipse 100% 900px at 30% 0%, rgba(255,255,255,.45), rgba(255,255,255,0) 100%) no-repeat; }
+  .site-head.scrolled { background: color-mix(in oklab, var(--tint) 86%, transparent); }
+  .label .t, .placard h1 em, .nb-t { color: color-mix(in oklab, var(--accent) 55%, #1f1d1a); }
+  .eyebrow, .placard .artist, .more { color: color-mix(in oklab, var(--amb) 50%, #1f1d1a); transition: color 1.8s; }
+  .heart[aria-pressed="true"] .heart-icon { fill: color-mix(in oklab, var(--accent) 50%, var(--heart)); stroke: color-mix(in oklab, var(--accent) 50%, var(--heart)); }
+  .hero:not(.hero-panoraama) { background: color-mix(in oklab, var(--wall) 70%, var(--tint)); }
+  .hero-vuorottelu { background: color-mix(in oklab, var(--wall) 20%, var(--tint)); }
+  .hero-vuorottelu.tone-dark { color: var(--ink); --muted: rgba(31,29,26,.6); }
+}
+
+/* ===== Graafinen: calm walls, colour in bands and type ===== */
+.site[data-ver="graafinen"] {
+  --terra: #c4562f; --navy: #1f2a44; --lime: #c9cf5c; --sky: #8ec3dc; --maroon: #6e1f2e; --heart: #c4562f;
+  .sec-head, .room-head, .works-head { background: var(--band); color: var(--navy); margin: 0 calc(var(--pad) * -1) 64px; padding: 56px var(--pad) 40px;
+    clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(.7,0,.2,1), background-color .7s ease, color .7s ease, opacity .3s !important; opacity: 1 !important; transform: none !important; }
+  .sec-head.in, .room-head.in, .works-head.in { clip-path: inset(0 0 0 0); }
+  [data-band-tone="dark"] :is(.sec-head, .room-head, .works-head) { color: #f6f1e9; }
+  [data-band-tone="dark"] .more { color: #f6f1e9; }
+  .sec-head { margin-left: 0; margin-right: 0; }
+  .sec-head h2, .room-head h2, .works-head h1 { font-size: clamp(56px, 7vw, 120px); font-weight: 300; letter-spacing: -.02em; }
+  .room-head { max-width: none; text-align: left; display: grid; grid-template-columns: 1fr minmax(240px, 420px); align-items: end; gap: 8px 40px; }
+  .room-head .eyebrow { grid-column: 1 / -1; color: inherit; opacity: .75; }
+  .room-head h2 { grid-column: 1; }
+  .room-head p:last-child { grid-column: 2; margin: 0; }
+  .b-highlight { padding-top: 120px; }
+  .works-head { margin: -140px calc(var(--pad) * -1) 72px; padding-top: 150px; }
+  .works-head .seg { border-color: currentColor; }
+  .works-head .seg button[aria-pressed="true"] { background: currentColor; color: var(--band); }
+  .brand::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 10px; vertical-align: -1px;
+    background: conic-gradient(var(--terra) 0 25%, var(--sky) 0 50%, var(--lime) 0 75%, var(--navy) 0); }
+  .label .t { color: var(--navy); }
+  .label .m { color: var(--maroon); }
+  .site-head nav a::after { height: 3px; background: var(--terra); }
+  .scale-note .bar { border-color: var(--terra); }
+  /* on an artwork page the "band" is the placard's rule: the painting's own main colour, or one she picks */
+  .placard { border-left: 4px solid var(--band); }
+  .b-text blockquote { border-left: 4px solid var(--terra); color: var(--maroon); }
+  .b-text h2 { color: var(--navy); }
+  .all-title { color: var(--terra); }
+  .site-foot { background: var(--navy); color: rgba(246,241,233,.8); border: 0; }
+  .toast { background: var(--navy); }
+  @media (max-width: 760px) {
+    .sec-head, .room-head, .works-head { padding: 40px var(--pad) 28px; margin-bottom: 40px; }
+    .room-head { grid-template-columns: 1fr; }
+    .room-head p:last-child { grid-column: 1; }
+    .sec-head h2, .room-head h2, .works-head h1 { font-size: 52px; }
+    .works-head { margin-top: -100px; padding-top: 110px; }
+  }
+}
+
+/* ===== Extras, on any version ===== */
+/* Värijuova: the painting's own colours as a stripe under its text and in the viewer */
+.work-pal { display: flex; height: 6px; margin: 0; max-width: 220px; max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height .5s ease, margin .5s ease, opacity .5s ease; }
+.work-pal span { flex: 1; background: var(--c); transform: scaleX(0); transform-origin: left; transition: transform .8s calc(var(--i, 0) * .08s) cubic-bezier(.2,.7,.2,1); }
+.site[data-stripe] .work-pal { max-height: 6px; margin: 4px 0 22px; opacity: 1; }
+.site[data-stripe] .work-pal span { transform: none; }
+.vw-pal { position: absolute; left: 24px; top: 46px; display: flex; width: 140px; height: 4px; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.vw-pal span { flex: 1; background: var(--c); }
+.site[data-stripe] .vw-pal { opacity: 1; }
+
+/* ===== The viewer in each version ===== */
+.viewer { transition: background-color .7s ease, color .7s ease; }
+.site[data-ver="huoneet"] .viewer { background: linear-gradient(to bottom, rgba(255,250,240,.06), rgba(0,0,0,.18)), var(--vwall, var(--viewer-bg)); }
+.site[data-ver="valo"] .viewer { background: color-mix(in oklab, var(--vtint, #d8cfc0) 16%, #f2eee7); }
+.site[data-ver="graafinen"] .viewer { background: #1f2a44; }
+.viewer[data-tone="light"] { --viewer-ink: #1f1d1a; color: #1f1d1a; }
+.viewer[data-tone="light"] .vw-btn { color: #1f1d1a; }
+.viewer[data-tone="light"] .vw-btn:hover { background: rgba(0,0,0,.07); }
+.viewer[data-tone="light"] .vw-bar { background: rgba(250,248,244,.86); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.viewer[data-tone="light"] .vw-sep { background: rgba(0,0,0,.15); }
+
+/* Panoraama under the site header: the header band (heroes.css .hp-top) is on here, where the header overlaps it. */
+.site-main > .hero-panoraama .hp-top { display: block; }

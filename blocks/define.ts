@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
 import type { z } from "zod";
-import type { PublicArtworkCard } from "@/lib/public/types";
+import type { SiteData } from "@/lib/public/types";
 
-/** What a block may ask of the site when it renders. Passed in, so block files import no database code. */
-export interface BlockContext {
-  recentArtworks(count: number): Promise<PublicArtworkCard[]>;
+/** Where a block sits on its page. */
+export interface BlockPlace {
+  /** Its place among the page's banded blocks (Graafinen's automatic bands take five colours in turn). */
+  bandIndex: number;
+  /** Its stable key on the page (the stored block's id). */
+  key: string;
+  /** The first block on the page, under the site's header. */
+  first: boolean;
 }
 
 /** A field of the plain block form the CMS shows until the real editor comes. */
@@ -25,7 +30,13 @@ export interface BlockDefinition<Schema extends z.ZodType = z.ZodType> {
   /** Turns props stored at an older version into the current shape. */
   upgrade?: (props: unknown, fromVersion: number) => unknown;
   fields: BlockField[];
-  Render: (props: { props: z.output<Schema>; context: BlockContext }) => ReactNode | Promise<ReactNode>;
+  /** Whether the block takes a band in Graafinen (its heading sits on a colour band). */
+  banded?: boolean;
+  /**
+   * Draws the block from its props and the site's published works and settings. Synchronous and free of database
+   * code, so a block renders from unsaved props on the server or in the browser alike (the CMS edits pages live).
+   */
+  Render: (props: { props: z.output<Schema>; site: SiteData; place: BlockPlace }) => ReactNode;
 }
 
 export function defineBlock<Schema extends z.ZodType>(definition: BlockDefinition<Schema>): BlockDefinition<Schema> {
