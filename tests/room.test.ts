@@ -12,6 +12,7 @@ import {
   inQuad,
   isHeic,
   paintingPixels,
+  guessPixelsPerCm,
   pixelsPerCm,
   project,
   rectQuad,
@@ -191,15 +192,32 @@ describe("the own-wall view's scale", () => {
   const photo: Size = { w: 1400, h: 1050 };
 
   it("measures pixels per cm from the line and the length typed, and guesses 3 m across without one", () => {
-    expect(pixelsPerCm([667, 646], [742, 646], 15, photo)).toBeCloseTo(5);
-    expect(pixelsPerCm([0, 0], [30, 40], 25, photo)).toBeCloseTo(2);
-    expect(pixelsPerCm([0, 0], [30, 40], null, photo)).toBeCloseTo(1400 / 300);
-    expect(pixelsPerCm([5, 5], [5, 5], 10, photo)).toBeCloseTo(1400 / 300);
+    const guess = guessPixelsPerCm(photo, { w: 74, h: 62 });
+    expect(guess).toBeCloseTo(1400 / 300);
+    expect(pixelsPerCm([667, 646], [742, 646], 15, guess)).toBeCloseTo(5);
+    expect(pixelsPerCm([0, 0], [30, 40], 25, guess)).toBeCloseTo(2);
+    expect(pixelsPerCm([0, 0], [30, 40], null, guess)).toBeCloseTo(1400 / 300);
+    expect(pixelsPerCm([5, 5], [5, 5], 10, guess)).toBeCloseTo(1400 / 300);
+  });
+
+  it("guesses smaller when a big painting would cover more than half of what is shown", () => {
+    // 200 x 99 cm at 3 m across would be two thirds of the photo
+    expect(guessPixelsPerCm(photo, { w: 200, h: 99 })).toBeCloseTo((0.5 * 1400) / 200);
+    // a phone shows a strip of a landscape photo: half of that strip
+    const strip = { w: 600, h: 1050 };
+    const ppc = guessPixelsPerCm(photo, { w: 200, h: 99 }, strip);
+    expect(ppc * 200).toBeCloseTo(300);
+    // a smaller one keeps its size against 3 m across the strip, so the two still differ
+    expect(guessPixelsPerCm(photo, { w: 74, h: 62 }, strip) * 74).toBeCloseTo(148);
+    // a tall painting is kept to half the height
+    expect(guessPixelsPerCm(photo, { w: 60, h: 250 }) * 250).toBeCloseTo(525);
+    // what is shown never counts as more than the photo
+    expect(guessPixelsPerCm(photo, { w: 200, h: 99 }, { w: 5000, h: 5000 })).toBeCloseTo(guessPixelsPerCm(photo, { w: 200, h: 99 }));
   });
 
   it("draws the painting at its true outer size: twice the length typed, half the painting", () => {
-    const at15 = paintingPixels({ w: 74, h: 62 }, pixelsPerCm([667, 646], [742, 646], 15, photo), false);
-    const at30 = paintingPixels({ w: 74, h: 62 }, pixelsPerCm([667, 646], [742, 646], 30, photo), false);
+    const at15 = paintingPixels({ w: 74, h: 62 }, pixelsPerCm([667, 646], [742, 646], 15, 1), false);
+    const at30 = paintingPixels({ w: 74, h: 62 }, pixelsPerCm([667, 646], [742, 646], 30, 1), false);
     expect(at15).toEqual({ w: 370, h: 310 });
     expect(at30.w).toBeCloseTo(at15.w / 2);
     expect(paintingPixels({ w: 74, h: 62 }, 5, true)).toEqual({ w: 310, h: 370 });

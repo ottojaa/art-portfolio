@@ -15,13 +15,26 @@ export function workingSize(natural: Size, maxEdge = MAX_PHOTO_EDGE): Size {
   return { w: Math.max(1, Math.round(natural.w * k)), h: Math.max(1, Math.round(natural.h * k)) };
 }
 
-/** Until a length is typed, a guess: the photo shows about 3 m of wall across. */
+/** Until a length is typed, a guess: what is shown of the photo is about 3 m of wall across. */
 export const GUESS_WALL_CM = 300;
 
+/** At most this share of what is shown, each way, until a length is typed: the wall must stay readable to measure on. */
+export const GUESS_MAX_SHARE = 0.5;
+
+/**
+ * The first guess of pixels per cm: about 3 m of wall across what is shown of the photo (all of it on a wide screen,
+ * a strip of a landscape photo on a phone), but smaller when that would make the painting (its size as it hangs, in
+ * cm) cover more than half of what is shown, either way.
+ */
+export function guessPixelsPerCm(photo: Size, hungCm: Size, shown: Size = photo): number {
+  const seen = { w: Math.min(photo.w, shown.w), h: Math.min(photo.h, shown.h) };
+  return Math.min(seen.w / GUESS_WALL_CM, (GUESS_MAX_SHARE * seen.w) / hungCm.w, (GUESS_MAX_SHARE * seen.h) / hungCm.h);
+}
+
 /** Pixels per cm in the photo: from the scale line and the length typed, or the guess. */
-export function pixelsPerCm(a: Point, b: Point, cm: number | null, photo: Size): number {
+export function pixelsPerCm(a: Point, b: Point, cm: number | null, guess: number): number {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  return cm && cm > 0 && length > 0 ? length / cm : photo.w / GUESS_WALL_CM;
+  return cm && cm > 0 && length > 0 ? length / cm : guess;
 }
 
 /** The painting's size in photo pixels, as it hangs (turned: width and height swapped). */

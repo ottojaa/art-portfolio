@@ -32,6 +32,7 @@ import {
   moveQuadWithin,
   paintingPixels,
   photoWhite,
+  guessPixelsPerCm,
   pixelsPerCm,
   rectQuad,
   scaleQuad,
@@ -57,6 +58,8 @@ interface Scene {
   a: Point;
   b: Point;
   cm: number | null;
+  /** Pixels per cm until a length is typed (guessPixelsPerCm). */
+  guess: number;
   quad: Quad;
   /** The corners were moved by hand. */
   angled: boolean;
@@ -102,7 +105,7 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
   const [dragging, setDragging] = useState(false);
 
   const outer = artwork.outerCm;
-  const ppcOf = (s: Pick<Scene, "a" | "b" | "cm" | "photo">) => pixelsPerCm(s.a, s.b, s.cm, s.photo);
+  const ppcOf = (s: Pick<Scene, "a" | "b" | "cm" | "guess">) => pixelsPerCm(s.a, s.b, s.cm, s.guess);
 
   /* ---------- opening and closing ---------- */
   useEffect(() => {
@@ -177,9 +180,15 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
       const b: Point = demo ? [DEMO_PHOTO.ref.b[0] * u, DEMO_PHOTO.ref.b[1] * u] : [size.w * 0.65, size.h * 0.6];
       const cm = demo ? DEMO_PHOTO.ref.cm : null;
       const centre: Point = demo ? [DEMO_PHOTO.place[0] * u, DEMO_PHOTO.place[1] * u] : [size.w * 0.5, size.h * 0.4];
-      const ppc = pixelsPerCm(a, b, cm, size);
+      // the guess keeps the painting to half of what the first view shows, so the wall can be measured
+      const el = stageRef.current;
+      const room = el && el.clientWidth && el.clientHeight ? { w: el.clientWidth, h: el.clientHeight } : null;
+      const first = room ? initialView(size, room, centre).scale : 0;
+      const hungCm = turnedInRoom ? { w: outer.h, h: outer.w } : outer;
+      const guess = guessPixelsPerCm(size, hungCm, room && first ? { w: room.w / first, h: room.h / first } : size);
+      const ppc = pixelsPerCm(a, b, cm, guess);
       const quad = rectQuad(centre, paintingPixels(outer, ppc, turnedInRoom));
-      setScene({ photo: size, a, b, cm, quad, angled: false, turned: turnedInRoom });
+      setScene({ photo: size, a, b, cm, guess, quad, angled: false, turned: turnedInRoom });
       setCmText(cm ? String(cm) : "");
       setUserBrightness(null);
       setStep("scale");

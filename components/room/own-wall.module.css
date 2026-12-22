@@ -39,14 +39,18 @@
   box-shadow: calc(2.2px * var(--sh)) calc(3.8px * var(--sh)) calc(5px * var(--sh)) rgba(0,0,0,.32),
     calc(.3px * var(--sh)) calc(.5px * var(--sh)) calc(.9px * var(--sh)) rgba(0,0,0,.3); }
 .dialog[data-dragging] .art, .dialog[data-dragging] .grab { cursor: grabbing; }
+/* while measuring, the wall shows through the painting; it turns solid for Paikka and Kulmat */
+.art { transition: opacity .3s ease; }
+.dialog[data-step="scale"] .art { opacity: .3; }
 .pic { position: absolute; left: 50%; top: 50%; transition: transform .5s cubic-bezier(.3,.7,.2,1); }
 .pic > * { display: block; width: 100%; height: 100%; }
 .pic img { display: block; width: 100%; height: 100%; object-fit: fill; }
 .tint { position: absolute; inset: 0; background: var(--tint, #fff); mix-blend-mode: multiply; pointer-events: none; }
 .grab { position: absolute; left: 0; top: 0; transform-origin: 0 0; cursor: grab; }
 .grab:focus-visible { outline: calc(3px * var(--ik)) solid #ffd84a; outline-offset: 0; }
-.line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.line line { stroke: #ffd84a; stroke-width: calc(3px * var(--ik)); stroke-dasharray: calc(10px * var(--ik)) calc(6px * var(--ik));
+/* .dialog in front: the icon rule above (`.dialog svg`, 22 px) must not shrink the photo-sized line */
+.dialog .line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.dialog .line line { stroke: #ffd84a; stroke-width: calc(3px * var(--ik)); stroke-dasharray: calc(10px * var(--ik)) calc(6px * var(--ik));
   filter: drop-shadow(0 0 calc(2px * var(--ik)) rgba(0,0,0,.8)); }
 /* a 44 px target around a smaller ring */
 .handle { position: absolute; width: calc(44px * var(--ik)); height: calc(44px * var(--ik)); margin: calc(-22px * var(--ik)) 0 0 calc(-22px * var(--ik));
@@ -77,5 +81,5 @@
 .done { padding: 11px 22px; background: #f3f1ec; color: #1f1d1a; border-color: #f3f1ec; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pic { transition: none !important; }
+  .pic, .art { transition: none !important; }
 }
