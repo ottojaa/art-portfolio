@@ -38,6 +38,7 @@ export const fi = {
     coloursFound: "Kuvasta löydetyt värit",
     coloursAdded: "Lisätyt värit",
     coloursRemoved: "Poistetut värit",
+    colourChoice: { auto: "Kuvan mukaan", on: "Kyllä", off: "Ei" },
     colourNote: "Huomio väreistä",
     description: "Kuvaus",
     wallColour: "Seinän väri",
@@ -168,6 +169,7 @@ export const fi = {
     stripe: "Värijuova",
     roomWallColour: "Huoneen seinän väri",
     roomProps: "Huoneen kalusteet",
+    roomPropNames: { tv: "Televisio", sohva: "Sohva", nojatuoli: "Nojatuoli", poyta: "Pöytä", kasvi: "Kasvi", lamppu: "Lamppu" },
     searchVisible: "Näkyy hakukoneille"
   },
   hearts: {

@@ -49,7 +49,7 @@ export const savePageAction = cmsAction(async (session, form: FormData) => {
     if (!definition || form.get(`${block.id}.present`) === null) return block;
     const props = { ...(block.props as Record<string, unknown>) };
     for (const f of definition.fields) {
-      const value = field(form, `${block.id}.${f.name}`);
+      const value = field(form, `${block.id}.${f.name}`).replace(/\r\n?/g, "\n");
       props[f.name] = f.kind === "number" ? Number(value) : value;
     }
     return { ...block, props };

@@ -113,9 +113,9 @@ export default cmsPage(async ({ params, searchParams }) => {
             <label key={family}>
               {t.colours[family]}{" "}
               <select name={`colour:${family}`} defaultValue={colourChoice(family)}>
-                <option value="auto">auto</option>
-                <option value="on">+</option>
-                <option value="off">−</option>
+                <option value="auto">{t.artwork.colourChoice.auto}</option>
+                <option value="on">{t.artwork.colourChoice.on}</option>
+                <option value="off">{t.artwork.colourChoice.off}</option>
               </select>{" "}
             </label>
           ))}

@@ -112,6 +112,10 @@ describe("artworks", () => {
     });
   });
 
+  it("store a textarea's line breaks as plain newlines", () => {
+    expect(input({ title: "x", description: "Yksi.\r\n\r\nKaksi." }).description).toBe("Yksi.\n\nKaksi.");
+  });
+
   it("keep her colour corrections when a new photo comes", async () => {
     const id = await makeArtwork(env.db, { title: "Värit", widthCm: 60, heightCm: 40 });
     await updateArtwork(env.db, id, (await load(id)).artwork.revision, input({ title: "Värit", widthCm: 60, heightCm: 40, coloursRemoved: ["punainen"], coloursAdded: ["violetti"] }));

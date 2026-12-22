@@ -13,6 +13,10 @@ const list = z.preprocess(
   z.array(z.string()).transform((items) => [...new Set(items.map((item) => item.trim().toLowerCase()).filter(Boolean))])
 );
 
+/** Text from a textarea: browsers send its line breaks as CRLF. */
+const multiline = (max: number) =>
+  z.preprocess((value) => (typeof value === "string" ? value.replace(/\r\n?/g, "\n") : value), z.string().trim().max(max).default(""));
+
 export const hexColour = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 /** What the CMS form sends for an artwork. Everything but the title is optional while it is a draft. */
@@ -32,8 +36,8 @@ export const artworkInput = z.object({
   hangsBothWays: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()),
   coloursAdded: list,
   coloursRemoved: list,
-  colourNote: z.string().trim().max(2000).default(""),
-  description: z.string().trim().max(20000).default(""),
+  colourNote: multiline(2000),
+  description: multiline(20000),
   wallColour: z.preprocess((v) => (v ? v : null), hexColour.nullable()),
   given: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()),
   givenTo: optionalText(200)

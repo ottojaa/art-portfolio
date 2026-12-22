@@ -38,7 +38,7 @@ export default cmsPage(async ({ searchParams }) => {
           <legend>{t.settings.roomProps}</legend>
           {ROOM_PROPS.map((prop) => (
             <label key={prop}>
-              <input type="checkbox" name="roomProps" value={prop} defaultChecked={settings.room.props.includes(prop)} /> {prop}{" "}
+              <input type="checkbox" name="roomProps" value={prop} defaultChecked={settings.room.props.includes(prop)} /> {t.settings.roomPropNames[prop]}{" "}
             </label>
           ))}
         </fieldset>
