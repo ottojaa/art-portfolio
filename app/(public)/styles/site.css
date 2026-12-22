@@ -62,3 +62,37 @@
 .story, .colour-note, .b-text p { overflow-wrap: anywhere; }
 /* A page's own heading, for screen readers, comes before its blocks: the rules for "the first block" skip it
    (they say :first-of-type). */
+
+/* Small text at 4.5:1 or better on every wall. The design's one grey (#77716a) was 4.27:1 on the default wall and 2.5:1
+   on the darkest light one, so the muted ink is made from the wall it sits on: the wall's own hue, at an OKLCH lightness
+   that holds 4.6:1 on all six walls, at both ends of Huoneet's gradient. Only Huoneet paints a block's wall; heroes
+   paint theirs in every version; Valo's page is its tint. Text over a picture (Panoraama) has its own rule. */
+.site { --muted: oklch(from var(--wall) calc(l * .72 - .2) calc(c * .6) h); }
+.site[data-ver="valo"] { --muted: oklch(from var(--tint) calc(l * .72 - .2) calc(c * .6) h); }
+.site[data-ver="huoneet"] [style*="--wall"]:not([data-tone="dark"], .hero),
+.site .hero:not(.tone-dark, .hero-panoraama) { --muted: oklch(from var(--wall) calc(l * .72 - .2) calc(c * .6) h); }
+.site[data-ver="huoneet"] [data-tone="dark"]:not(.hero),
+.site .hero.tone-dark:not(.hero-panoraama) { --muted: oklch(from var(--wall) calc(l * .9 + .52) calc(c * .3) h); }
+
+/* Valo washes the hero's wall with the page's light. A dark wall keeps more of itself, or its light text fades into it;
+   the slideshow has a pale wash and dark text (the design wrote that, but its general hero rule outweighed it). */
+.site[data-ver="valo"] .hero.tone-dark:not(.hero-panoraama, .hero-vuorottelu) { background: color-mix(in oklab, var(--wall) 92%, var(--tint)); }
+.site[data-ver="valo"] .hero.tone-dark:not(.hero-panoraama, .hero-vuorottelu) .eyebrow { color: inherit; }
+.site[data-ver="valo"] .hero.hero-vuorottelu {
+  background: color-mix(in oklab, var(--wall) 20%, var(--tint));
+  --muted: oklch(from color-mix(in oklab, var(--wall) 20%, var(--tint)) calc(l * .72 - .2) calc(c * .6) h);
+}
+/* The muted ink is already as light as it may be, so these aren't faded on top of it. */
+.site .hero:not(.hero-panoraama) .hero-cap { opacity: 1; }
+.site[data-ver="huoneet"] .room-head .eyebrow { color: var(--muted); opacity: 1; }
+/* Valo's coloured small text keeps the painting's hue, but no lighter than the tint can carry. */
+.site[data-ver="valo"] :is(.label .t, .placard h1 em, .nb-t) { color: oklch(from color-mix(in oklab, var(--accent) 55%, #1f1d1a) min(l, .42) c h); }
+.site[data-ver="valo"] :is(.eyebrow, .placard .artist, .more):not(.tone-dark:not(.hero-vuorottelu) *) { color: oklch(from color-mix(in oklab, var(--amb) 50%, #1f1d1a) min(l, .42) c h); }
+
+/* Graafinen's bands: small text in the band's full ink, and the chosen size readable (it was the band's colour on itself). */
+.site[data-ver="graafinen"] :is(.sec-head, .room-head, .works-head) { --muted: var(--navy); }
+.site[data-ver="graafinen"] [data-band-tone="dark"] :is(.sec-head, .room-head, .works-head) { --muted: #fff; --on-band: #f6f1e9; }
+.site[data-ver="graafinen"] :is([data-band-tone="dark"] .more, .works-head .col-filter .cf-k, .works-head .cf-count, .room-head .eyebrow) { color: var(--muted); opacity: 1; }
+.site[data-ver="graafinen"] .works-head .seg button { color: var(--muted); }
+.site[data-ver="graafinen"] .works-head .seg button[aria-pressed="true"] { background: var(--on-band, var(--navy)); color: var(--band); }
+.site[data-ver="graafinen"] [data-band-tone="dark"] .works-head .seg button[aria-pressed="true"] { color: var(--navy); }
