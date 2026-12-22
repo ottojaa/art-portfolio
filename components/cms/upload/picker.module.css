@@ -1,0 +1,71 @@
+.zone {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  border: 2px dashed var(--line-strong);
+  border-radius: 20px;
+  background: var(--surface);
+  text-align: center;
+  transition: background var(--quick) var(--ease), border-color var(--quick) var(--ease);
+}
+.compact {
+  padding: var(--space-4);
+  gap: var(--space-3);
+}
+.over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.label {
+  margin: 0;
+  font-weight: 600;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.buttons button {
+  min-height: 3.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.1rem;
+}
+.compact .buttons button {
+  min-height: var(--target);
+  padding: 0.5rem 1.1rem;
+  font-size: 1rem;
+}
+.drop {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink-soft);
+}
+.onComputer {
+  display: none;
+}
+.problem {
+  margin: 0;
+  width: 100%;
+}
+/* A computer: files are dropped or picked; the camera button stays for a laptop's camera but steps back. */
+@media (pointer: fine) and (min-width: 700px) {
+  .drop {
+    display: flex;
+  }
+  .onPhone {
+    display: none;
+  }
+  .onComputer {
+    display: inline;
+  }
+  .camera {
+    order: 2;
+    background: var(--surface) !important;
+    border-color: var(--line-strong) !important;
+    color: var(--ink) !important;
+  }
+}

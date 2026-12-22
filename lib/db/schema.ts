@@ -36,6 +36,25 @@ export interface LuminanceMap {
   hi: number[];
 }
 
+/** Her light fix for a crop: each from -1 to 1, 0 meaning as photographed. */
+export interface LightAdjust {
+  brightness: number;
+  warmth: number;
+}
+
+/** What waits for Julkaise on a published work: the whole form, and the photos as they will be. */
+export interface PendingEdits {
+  /** The artwork form as she left it, in the shape of `ArtworkInput`. */
+  fields: Record<string, unknown>;
+  photos: {
+    /** Every photo that will show, in order; the first is not necessarily the main one. */
+    order: string[];
+    main: string | null;
+    /** Photos whose picture changes (a new crop, or a new photo), by photo id. */
+    renditions: Record<string, string>;
+  };
+}
+
 export interface UsersTable {
   id: Generated<string>;
   username: string;
@@ -98,6 +117,8 @@ export interface ArtworksTable {
   given: boolean;
   given_to: string | null;
   revision: Generated<number>;
+  /** Edits to a published work that wait for Julkaise (lib/artworks/pending.ts). */
+  pending: NullableJson<PendingEdits>;
   published_at: NullableTimestamp;
   created_at: CreatedAt;
   updated_at: Timestamp;
@@ -123,6 +144,7 @@ export interface ArtworkPhotosTable {
   width: number;
   height: number;
   rendition_id: string | null;
+  client_key: string | null;
   created_at: CreatedAt;
   deleted_at: NullableTimestamp;
 }
@@ -141,6 +163,7 @@ export interface PhotoRenditionsTable {
   colours: string[];
   colour_shares: Json<Record<string, number>>;
   luminance: Json<LuminanceMap>;
+  adjust: NullableJson<LightAdjust>;
   created_at: CreatedAt;
 }
 

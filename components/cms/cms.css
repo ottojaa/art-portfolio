@@ -1,0 +1,276 @@
+/*
+ * The CMS's one token file: its colours, type and spacing, and the plain look of form elements inside it.
+ * Everything is scoped under .cms, and only the CMS layout and its sign-in page import this file, so the public
+ * pages never load it. Components style themselves with CSS Modules on top of these tokens.
+ */
+.cms {
+  --paper: #f6f2eb;
+  --surface: #fffdfa;
+  --surface-sunk: #efe9df;
+  --ink: #24201b;
+  --ink-soft: #5b544b;
+  --ink-faint: #7a7268;
+  --line: #ddd5c8;
+  --line-strong: #b9ae9e;
+  --accent: #9c4220;
+  --accent-ink: #fffaf5;
+  --accent-soft: #f4e2d6;
+  --ok: #2e6a4c;
+  --ok-soft: #e1efe6;
+  --warn: #7c5200;
+  --warn-soft: #f8ecd2;
+  --danger: #9d2b2b;
+  --danger-soft: #f7e1df;
+  --focus: #1d4fc4;
+
+  --serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  --sans: var(--font-sans), Inter, system-ui, sans-serif;
+  --text: 1.0625rem;
+  --text-small: 0.9375rem;
+  --radius: 14px;
+  --radius-small: 10px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --target: 48px;
+  --shadow: 0 1px 2px rgb(36 32 27 / 6%), 0 8px 24px rgb(36 32 27 / 7%);
+  --quick: 160ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The CMS fills the window; the page's own margin would show as a white frame. */
+body:has(> .cms) {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms {
+    --quick: 0ms;
+  }
+  .cms *,
+  .cms *::before,
+  .cms *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:where(.cms) *,
+:where(.cms) *::before,
+:where(.cms) *::after {
+  box-sizing: border-box;
+}
+
+:where(.cms) :where(h1),
+:where(.cms) :where(h2),
+:where(.cms) :where(h3) {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.15;
+  margin: 0 0 var(--space-4);
+  letter-spacing: 0.005em;
+}
+:where(.cms) :where(h1) {
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+}
+:where(.cms) :where(h2) {
+  font-size: 1.75rem;
+}
+:where(.cms) :where(h3) {
+  font-size: 1.375rem;
+}
+:where(.cms) :where(p) {
+  margin: 0 0 var(--space-3);
+}
+:where(.cms) :where(a) {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+/* An icon beside text that wraps keeps its size. */
+:where(.cms) :where(svg) {
+  flex-shrink: 0;
+}
+
+:where(.cms) :where(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Plain form elements: what pages that only have a form (pages,
+settings,
+password) look like. */
+:where(.cms) :where(label) {
+  font-weight: 500;
+}
+:where(.cms) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])),
+:where(.cms) :where(select),
+:where(.cms) :where(textarea) {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  min-height: var(--target);
+  margin-top: var(--space-1);
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+:where(.cms) :where(textarea) {
+  max-width: 44rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+:where(.cms) :where(input:focus-visible),
+:where(.cms) :where(select:focus-visible),
+:where(.cms) :where(textarea:focus-visible) {
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+:where(.cms) :where(input[type="checkbox"]),
+:where(.cms) :where(input[type="radio"]) {
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--accent);
+  vertical-align: -0.25rem;
+  margin-right: var(--space-2);
+}
+:where(.cms) :where(fieldset) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-5);
+  margin: 0 0 var(--space-5);
+  background: var(--surface);
+}
+/* A row of checkboxes in a plain form wraps between choices, never between a box and its words. */
+:where(.cms) :where(fieldset label:has(> input[type="checkbox"])) {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0 var(--space-3) var(--space-2) 0;
+}
+:where(.cms) :where(form + h2) {
+  margin-top: var(--space-6);
+}
+:where(.cms) :where(legend) {
+  font-weight: 600;
+  padding: 0 var(--space-2);
+}
+:where(.cms) :where(button),
+:where(.cms) .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--quick) var(--ease),
+    border-color var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
+}
+:where(.cms) :where(button:hover),
+:where(.cms) .button:hover {
+  border-color: var(--ink-soft);
+}
+:where(.cms) :where(button:active),
+:where(.cms) :where(.button:active) {
+  transform: scale(0.98);
+}
+:where(.cms) :where(button:disabled) {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+:where(.cms) :where(button[type="submit"]),
+:where(.cms) .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+:where(.cms) :where(button[type="submit"]:hover),
+:where(.cms) .primary:hover {
+  background: #86371a;
+  border-color: #86371a;
+}
+:where(.cms) .quiet {
+  background: transparent;
+  border-color: transparent;
+}
+:where(.cms) .quiet:hover {
+  background: var(--surface-sunk);
+  border-color: transparent;
+}
+:where(.cms) .danger {
+  color: var(--danger);
+}
+:where(.cms) :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+:where(.cms) :where(th),
+:where(.cms) :where(td) {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+:where(.cms) :where(ul),
+:where(.cms) :where(ol) {
+  padding-left: 1.25rem;
+}
+:where(.cms) :where(.notice[role="alert"], .alert) {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 500;
+}
+:where(.cms) :where(.notice[role="status"], .ok) {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 500;
+}
+:where(.cms) .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(.cms) .hint {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+ 

@@ -1,0 +1,39 @@
+.row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.draft {
+  border-color: var(--line-strong);
+  border-style: dashed;
+  color: var(--ink-soft);
+  background: var(--surface);
+}
+.published {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.hidden {
+  background: var(--surface-sunk);
+  color: var(--ink-soft);
+}
+.pending {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.given {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
