@@ -6,6 +6,7 @@
 // The artwork editor, the page editor and the look all save through this.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { same } from "./same";
 
 export type SaveStatus = "saved" | "dirty" | "saving" | "offline" | "invalid" | "conflict";
 export type FieldErrors = Record<string, string | undefined>;
@@ -32,7 +33,6 @@ interface Stored<V> {
 
 const DELAY = 900;
 const noProblems = () => ({});
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 function readStored<V>(key: string): Stored<V> | null {
   try {

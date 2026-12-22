@@ -3,6 +3,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { moveItem } from "@/components/cms/builder/use-sortable";
+import { same } from "@/components/cms/editor/same";
 import { newBlock } from "@/lib/documents/blocks";
 import { blockName, pageChanges, settingsChanges, settingsChangeCount } from "@/lib/documents/changes";
 import { pageContent, siteSettings, type PageContent } from "@/lib/documents/content";
@@ -143,5 +144,15 @@ describe("pages in the menu", () => {
     expect((again.published as PageContent).title).toBe("Tietoa");
     expect(again.versions).toHaveLength(1);
     expect(again.liveVersionId).toBe(again.versions[0]!.id);
+  });
+});
+
+describe("a draft kept on the device", () => {
+  it("counts as the saved one when only the order of its keys differs, as the database returns it", () => {
+    const kept = { title: "", inMenu: true, blocks: [{ id: "a", type: "teksti", v: 1, props: { title: "Ateljeesta", body: "" } }] };
+    const fromServer = { blocks: [{ v: 1, id: "a", type: "teksti", props: { body: "", title: "Ateljeesta" } }], title: "", inMenu: true };
+    expect(same(kept, fromServer)).toBe(true);
+    expect(same(kept, { ...fromServer, title: "Toinen" })).toBe(false);
+    expect(same({ blocks: ["a", "b"] }, { blocks: ["b", "a"] })).toBe(false);
   });
 });
