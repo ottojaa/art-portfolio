@@ -61,7 +61,7 @@ export function LookEditor({ look, defaults, menu, works }: LookEditorProps) {
 
   async function openPreview() {
     await form.flush();
-    router.push(`/hallinta/esikatselu?polku=${encodeURIComponent(publicPath)}`);
+    router.push(`/hallinta/esikatselu?polku=${encodeURIComponent(publicPath)}&takaisin=${encodeURIComponent("/hallinta/asetukset")}`);
   }
 
   const head = (

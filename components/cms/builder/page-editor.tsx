@@ -126,7 +126,7 @@ export function PageEditor({ page, look, pages, works, newest }: PageEditorProps
 
   async function openPreview() {
     await form.flush();
-    router.push(`/hallinta/esikatselu?polku=${encodeURIComponent(isHome ? "/" : `/${page.slug}`)}`);
+    router.push(`/hallinta/esikatselu?polku=${encodeURIComponent(isHome ? "/" : `/${page.slug}`)}&takaisin=${encodeURIComponent(`/hallinta/sivut/${page.id}`)}`);
   }
 
   const title = isHome ? b.home : values.title || t.cms.untitled;
