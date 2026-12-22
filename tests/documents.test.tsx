@@ -8,17 +8,19 @@ import { defineBlock, type BlockDefinition } from "@/blocks/define";
 import { newBlock, resolveBlock } from "@/lib/documents/blocks";
 import { pageContent, siteSettings } from "@/lib/documents/content";
 import {
+  binPage,
   createPage,
   ensureCoreDocuments,
   getDocumentForCms,
   HOME_SLUG,
+  listPages,
   publish,
   restoreVersion,
   saveDraft,
   SETTINGS_SLUG
 } from "@/lib/documents/repo";
 import { ConflictError } from "@/lib/errors";
-import { publicHomeContent, publicPageContent, publicSettings } from "@/lib/public/queries";
+import { publicHomeContent, publicPageContent, publicPageLinks, publicSettings } from "@/lib/public/queries";
 import { renderBlocks } from "@/lib/public/render-blocks";
 import { setupTestEnvironment } from "./helpers";
 
@@ -94,6 +96,26 @@ describe("drafts and publishing", () => {
     await publish(env.db, [{ id: about, revision: r }], null);
     expect((await publicPageContent(env.db, "tietoa-ateljeesta"))?.blocks).toHaveLength(1);
     expect(await publicPageContent(env.db, SETTINGS_SLUG)).toBeUndefined();
+  });
+
+  it("go to the bin and come back with their content and versions; the home page never goes", async () => {
+    const id = await createPage(env.db, "Taiteilijasta");
+    const doc = (await getDocumentForCms(env.db, { id }))!;
+    const r = await saveDraft(env.db, id, doc.document.draft_revision, { title: "Taiteilijasta", blocks: [textBlock("Hei.")] });
+    await publish(env.db, [{ id, revision: r }], null);
+
+    await binPage(env.db, id, true);
+    expect((await listPages(env.db)).map((p) => p.id)).not.toContain(id);
+    expect((await listPages(env.db, true)).map((p) => p.id)).toEqual([id]);
+    expect(await publicPageContent(env.db, "taiteilijasta")).toBeUndefined();
+    expect(await publicPageLinks(env.db)).toEqual([]);
+
+    await binPage(env.db, id, false);
+    expect((await publicPageContent(env.db, "taiteilijasta"))?.blocks).toHaveLength(1);
+    expect((await getDocumentForCms(env.db, { id }))!.versions).toHaveLength(1);
+
+    await binPage(env.db, (await home()).document.id, true);
+    expect((await home()).document.deleted_at).toBeNull();
   });
 });
 
