@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { artworkSuggestions, cmsArtwork, cmsArtworkCards } from "@/lib/artworks/cms-view";
 import { artworkInput } from "@/lib/artworks/input";
+import { previewArtwork } from "@/lib/artworks/preview";
 import { discardPending, markGiven, publishArtwork, saveArtworkEdits, unpublishArtwork } from "@/lib/artworks/pending";
 import { binPhoto, makeMainPhoto, NeedsSizeError, orderPhotos, reorderArtworks } from "@/lib/artworks/repo";
 import { ConflictError } from "@/lib/errors";
@@ -32,6 +33,37 @@ async function publishedWork(title = "Kehät") {
   await publishArtwork(env.db, id, (await view(id)).revision);
   return { id, first };
 }
+
+describe("a work's own wall and room", () => {
+  it("waits for Julkaise like any edit, then shows on its public page", async () => {
+    const { id } = await publishedWork();
+    const room = { set: "tv", props: ["tv", "kasvi"], wall: "#123456" };
+    const revision = await saveArtworkEdits(env.db, id, (await view(id)).revision, form({ wallColour: "#b7bfae", valoTint: "#8d4a3b", bandColour: "#c9cf5c", room }));
+    expect((await view(id)).input).toMatchObject({ wallColour: "#b7bfae", valoTint: "#8d4a3b", bandColour: "#c9cf5c", room });
+    const before = (await publicArtworkBySlug(env.db, "kehat"))!.artwork;
+    expect([before.wallColour, before.valoTint, before.bandColour, before.room]).toEqual([null, null, null, null]);
+
+    await publishArtwork(env.db, id, revision);
+    const after = (await publicArtworkBySlug(env.db, "kehat"))!.artwork;
+    expect(after).toMatchObject({ wallColour: "#b7bfae", valoTint: "#8d4a3b", bandColour: "#c9cf5c", room });
+
+    // Turning its own room off goes back to the site's, again only on Julkaise.
+    const again = await saveArtworkEdits(env.db, id, (await view(id)).revision, form({ wallColour: "", room: null }));
+    expect((await publicArtworkBySlug(env.db, "kehat"))!.artwork.room).toEqual(room);
+    await publishArtwork(env.db, id, again);
+    const off = (await publicArtworkBySlug(env.db, "kehat"))!.artwork;
+    expect(off.room).toBeNull();
+    expect(off.wallColour).toBeNull();
+  });
+
+  it("draws the editor's preview from the form as Julkaise would", async () => {
+    const { id } = await publishedWork();
+    const work = await view(id);
+    const preview = previewArtwork(work, form({ title: "Uusi nimi", valoTint: "#8d4a3b", room: { set: "lukunurkka", props: null, wall: "sivu" } }));
+    expect(preview).toMatchObject({ id, slug: work.slug, title: "Uusi nimi", valoTint: "#8d4a3b", room: { set: "lukunurkka", props: null, wall: "sivu" } });
+    expect(preview.picture?.renditionId).toBe(work.photos.find((p) => p.isMain)?.picture?.renditionId);
+  });
+});
 
 describe("a published work", () => {
   it("keeps showing the published text while she types, until Julkaise", async () => {

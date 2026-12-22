@@ -1063,6 +1063,14 @@ fieldset.control {
   display: grid;
   gap: var(--space-3);
 }
+.artworkLook {
+  display: grid;
+  gap: var(--space-4);
+}
+.artworkScaled {
+  margin-inline: auto;
+  transform-origin: 0 0;
+}
 .artworkFrame {
   position: relative;
   height: min(78dvh, 760px);

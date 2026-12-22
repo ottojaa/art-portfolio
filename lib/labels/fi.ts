@@ -339,7 +339,7 @@ export const fi = {
       wordsHint: "Kerro teoksesta, sen synnystä tai mitä haluat katsojan tietävän.",
       given: "Kenelle annettu",
       room: "Seinä ja huone",
-      roomSoon: "Tähän tulevat pian teoksen seinän väri ja huoneen asetukset. Sivusto käyttää siihen asti yhteisiä asetuksia.",
+      siteRoom: "Sivuston huone",
       title: "Nimi",
       year: "Vuosi",
       width: "Leveys",

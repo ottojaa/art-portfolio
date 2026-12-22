@@ -283,16 +283,11 @@
   display: grid;
   gap: var(--space-3);
 }
-.label,
-.soon {
+.label {
   padding: var(--space-5);
   border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
-}
-.soon {
-  background: transparent;
-  border-style: dashed;
 }
 .groupTitle {
   font-size: 1.6rem;

@@ -10,12 +10,15 @@ import {
   saveArtworkEditsAction,
   unpublishArtworkAction
 } from "@/app/hallinta/_actions/artworks";
+import type { NavPage } from "@/components/public/site-header";
 import type { ArtworkSuggestions, CmsArtwork } from "@/lib/artworks/cms-view";
+import type { SiteSettings } from "@/lib/documents/content";
 import { formatSize } from "@/lib/format";
 import { t } from "@/lib/labels";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Icon } from "../icons";
 import { StatusBadge } from "../status-badge";
+import { ArtworkLook } from "../builder/artwork-look";
 import { Colours } from "./colours";
 import { Check, Choice, Section, TextField, Toggles } from "./fields";
 import { FRAME_KINDS, KNOWN_MEDIA, checkValues, frameWidthFor, inputFromValues, valuesFromInput, type FormValues } from "./form-values";
@@ -39,7 +42,7 @@ function saveText(status: SaveStatus, savedAt: Date | null, waiting: boolean) {
 }
 
 /** One work, as she thinks about it: the picture, its label, how it's made, frame, colours, her words, who has it. */
-export function ArtworkEditor({ artwork, suggestions }: { artwork: CmsArtwork; suggestions: ArtworkSuggestions }) {
+export function ArtworkEditor({ artwork, suggestions, site, menu }: { artwork: CmsArtwork; suggestions: ArtworkSuggestions; site: SiteSettings; menu: NavPage[] }) {
   const router = useRouter();
   const serverValues = useMemo(() => valuesFromInput(artwork.input), [artwork.input]);
   // Whether edits wait for Julkaise, as last heard: from a save or Julkaise just now, else from the server.
@@ -67,6 +70,7 @@ export function ArtworkEditor({ artwork, suggestions }: { artwork: CmsArtwork; s
   const published = artwork.status === "published";
   const waiting = published && (knownPending && knownPending.revision >= artwork.revision ? knownPending.pending : artwork.hasPending);
   const framed = values.frame !== "";
+  const lookForm = useMemo(() => inputFromValues(values), [values]);
 
   async function publish() {
     setWorking(true);
@@ -335,12 +339,16 @@ export function ArtworkEditor({ artwork, suggestions }: { artwork: CmsArtwork; s
             {values.given ? <TextField label={e.givenTo} hint={e.givenToHint} value={values.givenTo} list="ihmiset" onChange={(v) => set("givenTo", v)} /> : null}
           </Section>
 
-          <section className={styles.soon} aria-labelledby="huone">
-            <h2 id="huone" className={styles.groupTitle}>
-              {e.room}
-            </h2>
-            <p className="hint">{e.roomSoon}</p>
-          </section>
+          <Section title={e.room} summary={values.room ? t.artworkLook.ownRoom : e.siteRoom} id="huone">
+            <ArtworkLook
+              artwork={artwork}
+              values={{ wallColour: values.wallColour, valoTint: values.valoTint, bandColour: values.bandColour, room: values.room }}
+              form={lookForm}
+              site={site}
+              menu={menu}
+              onChange={(update) => change((v) => ({ ...v, ...update }))}
+            />
+          </Section>
 
           <datalist id="tekniikat">
             {suggestions.media.filter((m) => !KNOWN_MEDIA.includes(m)).map((m) => <option key={m} value={m} />)}

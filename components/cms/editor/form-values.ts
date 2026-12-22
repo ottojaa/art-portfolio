@@ -1,5 +1,6 @@
 // The artwork form as the editor holds it (text as typed), and its conversion to what the server takes.
 import type { ArtworkInput } from "@/lib/artworks/input";
+import type { RoomSettings } from "@/lib/documents/content";
 import type { Glazing, Support } from "@/lib/db/schema";
 import { t } from "@/lib/labels";
 
@@ -23,7 +24,12 @@ export interface FormValues {
   coloursRemoved: string[];
   colourNote: string;
   description: string;
+  /** The work's colour in each colour version, as hex; "" is automatic. */
   wallColour: string;
+  valoTint: string;
+  bandColour: string;
+  /** A room of its own; null uses the site's. */
+  room: RoomSettings | null;
   given: boolean;
   givenTo: string;
 }
@@ -56,6 +62,9 @@ export function valuesFromInput(input: ArtworkInput): FormValues {
     colourNote: input.colourNote,
     description: input.description,
     wallColour: input.wallColour ?? "",
+    valoTint: input.valoTint ?? "",
+    bandColour: input.bandColour ?? "",
+    room: input.room ?? null,
     given: input.given,
     givenTo: input.givenTo ?? ""
   };
