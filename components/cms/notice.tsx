@@ -12,16 +12,18 @@ const messages: Record<string, string> = {
   vaihdettu: t.password.done
 };
 
-const errors: Record<string, string> = {
-  ...t.photo.errors,
+/** Error codes of the CMS forms. They share the address with the photo error codes, so none may reuse one. */
+export const formErrors: Record<string, string> = {
   ristiriita: t.cms.conflict,
-  koko: t.cms.publishNeedsSize,
+  mitat: t.cms.publishNeedsSize,
   kentat: t.cms.invalid,
   nykyinen: t.password.wrongCurrent,
   lyhyt: t.password.tooShort(MIN_PASSWORD_LENGTH),
   eri: t.password.mismatch,
   "1": t.signIn.wrong
 };
+
+const errors: Record<string, string> = { ...t.photo.errors, ...formErrors };
 
 const all = (value: string | string[] | undefined) => (Array.isArray(value) ? value : value ? [value] : []);
 

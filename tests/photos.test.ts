@@ -242,3 +242,12 @@ describe("photo pipeline", () => {
     expect(elapsed).toBeLessThan(60_000);
   });
 });
+
+describe("photo error messages", () => {
+  it("never share a code with a CMS form error, so each address shows the right message", async () => {
+    const { formErrors } = await import("@/components/cms/notice");
+    const { t } = await import("@/lib/labels");
+    const shared = Object.keys(formErrors).filter((code) => code in t.photo.errors);
+    expect(shared).toEqual([]);
+  });
+});

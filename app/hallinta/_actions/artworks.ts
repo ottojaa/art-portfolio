@@ -25,7 +25,7 @@ const artworkPage = (id: string, query = "") => `/hallinta/teokset/${id}${query}
 
 function problemOf(error: unknown): string {
   if (error instanceof ConflictError) return "ristiriita";
-  if (error instanceof NeedsSizeError) return "koko";
+  if (error instanceof NeedsSizeError) return "mitat";
   throw error;
 }
 
