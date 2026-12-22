@@ -11,8 +11,9 @@ export interface NavPage {
 }
 
 /** The site's name and its menu. It gets a pale background once the page scrolls under it. */
-export function SiteHeader({ siteName, pages }: { siteName: string; pages: NavPage[] }) {
-  const path = usePathname();
+export function SiteHeader({ siteName, pages, path: givenPath }: { siteName: string; pages: NavPage[]; path?: string }) {
+  const routerPath = usePathname();
+  const path = givenPath ?? routerPath;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 8);

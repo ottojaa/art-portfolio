@@ -30,6 +30,9 @@ export function columns(input: ArtworkInput) {
     colour_note: input.colourNote,
     description: input.description,
     wall_colour: input.wallColour,
+    valo_tint: input.valoTint,
+    band_colour: input.bandColour,
+    room: input.room ? JSON.stringify(input.room) : null,
     given: input.given,
     given_to: input.given ? input.givenTo : null
   };

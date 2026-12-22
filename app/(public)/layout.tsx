@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { ChangeName, HeartDialog, Toast } from "@/components/public/heart-dialog";
+import { HeartDialog, Toast } from "@/components/public/heart-dialog";
 import { SiteEffects } from "@/components/public/site-effects";
-import { SiteHeader } from "@/components/public/site-header";
 import { TransitionDirector } from "@/components/public/transitions";
 import { Viewer } from "@/components/public/viewer";
+import { SiteFrame } from "@/components/site/site-frame";
 import { db } from "@/lib/db";
-import { t } from "@/lib/labels";
 import { publicPageLinks } from "@/lib/public/queries";
 import { loadSiteData } from "@/lib/public/site-data";
 import "./styles/base.css";
@@ -26,31 +25,30 @@ const FIRST_SCREEN =
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const [{ settings }, pages] = await Promise.all([loadSiteData(), publicPageLinks(db())]);
   return (
-    <div className="site" data-ver={settings.colourVersion} data-stripe={settings.stripe ? "" : undefined}>
-      <noscript>
-        <style>{NO_SCRIPT}</style>
-      </noscript>
-      <a className="skip" href="#sisalto">
-        {t.site.skipToContent}
-      </a>
-      <SiteHeader siteName={settings.siteName} pages={pages} />
-      <main id="sisalto" className="site-main" tabIndex={-1}>
-        {children}
-      </main>
-      <script dangerouslySetInnerHTML={{ __html: FIRST_SCREEN }} />
-      <TransitionDirector />
-      <footer className="site-foot">
-        <p>
-          {settings.artist} · {t.site.footerTagline}
-        </p>
-        <p>
-          <ChangeName />
-        </p>
-      </footer>
-      <HeartDialog />
-      <Toast />
-      <Viewer version={settings.colourVersion} stripe={settings.stripe} />
-      <SiteEffects />
-    </div>
+    <SiteFrame
+      settings={settings}
+      pages={pages}
+      start={
+        <noscript>
+          <style>{NO_SCRIPT}</style>
+        </noscript>
+      }
+      afterMain={
+        <>
+          <script dangerouslySetInnerHTML={{ __html: FIRST_SCREEN }} />
+          <TransitionDirector />
+        </>
+      }
+      end={
+        <>
+          <HeartDialog />
+          <Toast />
+          <Viewer version={settings.colourVersion} stripe={settings.stripe} />
+          <SiteEffects />
+        </>
+      }
+    >
+      {children}
+    </SiteFrame>
   );
 }

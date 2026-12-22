@@ -5,12 +5,16 @@ export const storedBlock = z.object({
   id: z.string().min(1).max(64),
   type: z.string().min(1).max(64),
   v: z.number().int().min(1),
-  props: z.unknown()
+  props: z.unknown(),
+  /** Kept on the page but not shown, until she shows it again. */
+  hidden: z.boolean().optional()
 });
 export type StoredBlock = z.infer<typeof storedBlock>;
 
 export const pageContent = z.object({
   title: z.string().max(200).catch(""),
+  /** Whether a text page is in the site's menu. Pages stored before this existed are. */
+  inMenu: z.boolean().catch(true),
   // One bad entry drops only itself, never the page.
   blocks: z
     .array(z.unknown())
@@ -121,4 +125,4 @@ export const siteSettings = z.object({
 export type SiteSettings = z.infer<typeof siteSettings>;
 
 export const defaultSettings = (): SiteSettings => siteSettings.parse({});
-export const emptyPage = (title = ""): PageContent => ({ title, blocks: [] });
+export const emptyPage = (title = ""): PageContent => ({ title, inMenu: true, blocks: [] });

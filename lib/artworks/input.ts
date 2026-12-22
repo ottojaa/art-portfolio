@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { roomSettings } from "@/lib/documents/content";
 import { COLOUR_FAMILIES } from "@/lib/photos/families";
 
 const optionalNumber = (max: number) =>
@@ -38,7 +39,12 @@ export const artworkInput = z.object({
   coloursRemoved: list,
   colourNote: multiline(2000),
   description: multiline(20000),
+  /** Her colour for the work's page in each colour version (Huoneet's wall, Valo's tint, Graafinen's band); null is automatic. */
   wallColour: z.preprocess((v) => (v ? v : null), hexColour.nullable()),
+  valoTint: z.preprocess((v) => (v ? v : null), hexColour.nullable()),
+  bandColour: z.preprocess((v) => (v ? v : null), hexColour.nullable()),
+  /** A room of its own for this work; null uses the site's. */
+  room: z.preprocess((v) => (v && typeof v === "object" ? v : null), roomSettings.nullable()),
   given: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()),
   givenTo: optionalText(200)
 });
