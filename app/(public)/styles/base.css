@@ -92,7 +92,8 @@ dialog.closing.name-dialog::backdrop { animation: fade-out .18s ease-in forwards
 ::view-transition-old(morph), ::view-transition-new(morph) { height: 100%; object-fit: cover; }
 /* The old page stays opaque underneath while the new one fades in on top: nothing of the canvas shows through mid-way. */
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: .45s .08s var(--ease) both vt-in; }
+/* The literal curve: the page's custom properties live on .site, and these pseudo-elements hang off <html>. */
+::view-transition-new(root) { animation: .45s .08s cubic-bezier(.2,.7,.2,1) both vt-in; }
 /* Round 4: a big painting with no counterpart on the new page leaves with the page, not on top of it. */
 html[data-vt-solo]::view-transition-old(morph) { animation: .28s ease-in both vt-out; }
 @keyframes vt-out { to { opacity: 0; } }

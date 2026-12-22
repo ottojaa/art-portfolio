@@ -6,12 +6,11 @@
 // ([data-nomorph]), not a hidden slide, not in the middle of its own movement, at least half on screen and not cut
 // off by a scrolling row. Anything else would stretch, zoom or draw outside its box during the change.
 //
-// React starts the browser's view transition itself when the new page commits, for links and for Back and Forward
-// alike (with React 19.3 and Next 16.5: Next's guide says Back doesn't animate, but on this build it does, and the
-// frame-by-frame checks rely on it). So on a slow connection the old page stays live until the new one is there (a
-// thin line shows it is coming). The names are set by hand: on the old page just before React takes its picture
-// (getSnapshotBeforeUpdate), on the new page inside the update (componentDidUpdate). Scroll positions are kept here,
-// per address, so Back returns to where the visitor was.
+// React starts the browser's view transition itself when the new page commits, so on a slow connection the old page
+// stays live until the new one is there (a thin line shows it is coming). For Back and Forward it does so only if the
+// step reaches Next after the browser's own popstate event (see onPopState). The names are set by hand: on the old
+// page just before React takes its picture (getSnapshotBeforeUpdate, or onPopState), on the new page inside the update
+// (componentDidUpdate). Scroll positions are kept here, per address, so Back returns to where the visitor was.
 import { usePathname } from "next/navigation";
 import { Component, useEffect, useState, ViewTransition } from "react";
 import { prefersReducedMotion } from "./use-reduced-motion";
@@ -78,14 +77,15 @@ const here = () => location.pathname;
 
 /** What the next commit is: a link followed (with the picture that was clicked), or a step through history. */
 let pending: { kind: "push"; origin: HTMLImageElement | null; from: string } | { kind: "pop"; from: string; named: boolean; morphed: boolean } | null = null;
-/** Ends the browser's update of a Back or Forward this started, once React has the new page in. */
-let popCommitted: (() => void) | null = null;
 let redispatching = false;
 let firstPage = true;
 
 /** Names the old page's painting: the one that will move into, or out of, an artwork page. */
 function nameOldPage(from: Route, to: Route, origin: HTMLImageElement | null) {
   clearNames();
+  // The page itself fades as well: React leaves the root out of the transition (so the new page would simply be there
+  // under the moving painting) unless <html> carries a name of its own.
+  name(document.documentElement, "root");
   let morphIn = false;
   if (to.work) {
     const source = origin && origin.dataset.slug === to.work && shareable(origin) ? origin : findWork(to.work);
@@ -127,7 +127,7 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
   getSnapshotBeforeUpdate(previous: { path: string }) {
     if (previous.path === this.props.path) return null;
     const p = pending;
-    // Back and Forward: the scroll position was noted, and the old page named, before the browser took its picture.
+    // Back and Forward: the scroll position was noted, and the old page named, in onPopState.
     if (p?.kind === "pop") return { morphIn: p.morphed, pop: true };
     scrolls.set(previous.path, scrollY);
     const morphIn = nameOldPage(parse(previous.path), parse(this.props.path), p?.kind === "push" ? p.origin : null);
@@ -144,8 +144,7 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
     main().focus({ preventScroll: true });
     pending = null;
     this.props.onDone(this.props.path);
-    if (snapshot.pop && popCommitted) popCommitted();
-    else afterTransition();
+    afterTransition();
   }
 
   render() {
@@ -161,6 +160,7 @@ export function TransitionDirector() {
     history.scrollRestoration = "manual";
     firstPage = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let popTimer: ReturnType<typeof setTimeout> | undefined;
     let lastY = scrollY;
     const onScroll = () => (lastY = scrollY);
 
@@ -174,9 +174,11 @@ export function TransitionDirector() {
       timer = setTimeout(() => setLoading(true), 300);
     };
 
-    // Back and Forward. React renders these at once, without a view transition (on purpose: Next restores the page
-    // from its cache). So this holds Next's handler back, names the old page, starts the transition, and inside the
-    // browser's update lets the same event through to Next; React then renders the page within it.
+    // Back and Forward. Inside the browser's popstate event React renders the step at once, without a view transition
+    // (on purpose: Next restores the page from its cache). So this holds the event back from Next, names the old page
+    // and passes the same step on a moment later, where React treats it as any navigation and animates it as it does
+    // a link. Starting a transition here instead doesn't work: React then starts its own inside it, which cuts this
+    // one off mid-picture and shows a blank page for the length of the change.
     const onPopState = (event: PopStateEvent) => {
       if (redispatching) return;
       scrolls.set(currentPath, lastY);
@@ -190,25 +192,15 @@ export function TransitionDirector() {
       const morphed = nameOldPage(from, to, null);
       pending = { kind: "pop", from: currentPath, named: true, morphed };
       const state = event.state;
-      // When the re-dispatched pop makes React start a view transition of its own, that one supersedes this
-      // (this one is skipped) and snapshots the old page with the names set above; either way the painting moves.
-      const transition = document.startViewTransition(
-        () =>
-          new Promise<void>((resolve) => {
-            popCommitted = resolve;
-            setTimeout(resolve, 1500); // a page that isn't in the cache must not hold the screen still
-            redispatching = true;
-            try {
-              window.dispatchEvent(new PopStateEvent("popstate", { state }));
-            } finally {
-              redispatching = false;
-            }
-          })
-      );
-      transition.finished.finally(() => {
-        popCommitted = null;
-        clearNames();
-      });
+      clearTimeout(popTimer); // Back twice in a row: only the latest step goes on to Next
+      popTimer = setTimeout(() => {
+        redispatching = true;
+        try {
+          window.dispatchEvent(new PopStateEvent("popstate", { state }));
+        } finally {
+          redispatching = false;
+        }
+      }, 0);
     };
 
     let currentPath = here();
@@ -227,6 +219,7 @@ export function TransitionDirector() {
       window.removeEventListener("popstate", onPopState, true);
       window.removeEventListener("scroll", onScroll);
       clearTimeout(timer);
+      clearTimeout(popTimer);
     };
   }, []);
 
