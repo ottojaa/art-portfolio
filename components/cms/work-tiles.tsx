@@ -15,7 +15,7 @@ export function WorkTiles({ cards }: { cards: CmsArtworkCard[] }) {
           <Link href={`/hallinta/teokset/${card.id}`} className={styles.tile}>
             <span className={styles.mat}>
               {card.picture ? (
-                <ArtworkPicture picture={card.picture} sizes="180px" className={styles.picture} />
+                <ArtworkPicture picture={card.picture} sizes="180px" className={styles.picture} fit />
               ) : (
                 <Icon name="image" size={28} />
               )}

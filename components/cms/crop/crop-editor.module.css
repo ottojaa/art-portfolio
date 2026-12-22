@@ -28,7 +28,8 @@
 .stage {
   display: grid;
   place-items: center;
-  padding: 26px;
+  /* Room for a handle (48 px, centred on its corner) at every corner of the photo. */
+  padding: 30px;
   margin: 0 -10px;
   border-radius: var(--radius);
   background: #2a2622;

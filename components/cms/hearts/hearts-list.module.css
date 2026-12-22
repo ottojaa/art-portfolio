@@ -28,10 +28,11 @@
   text-decoration: none;
 }
 .mat {
+  position: relative;
+  --fit-inset: 10%;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  padding: 10%;
   border-radius: var(--radius-small);
   background: var(--surface-sunk);
 }

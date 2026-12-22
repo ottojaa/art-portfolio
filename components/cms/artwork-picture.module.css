@@ -1,0 +1,25 @@
+/* A picture that fits whole in its tile, whatever its shape. The tile is position: relative with a set shape
+   (aspect-ratio); --fit-inset is the margin kept around the picture. The box below has a definite size, so the
+   picture's max-height: 100% means something, which it doesn't inside a tile that only has an aspect ratio. */
+.fit {
+  position: absolute;
+  inset: var(--fit-inset, 10%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fit > img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+/* A plain preview (an upload not yet stored) fills the same box and keeps its shape. */
+.fitPlain {
+  position: absolute;
+  inset: var(--fit-inset, 10%);
+  width: calc(100% - 2 * var(--fit-inset, 10%));
+  height: calc(100% - 2 * var(--fit-inset, 10%));
+  object-fit: contain;
+}

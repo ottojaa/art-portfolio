@@ -85,10 +85,11 @@
   border-radius: var(--radius);
 }
 .mat {
+  position: relative;
+  --fit-inset: 7%;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
-  padding: 9%;
   border-radius: var(--radius);
   background: var(--surface-sunk);
   overflow: hidden;

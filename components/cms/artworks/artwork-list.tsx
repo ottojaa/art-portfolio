@@ -7,7 +7,7 @@ import { reorderArtworksAction, setStatusFromListAction } from "@/app/hallinta/_
 import type { CmsArtworkCard } from "@/lib/artworks/cms-view";
 import { formatSize } from "@/lib/format";
 import { t } from "@/lib/labels";
-import { ArtworkPicture } from "../artwork-picture";
+import { ArtworkPicture, fitPlain } from "../artwork-picture";
 import { Icon } from "../icons";
 import { StatusBadge } from "../status-badge";
 import { uploadText, useUploads } from "../upload/upload-queue";
@@ -317,10 +317,10 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
               <Link href={`/hallinta/teokset/${card.id}`} className={styles.pictureLink} draggable={false}>
                 <span className={styles.mat}>
                   {card.picture ? (
-                    <ArtworkPicture picture={card.picture} sizes="(min-width: 900px) 22vw, 46vw" className={styles.picture} />
+                    <ArtworkPicture picture={card.picture} sizes="(min-width: 900px) 22vw, 46vw" className={styles.picture} fit />
                   ) : upload ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={upload.previewUrl} alt="" className={styles.picture} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+                    <img src={upload.previewUrl} alt="" className={fitPlain} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
                   ) : (
                     <span className={styles.noPicture}>
                       <Icon name="image" size={30} />
@@ -402,7 +402,7 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
       {drag && dragged ? (
         <div className={styles.ghost} style={{ left: drag.x - drag.grabX, top: drag.y - drag.grabY, width: drag.width }} aria-hidden="true">
           <span className={styles.mat}>
-            {dragged.picture ? <ArtworkPicture picture={dragged.picture} sizes="300px" className={styles.picture} /> : null}
+            {dragged.picture ? <ArtworkPicture picture={dragged.picture} sizes="300px" className={styles.picture} fit /> : null}
           </span>
           <span className={styles.title}>{dragged.title}</span>
         </div>

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { makeMainPhotoAction, orderPhotosAction, removePhotoAction } from "@/app/hallinta/_actions/artworks";
 import type { CmsPhoto } from "@/lib/artworks/cms-view";
 import { t } from "@/lib/labels";
-import { ArtworkPicture } from "../artwork-picture";
+import { ArtworkPicture, fitPlain } from "../artwork-picture";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Icon } from "../icons";
 import { Picker } from "../upload/picker";
@@ -22,7 +22,7 @@ function UploadCard({ upload, onRetry, onRemove }: { upload: Upload; onRetry: ()
       <span className={styles.uploadPreview}>
         {/* A local preview of the picked file, before the server has it. HEIC may not show in every browser. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={upload.previewUrl} alt="" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+        <img src={upload.previewUrl} alt="" className={fitPlain} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
       </span>
       <div className={styles.uploadText} role={failed ? "alert" : "status"}>
         <p>
@@ -109,7 +109,7 @@ export function Photos({ artworkId, photos, framed }: { artworkId: string; photo
             {photos.map((photo, index) => (
               <li key={photo.id} className={styles.photoItem}>
                 <span className={styles.thumbMat}>
-                  {photo.picture ? <ArtworkPicture picture={photo.picture} sizes="120px" className={styles.thumb} /> : null}
+                  {photo.picture ? <ArtworkPicture picture={photo.picture} sizes="120px" className={styles.thumb} fit /> : null}
                 </span>
                 <div className={styles.photoInfo}>
                   {photo.isMain ? (

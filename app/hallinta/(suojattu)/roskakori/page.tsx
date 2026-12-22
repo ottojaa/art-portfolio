@@ -46,7 +46,7 @@ export default cmsPage(async ({ searchParams }) => {
           <ul className={styles.items}>
             {artworks.map((artwork) => (
               <li key={artwork.id} className={styles.item}>
-                <span className={styles.mat}>{artwork.picture ? <ArtworkPicture picture={artwork.picture} sizes="120px" className={styles.picture} /> : <Icon name="image" />}</span>
+                <span className={styles.mat}>{artwork.picture ? <ArtworkPicture picture={artwork.picture} sizes="120px" className={styles.picture} fit /> : <Icon name="image" />}</span>
                 <span className={styles.text}>
                   <span className={styles.title}>{artwork.title}</span>
                   <span className="hint">{b.since(formatDateTime(artwork.deletedAt!))}</span>
@@ -64,7 +64,7 @@ export default cmsPage(async ({ searchParams }) => {
           <ul className={styles.items}>
             {photos.map((photo) => (
               <li key={photo.id} className={styles.item}>
-                <span className={styles.mat}>{photo.picture ? <ArtworkPicture picture={photo.picture} sizes="120px" className={styles.picture} /> : <Icon name="image" />}</span>
+                <span className={styles.mat}>{photo.picture ? <ArtworkPicture picture={photo.picture} sizes="120px" className={styles.picture} fit /> : <Icon name="image" />}</span>
                 <span className={styles.text}>
                   <span className={styles.title}>{b.photoOf(photo.artworkTitle)}</span>
                   <span className="hint">{b.since(formatDateTime(photo.deletedAt))}</span>

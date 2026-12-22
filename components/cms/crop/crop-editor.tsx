@@ -82,15 +82,29 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     const box = stage.current;
     const img = image.current;
     if (!box || !img || !img.naturalWidth) return;
-    const room = box.clientWidth;
-    const tall = Math.max(260, window.innerHeight * 0.68);
+    // The stage's padding is the room the handles need around the photo, so the photo fits inside it.
+    const style = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    // Tall enough to work with, short enough that the whole stage shows at once between the bars a phone keeps
+    // at the bottom (the tabs and the save buttons, about 170 px) and with its own padding.
+    const bars = window.innerWidth < 900 ? 170 : 40;
+    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const tall = Math.max(160, Math.min(window.innerHeight - bars - padding, window.innerHeight * 0.75));
     const scale = Math.min(room / photo.width, tall / photo.height);
-    setDisplay({ width: Math.round(photo.width * scale), height: Math.round(photo.height * scale) });
+    setDisplay({ width: Math.floor(photo.width * scale), height: Math.floor(photo.height * scale) });
   }, [photo.width, photo.height]);
 
+  // Fits again whenever the stage changes size: a turned phone, a resized window, the side panel moving below.
   useEffect(() => {
+    const box = stage.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => fit());
+    observer.observe(box);
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
   }, [fit]);
 
   /** Looks for the painting's edges in a small copy of the photo. */
@@ -116,7 +130,10 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     }, 30);
   }, [photo.width]);
 
+  const handledLoad = useRef(false);
   function onLoad() {
+    if (handledLoad.current) return;
+    handledLoad.current = true;
     const img = image.current!;
     // The straightened preview samples a copy of at most 1200 px.
     const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -131,6 +148,12 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     if (photo.corners) setInfo(c.kept);
     else suggest();
   }
+
+  // A photo the browser already had can finish loading before React listens for it; then its load is played again.
+  useEffect(() => {
+    const img = image.current;
+    if (img && img.complete && img.naturalWidth > 0 && !handledLoad.current) img.dispatchEvent(new Event("load"));
+  }, []);
 
   // The straightened picture, redrawn on the next frame whenever corners, size or light change.
   useEffect(() => {

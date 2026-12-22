@@ -55,7 +55,7 @@ export function HeartsList({ groups }: { groups: HeartGroup[] }) {
           <li key={artwork.id} className={styles.group}>
             <Link href={`/hallinta/teokset/${artwork.id}`} className={styles.work}>
               <span className={styles.mat}>
-                {artwork.picture ? <ArtworkPicture picture={artwork.picture} sizes="140px" className={styles.picture} /> : <Icon name="image" />}
+                {artwork.picture ? <ArtworkPicture picture={artwork.picture} sizes="140px" className={styles.picture} fit /> : <Icon name="image" />}
               </span>
               <span className={styles.workText}>
                 <span className={styles.title}>{artwork.title}</span>
