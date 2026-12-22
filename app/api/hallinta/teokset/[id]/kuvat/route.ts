@@ -6,7 +6,8 @@ import { addPhoto, parseCorners } from "@/lib/photos/pipeline";
 
 /**
  * Uploads a photo to an artwork. A plain form gets sent back to the artwork page with the outcome; a script that
- * asks for JSON gets JSON (the coming CMS uploader). Errors carry a Finnish message.
+ * asks for JSON gets JSON (the CMS uploader). Errors carry a Finnish message. The uploader sends a key with each
+ * upload ("avain"), so sending it again after a lost answer returns the photo already stored.
  */
 export const POST = cmsRoute(async (request, context) => {
   const { id } = await context.params;
@@ -35,7 +36,8 @@ export const POST = cmsRoute(async (request, context) => {
       artworkId: id ?? "",
       bytes: Buffer.from(await file.arrayBuffer()),
       filename: file.name,
-      corners
+      corners,
+      clientKey: form.get("avain")?.toString()
     });
     return respond({ photoId: result.photoId, warnings: result.warnings });
   } catch (error) {

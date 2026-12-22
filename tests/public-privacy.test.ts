@@ -63,15 +63,19 @@ describe("the public queries", () => {
     expect((results[2] as Awaited<ReturnType<typeof queries.publicArtworkBySlug>>)?.artwork.given).toBe(true);
     expect(results[3]).toBeUndefined();
     expect(results[4]).toBeUndefined();
-    expect(results[8]).toHaveLength(1);
+    // The viewer lists only works with a live picture (a photo added after publishing waits for Julkaise).
+    expect(results[8]).toHaveLength((results[0] as Awaited<ReturnType<typeof queries.publicArtworkCards>>).filter((w) => w.picture).length);
   });
 
   it("give the viewer's list of works without anything private", async () => {
+    const shown = await makeArtwork(env.db, { title: "Näkyvä teos" });
+    await addPhoto(env.db, { artworkId: shown, bytes: await quadrantImage(300, 200).png().toBuffer(), filename: "n.png", corners: null });
+    await setArtworkStatus(env.db, shown, "published");
     const { GET } = await import("@/app/api/teokset/route");
     const response = await GET(new Request("http://localhost/api/teokset"), { params: Promise.resolve({}) } as never);
     const body = await response.json();
     expect(response.status).toBe(200);
-    expect(body).toHaveLength(1);
+    expect(body.map((w: { title: string }) => w.title)).toEqual(["Näkyvä teos"]);
     expect(leaks(body)).toEqual([]);
     expect(Object.keys(body[0]).sort()).toEqual(["heightCm", "picture", "slug", "title", "turnable", "valoTint", "wallColour", "widthCm", "year"]);
   });

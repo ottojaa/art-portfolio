@@ -4,46 +4,10 @@ import type { Db } from "@/lib/db";
 import type { ArtworkStatus } from "@/lib/db/schema";
 import { ConflictError } from "@/lib/errors";
 import type { ArtworkInput } from "./input";
-import { slugify, uniqueSlug } from "./slug";
+import { columns, freeSlug, NeedsSizeError, writeArtworkColumns } from "./columns";
+import { changePhotoPlan, publishArtwork, rejoinPendingPhoto, unpublishArtwork } from "./pending";
 
-export class NeedsSizeError extends Error {
-  constructor() {
-    super("a published artwork needs its size");
-  }
-}
-
-function columns(input: ArtworkInput) {
-  return {
-    title: input.title,
-    year: input.year,
-    width_cm: input.widthCm,
-    height_cm: input.heightCm,
-    support: input.support,
-    support_other: input.support === "muu" ? input.supportOther : null,
-    media: input.media,
-    frame: input.frame,
-    frame_width_cm: input.frame ? input.frameWidthCm : null,
-    glazing: input.glazing,
-    mat: input.mat,
-    mat_width_cm: input.mat ? input.matWidthCm : null,
-    hangs_both_ways: input.hangsBothWays,
-    colours_added: input.coloursAdded,
-    colours_removed: input.coloursRemoved,
-    colour_note: input.colourNote,
-    description: input.description,
-    wall_colour: input.wallColour,
-    given: input.given,
-    given_to: input.given ? input.givenTo : null
-  };
-}
-
-async function freeSlug(db: Db, title: string, artworkId?: string) {
-  const base = slugify(title);
-  return uniqueSlug(base, async (slug) => {
-    const owner = await db.selectFrom("artwork_slugs").select("artwork_id").where("slug", "=", slug).executeTakeFirst();
-    return Boolean(owner && owner.artwork_id !== artworkId);
-  });
-}
+export { NeedsSizeError };
 
 export async function createArtwork(db: Db, input: ArtworkInput): Promise<string> {
   return db.transaction().execute(async (trx) => {
@@ -64,42 +28,21 @@ export async function updateArtwork(db: Db, id: string, revision: number, input:
   await db.transaction().execute(async (trx) => {
     const current = await trx
       .selectFrom("artworks")
-      .select(["title", "slug", "status", "revision"])
+      .select(["id", "title", "slug", "status", "revision"])
       .where("id", "=", id)
       .forUpdate()
       .executeTakeFirstOrThrow();
     if (current.revision !== revision) throw new ConflictError();
     if (current.status === "published" && (!input.widthCm || !input.heightCm)) throw new NeedsSizeError();
-    let slug = current.slug;
-    if (input.title !== current.title && slugify(input.title) !== slugify(current.title)) {
-      slug = await freeSlug(trx, input.title, id);
-      await trx.insertInto("artwork_slugs").values({ slug, artwork_id: id }).onConflict((oc) => oc.doNothing()).execute();
-    }
-    await trx
-      .updateTable("artworks")
-      .set({ ...columns(input), slug, revision: sql<number>`revision + 1`, updated_at: new Date() })
-      .where("id", "=", id)
-      .execute();
+    await writeArtworkColumns(trx, current, input);
   });
 }
 
+/** Publishes (applying whatever waits), hides or makes a draft again. See pending.ts. */
 export async function setArtworkStatus(db: Db, id: string, status: ArtworkStatus) {
-  const artwork = await db
-    .selectFrom("artworks")
-    .select(["width_cm", "height_cm", "published_at"])
-    .where("id", "=", id)
-    .executeTakeFirstOrThrow();
-  if (status === "published" && (!artwork.width_cm || !artwork.height_cm)) throw new NeedsSizeError();
-  await db
-    .updateTable("artworks")
-    .set({
-      status,
-      published_at: status === "published" && !artwork.published_at ? new Date() : artwork.published_at,
-      revision: sql<number>`revision + 1`,
-      updated_at: new Date()
-    })
-    .where("id", "=", id)
-    .execute();
+  if (status !== "published") return unpublishArtwork(db, id, status);
+  const { revision } = await db.selectFrom("artworks").select("revision").where("id", "=", id).executeTakeFirstOrThrow();
+  await publishArtwork(db, id, revision);
 }
 
 /** Moves to the bin (or back). Nothing is erased: the artwork, its photos and their originals all stay. */
@@ -111,49 +54,57 @@ export async function binArtwork(db: Db, id: string, inBin: boolean) {
     .execute();
 }
 
+/**
+ * Moves a photo to the bin, or brings it back. On a published work, removing waits for Julkaise like any other
+ * edit; bringing back is at once (it is a deliberate step from the bin). Nothing is erased.
+ */
 export async function binPhoto(db: Db, photoId: string, inBin: boolean) {
+  const photo = await db.selectFrom("artwork_photos").select(["artwork_id"]).where("id", "=", photoId).executeTakeFirstOrThrow();
+  if (inBin) {
+    await changePhotoPlan(db, photo.artwork_id, (plan) => {
+      const order = plan.order.filter((id) => id !== photoId);
+      // The next photo in order becomes the main one.
+      return { ...plan, order, main: plan.main === photoId ? (order[0] ?? null) : plan.main };
+    });
+    return;
+  }
   await db.transaction().execute(async (trx) => {
-    const photo = await trx
+    const main = await trx
       .selectFrom("artwork_photos")
-      .select(["artwork_id", "is_main"])
+      .select("id")
+      .where("artwork_id", "=", photo.artwork_id)
+      .where("is_main", "=", true)
+      .where("deleted_at", "is", null)
+      .executeTakeFirst();
+    const last = await trx
+      .selectFrom("artwork_photos")
+      .select((eb) => eb.fn.max("sort_order").as("max"))
+      .where("artwork_id", "=", photo.artwork_id)
+      .executeTakeFirst();
+    await trx
+      .updateTable("artwork_photos")
+      .set({ deleted_at: null, is_main: !main, sort_order: Number(last?.max ?? 0) + 1 })
       .where("id", "=", photoId)
-      .executeTakeFirstOrThrow();
-    if (inBin) {
-      await trx.updateTable("artwork_photos").set({ deleted_at: new Date(), is_main: false }).where("id", "=", photoId).execute();
-      if (photo.is_main) {
-        // The next photo in order becomes the main one.
-        const next = await trx
-          .selectFrom("artwork_photos")
-          .select("id")
-          .where("artwork_id", "=", photo.artwork_id)
-          .where("deleted_at", "is", null)
-          .orderBy("sort_order")
-          .executeTakeFirst();
-        if (next) await trx.updateTable("artwork_photos").set({ is_main: true }).where("id", "=", next.id).execute();
-      }
-    } else {
-      const main = await trx
-        .selectFrom("artwork_photos")
-        .select("id")
-        .where("artwork_id", "=", photo.artwork_id)
-        .where("is_main", "=", true)
-        .where("deleted_at", "is", null)
-        .executeTakeFirst();
-      await trx.updateTable("artwork_photos").set({ deleted_at: null, is_main: !main }).where("id", "=", photoId).execute();
-    }
+      .execute();
+    await rejoinPendingPhoto(trx, photo.artwork_id, photoId);
   });
 }
 
 export async function makeMainPhoto(db: Db, photoId: string) {
-  await db.transaction().execute(async (trx) => {
-    const photo = await trx
-      .selectFrom("artwork_photos")
-      .select("artwork_id")
-      .where("id", "=", photoId)
-      .where("deleted_at", "is", null)
-      .executeTakeFirstOrThrow();
-    await trx.updateTable("artwork_photos").set({ is_main: false }).where("artwork_id", "=", photo.artwork_id).execute();
-    await trx.updateTable("artwork_photos").set({ is_main: true }).where("id", "=", photoId).execute();
+  const photo = await db
+    .selectFrom("artwork_photos")
+    .select("artwork_id")
+    .where("id", "=", photoId)
+    .where("deleted_at", "is", null)
+    .executeTakeFirstOrThrow();
+  await changePhotoPlan(db, photo.artwork_id, (plan) => (plan.order.includes(photoId) ? { ...plan, main: photoId } : plan));
+}
+
+/** Puts an artwork's photos in this order (photo ids). Ids that aren't its photos are ignored. */
+export async function orderPhotos(db: Db, artworkId: string, photoIds: string[]) {
+  await changePhotoPlan(db, artworkId, (plan) => {
+    const known = photoIds.filter((id) => plan.order.includes(id));
+    return { ...plan, order: [...known, ...plan.order.filter((id) => !known.includes(id))] };
   });
 }
 
@@ -172,6 +123,23 @@ export async function moveArtwork(db: Db, id: string, direction: -1 | 1) {
     const self = all[index]!;
     await trx.updateTable("artworks").set({ sort_order: other.sort_order }).where("id", "=", self.id).execute();
     await trx.updateTable("artworks").set({ sort_order: self.sort_order }).where("id", "=", other.id).execute();
+  });
+}
+
+/**
+ * Her own order, as the list shows it after a drag: every work outside the bin, first to last. If the list she
+ * dragged in is out of date (a work was added or binned in another window), nothing changes.
+ */
+export async function reorderArtworks(db: Db, ids: string[]) {
+  await db.transaction().execute(async (trx) => {
+    const all = await trx.selectFrom("artworks").select("id").where("deleted_at", "is", null).forUpdate().execute();
+    const current = new Set(all.map((a) => a.id));
+    if (ids.length !== current.size || new Set(ids).size !== ids.length || ids.some((id) => !current.has(id))) {
+      throw new ConflictError();
+    }
+    for (const [index, id] of ids.entries()) {
+      await trx.updateTable("artworks").set({ sort_order: index + 1 }).where("id", "=", id).execute();
+    }
   });
 }
 

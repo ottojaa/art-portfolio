@@ -1,0 +1,50 @@
+.add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 40rem;
+  padding: var(--space-5);
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform var(--quick) var(--ease), background var(--quick) var(--ease);
+}
+.add:hover {
+  background: #86371a;
+  transform: translateY(-1px);
+}
+.addIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+}
+.addTitle {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+.addHint {
+  display: block;
+  opacity: 0.9;
+}
+.hearts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.hearts li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  color: var(--accent);
+}
