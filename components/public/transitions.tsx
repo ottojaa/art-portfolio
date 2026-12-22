@@ -14,6 +14,7 @@
 // per address, so Back returns to where the visitor was.
 import { usePathname } from "next/navigation";
 import { Component, useEffect, useState, ViewTransition } from "react";
+import { prefersReducedMotion } from "./use-reduced-motion";
 
 interface Route {
   path: string;
@@ -76,7 +77,10 @@ const scrolls = new Map<string, number>();
 const here = () => location.pathname;
 
 /** What the next commit is: a link followed (with the picture that was clicked), or a step through history. */
-let pending: { kind: "push"; origin: HTMLImageElement | null; from: string } | { kind: "pop"; from: string } | null = null;
+let pending: { kind: "push"; origin: HTMLImageElement | null; from: string } | { kind: "pop"; from: string; named: boolean; morphed: boolean } | null = null;
+/** Ends the browser's update of a Back or Forward this started, once React has the new page in. */
+let popCommitted: (() => void) | null = null;
+let redispatching = false;
 let firstPage = true;
 
 /** Names the old page's painting: the one that will move into, or out of, an artwork page. */
@@ -123,10 +127,11 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
   getSnapshotBeforeUpdate(previous: { path: string }) {
     if (previous.path === this.props.path) return null;
     const p = pending;
-    // Back and Forward noted the scroll position when the address changed; a link notes it here.
-    if (p?.kind !== "pop") scrolls.set(previous.path, scrollY);
+    // Back and Forward: the scroll position was noted, and the old page named, before the browser took its picture.
+    if (p?.kind === "pop") return { morphIn: p.morphed, pop: true };
+    scrolls.set(previous.path, scrollY);
     const morphIn = nameOldPage(parse(previous.path), parse(this.props.path), p?.kind === "push" ? p.origin : null);
-    return { morphIn, pop: p?.kind === "pop" };
+    return { morphIn, pop: false };
   }
 
   componentDidUpdate(previous: { path: string }, _state: unknown, snapshot: { morphIn: boolean; pop: boolean } | null) {
@@ -139,7 +144,8 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
     main().focus({ preventScroll: true });
     pending = null;
     this.props.onDone(this.props.path);
-    afterTransition();
+    if (snapshot.pop && popCommitted) popCommitted();
+    else afterTransition();
   }
 
   render() {
@@ -168,11 +174,41 @@ export function TransitionDirector() {
       timer = setTimeout(() => setLoading(true), 300);
     };
 
-    // Back and Forward: React starts the view transition itself (it did in every case checked on this build), so
-    // this only notes where the page was scrolled, for the page it returns to, and that the change is a step back.
-    const onPopState = () => {
+    // Back and Forward. React renders these at once, without a view transition (on purpose: Next restores the page
+    // from its cache). So this holds Next's handler back, names the old page, starts the transition, and inside the
+    // browser's update lets the same event through to Next; React then renders the page within it.
+    const onPopState = (event: PopStateEvent) => {
+      if (redispatching) return;
       scrolls.set(currentPath, lastY);
-      pending = { kind: "pop", from: currentPath };
+      const to = parse(location.pathname), from = parse(currentPath);
+      const animate = to.path !== from.path && !!document.startViewTransition && !prefersReducedMotion() && !!(event.state as { __NA?: boolean } | null)?.__NA;
+      if (!animate) {
+        pending = { kind: "pop", from: currentPath, named: false, morphed: false };
+        return;
+      }
+      event.stopImmediatePropagation();
+      const morphed = nameOldPage(from, to, null);
+      pending = { kind: "pop", from: currentPath, named: true, morphed };
+      const state = event.state;
+      // When the re-dispatched pop makes React start a view transition of its own, that one supersedes this
+      // (this one is skipped) and snapshots the old page with the names set above; either way the painting moves.
+      const transition = document.startViewTransition(
+        () =>
+          new Promise<void>((resolve) => {
+            popCommitted = resolve;
+            setTimeout(resolve, 1500); // a page that isn't in the cache must not hold the screen still
+            redispatching = true;
+            try {
+              window.dispatchEvent(new PopStateEvent("popstate", { state }));
+            } finally {
+              redispatching = false;
+            }
+          })
+      );
+      transition.finished.finally(() => {
+        popCommitted = null;
+        clearNames();
+      });
     };
 
     let currentPath = here();
