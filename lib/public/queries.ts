@@ -282,7 +282,7 @@ export async function publicSettings(db: Db): Promise<SiteSettings> {
   return row ? parseContent("settings", row.content) : defaultSettings();
 }
 
-/** Published text pages for the site's navigation. */
+/** Published text pages she has put in the site's menu, in her order. */
 export async function publicPageLinks(db: Db): Promise<{ slug: string; title: string }[]> {
   const rows = await db
     .selectFrom("documents")
@@ -292,7 +292,10 @@ export async function publicPageLinks(db: Db): Promise<{ slug: string; title: st
     .where("documents.deleted_at", "is", null)
     .orderBy("documents.sort_order")
     .execute();
-  return rows.map((row) => ({ slug: row.slug, title: (parseContent("page", row.content) as PageContent).title || row.slug }));
+  return rows.flatMap((row) => {
+    const content = parseContent("page", row.content) as PageContent;
+    return content.inMenu ? [{ slug: row.slug, title: content.title || row.slug }] : [];
+  });
 }
 
 /**

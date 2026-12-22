@@ -1,6 +1,6 @@
 // What the CMS shows of artworks: always as she left them, waiting edits included. Never used by the public side.
 import type { Db } from "@/lib/db";
-import type { ArtworkStatus, Corners, LightAdjust, PendingEdits, RenditionFile } from "@/lib/db/schema";
+import type { ArtworkStatus, Corners, LightAdjust, LuminanceMap, PendingEdits, RenditionFile } from "@/lib/db/schema";
 import { effectiveColours } from "@/lib/photos/families";
 import type { ArtworkInput } from "./input";
 import { effectiveInput } from "./pending";
@@ -45,6 +45,8 @@ export interface CmsPhoto {
   /** How much of the picture each colour family covers, 0–1 (families under 2 % left out). */
   colourShares: Record<string, number>;
   palette: string[];
+  averageColour: string;
+  luminance: LuminanceMap | null;
 }
 
 export interface CmsArtwork {
@@ -95,7 +97,7 @@ async function renditionsById(db: Db, ids: string[]) {
   if (ids.length === 0) return new Map();
   const rows = await db
     .selectFrom("photo_renditions")
-    .select([...renditionColumns, "corners", "size_cm", "adjust", "colours", "colour_shares", "palette"])
+    .select([...renditionColumns, "corners", "size_cm", "adjust", "colours", "colour_shares", "palette", "average_colour", "luminance"])
     .where("id", "in", ids)
     .execute();
   return new Map(rows.map((row) => [row.rendition_id, row]));
@@ -181,7 +183,9 @@ export async function cmsArtwork(db: Db, id: string): Promise<CmsArtwork | undef
       adjust: r?.adjust ?? null,
       colours: r?.colours ?? [],
       colourShares: r?.colour_shares ?? {},
-      palette: r?.palette ?? []
+      palette: r?.palette ?? [],
+      averageColour: r?.average_colour ?? "#8a8a8a",
+      luminance: r?.luminance ?? null
     };
   });
   const input = effectiveInput(artwork);
@@ -254,4 +258,11 @@ export async function cmsBinnedPhotos(db: Db) {
     deletedAt: row.deleted_at!,
     picture: row.rendition_id && row.files ? toPicture({ rendition_id: row.rendition_id, files: row.files, r_width: row.r_width!, r_height: row.r_height!, lqip: row.lqip! }) : null
   }));
+}
+
+/** The work by any address it has had, for the CMS's preview of its page. Undefined when there is none, or it is binned. */
+export async function cmsArtworkBySlug(db: Db, slug: string): Promise<CmsArtwork | undefined> {
+  const row = await db.selectFrom("artwork_slugs").select("artwork_id").where("slug", "=", slug).executeTakeFirst();
+  const artwork = row ? await cmsArtwork(db, row.artwork_id) : undefined;
+  return artwork && !artwork.deletedAt ? artwork : undefined;
 }

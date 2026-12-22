@@ -1,6 +1,7 @@
 // How a work is drawn and described from the fields she entered: its frame, mat and glazing, its true outer size
 // (frame and mat included, which every true-size view uses) and the rows of its label.
 import { t } from "@/lib/labels";
+import { cm, paintingSize, sizeText, type Size } from "./sizes";
 import type { FrameFields, PublicArtwork } from "./types";
 
 export type FrameKind = "none" | "puu" | "musta" | "valkoinen";
@@ -29,16 +30,7 @@ export function framing(work: FrameFields): Framing {
   return { kind, words: known ? null : work.frame!.trim(), frameCm, matCm, glazing };
 }
 
-export interface Size {
-  w: number;
-  h: number;
-}
-
-/** The painting's size, or a stand-in square when she hasn't given one (drafts only; published works have one). */
-export const paintingSize = (work: { widthCm: number | null; heightCm: number | null }): Size => ({
-  w: work.widthCm ?? 60,
-  h: work.heightCm ?? 60
-});
+export { cm, paintingSize, sizeText, type Size } from "./sizes";
 
 /** The outer size: the painting plus mat and frame on every side. */
 export function outerSize(work: FrameFields & { widthCm: number | null; heightCm: number | null }): Size {
@@ -46,9 +38,6 @@ export function outerSize(work: FrameFields & { widthCm: number | null; heightCm
   return { w: size.w + edge, h: size.h + edge };
 }
 
-const number = new Intl.NumberFormat("fi-FI", { maximumFractionDigits: 1 });
-export const cm = (value: number) => number.format(value);
-export const sizeText = (s: Size) => t.artwork.sizeValue(cm(s.w), cm(s.h));
 const capitalise = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 
 export function frameText(f: Framing): string {

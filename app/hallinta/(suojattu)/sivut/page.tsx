@@ -1,34 +1,45 @@
-import Link from "next/link";
+import { PageList } from "@/components/cms/builder/page-list";
+import styles from "@/components/cms/builder/builder.module.css";
 import { Notice } from "@/components/cms/notice";
+import page from "@/components/cms/page.module.css";
 import { cmsPage } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
-import { parseContent, listPages, ensureCoreDocuments } from "@/lib/documents/repo";
-import type { PageContent } from "@/lib/documents/content";
-import { t } from "@/lib/labels";
+import { documentForEditor, ensureCoreDocuments, HOME_SLUG, pagesForEditor } from "@/lib/documents/repo";
+import { t, te } from "@/lib/labels";
 import { createPageAction } from "../../_actions/documents";
+
+const l = te.builder.list;
 
 export default cmsPage(async ({ searchParams }) => {
   await ensureCoreDocuments(db());
-  const pages = await listPages(db());
+  const [home, pages] = await Promise.all([documentForEditor(db(), { slug: HOME_SLUG }), pagesForEditor(db())]);
+  const homeState = {
+    id: home!.id,
+    isPublic: home!.published !== null,
+    changed: home!.published === null || JSON.stringify(home!.published) !== JSON.stringify(home!.draft)
+  };
   return (
     <>
-      <h1>{t.cms.pages}</h1>
+      <header className={page.head}>
+        <div>
+          <h1>{t.cms.pages}</h1>
+          <p className="hint">{l.lead}</p>
+        </div>
+      </header>
       <Notice search={await searchParams} />
-      <ul>
-        {pages.map((page) => (
-          <li key={page.id}>
-            <Link href={`/hallinta/sivut/${page.id}`}>
-              {page.kind === "home" ? t.site.home : (parseContent(page.kind, page.draft) as PageContent).title || page.slug}
-            </Link>
-            {page.published_version_id ? "" : ` (${t.cms.notPublishedYet})`}
-          </li>
-        ))}
-      </ul>
-      <form action={createPageAction}>
-        <label>
-          {t.cms.pageTitle} <input name="title" required maxLength={200} />
-        </label>{" "}
-        <button type="submit">{t.cms.newPage}</button>
+      <PageList home={homeState} pages={pages} />
+      <form action={createPageAction} className={styles.newPage}>
+        <h2>{l.newTitle}</h2>
+        <div className={styles.newPageRow}>
+          <label>
+            {l.newName}
+            <span className="hint">{l.newHint}</span>
+            <input name="title" required maxLength={200} autoComplete="off" />
+          </label>
+          <button type="submit" className="primary">
+            {l.create}
+          </button>
+        </div>
       </form>
     </>
   );

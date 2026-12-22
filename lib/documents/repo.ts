@@ -146,3 +146,75 @@ export async function getDocumentForCms(db: Db, where: { id: string } | { slug: 
     hasUnpublishedChanges: !published || JSON.stringify(published.content) !== JSON.stringify(document.draft)
   };
 }
+
+/** The pages' order in the menu, as she dragged them. */
+export async function reorderPages(db: Db, ids: string[]) {
+  await db.transaction().execute(async (trx) => {
+    for (const [index, id] of ids.entries()) {
+      await trx.updateTable("documents").set({ sort_order: index + 1 }).where("id", "=", id).where("kind", "=", "page").execute();
+    }
+  });
+}
+
+/** The look as she is editing it: the settings' draft. For the CMS only. */
+export async function draftSettings(db: Db): Promise<SiteSettings> {
+  await ensureCoreDocuments(db);
+  const row = await db.selectFrom("documents").select("draft").where("slug", "=", SETTINGS_SLUG).executeTakeFirstOrThrow();
+  return parseContent("settings", row.draft);
+}
+
+/** The menu as it will be: every page not in the bin whose draft is in the menu, in her order. For the CMS only. */
+export async function draftMenu(db: Db): Promise<{ id: string; slug: string; title: string }[]> {
+  const rows = await listPages(db);
+  return rows.flatMap((row) => {
+    if (row.kind !== "page") return [];
+    const content = parseContent("page", row.draft) as PageContent;
+    return content.inMenu ? [{ id: row.id, slug: row.slug, title: content.title || row.slug }] : [];
+  });
+}
+
+/** A document for its editor: the draft and what is public, every version, and its revision. */
+export async function documentForEditor(db: Db, where: { id: string } | { slug: string }) {
+  const loaded = await getDocumentForCms(db, where);
+  if (!loaded) return undefined;
+  const { document, versions } = loaded;
+  const live = versions.find((v) => v.id === document.published_version_id);
+  return {
+    id: document.id,
+    kind: document.kind,
+    slug: document.slug,
+    revision: document.draft_revision,
+    deleted: document.deleted_at !== null,
+    draft: loaded.draft,
+    published: live ? parseContent(document.kind, live.content) : null,
+    liveVersionId: document.published_version_id,
+    versions: versions.map((v) => ({ id: v.id, number: v.number, published_at: v.published_at, content: parseContent(document.kind, v.content) }))
+  };
+}
+
+/**
+ * Every page outside the bin, in menu order, with its drafted name and menu choice, and whether it is public yet and
+ * has changes that are not.
+ */
+export async function pagesForEditor(db: Db) {
+  const rows = await db
+    .selectFrom("documents")
+    .leftJoin("document_versions", "document_versions.id", "documents.published_version_id")
+    .select(["documents.id", "documents.slug", "documents.draft", "document_versions.content as published"])
+    .where("documents.kind", "=", "page")
+    .where("documents.deleted_at", "is", null)
+    .orderBy("documents.sort_order")
+    .execute();
+  return rows.map((row) => {
+    const content = parseContent("page", row.draft) as PageContent;
+    const published = row.published === null ? null : (parseContent("page", row.published) as PageContent);
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: content.title || row.slug,
+      inMenu: content.inMenu,
+      isPublic: published !== null,
+      changed: published === null || JSON.stringify(published) !== JSON.stringify(content)
+    };
+  });
+}

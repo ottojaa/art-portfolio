@@ -36,6 +36,9 @@ export function inputFromRow(r: ArtworkRowLike): ArtworkInput {
     colourNote: r.colour_note,
     description: r.description,
     wallColour: r.wall_colour,
+    valoTint: r.valo_tint,
+    bandColour: r.band_colour,
+    room: r.room,
     given: r.given,
     givenTo: r.given_to
   });
@@ -60,6 +63,9 @@ export interface ArtworkRowLike {
   colour_note: string;
   description: string;
   wall_colour: string | null;
+  valo_tint: string | null;
+  band_colour: string | null;
+  room: Record<string, unknown> | null;
   given: boolean;
   given_to: string | null;
 }

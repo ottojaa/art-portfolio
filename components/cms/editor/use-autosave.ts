@@ -3,38 +3,54 @@
 // Drafts save by themselves about a second after she stops typing. Until the server has a change it is also kept
 // on this device (localStorage), so a lost connection or a closed tab loses nothing. Another window's save is
 // heard at once; if both have changes, she chooses which to keep, and nothing is overwritten without her say.
+// The artwork editor, the page editor and the look all save through this.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { saveArtworkEditsAction } from "@/app/hallinta/_actions/artworks";
-import { checkValues, inputFromValues, sameValues, type FieldErrors, type FormValues } from "./form-values";
+import { same } from "./same";
 
 export type SaveStatus = "saved" | "dirty" | "saving" | "offline" | "invalid" | "conflict";
+export type FieldErrors = Record<string, string | undefined>;
 
-interface Stored {
+/** What a save action answers. */
+export type SaveResult = { ok: true; revision?: number } | { ok: false; problem: string; fields?: string[] };
+
+export interface AutosaveOptions<V> {
+  /** Names this draft on the device and between windows, as `teos:<id>`. */
+  key: string;
+  serverRevision: number;
+  serverValues: V;
+  /** Saves `values` over `revision`; with `force`, over whatever is saved now (she chose to keep this window's). */
+  save: (revision: number, values: V, force: boolean) => Promise<SaveResult>;
+  /** Problems she can fix before it can be saved, by field. */
+  check?: (values: V) => FieldErrors;
+  onSaved?: () => void;
+}
+
+interface Stored<V> {
   base: number;
-  values: FormValues;
+  values: V;
 }
 
 const DELAY = 900;
-const storageKey = (id: string) => `teos:${id}`;
+const noProblems = () => ({});
 
-function readStored(id: string): Stored | null {
+function readStored<V>(key: string): Stored<V> | null {
   try {
-    return JSON.parse(localStorage.getItem(storageKey(id)) ?? "null") as Stored | null;
+    return JSON.parse(localStorage.getItem(key) ?? "null") as Stored<V> | null;
   } catch {
     return null;
   }
 }
-function writeStored(id: string, stored: Stored | null) {
+function writeStored<V>(key: string, stored: Stored<V> | null) {
   try {
-    if (stored) localStorage.setItem(storageKey(id), JSON.stringify(stored));
-    else localStorage.removeItem(storageKey(id));
+    if (stored) localStorage.setItem(key, JSON.stringify(stored));
+    else localStorage.removeItem(key);
   } catch {
     // Storage full or refused: the server copy is still the safe one.
   }
 }
 
-export function useAutosave(id: string, serverRevision: number, serverValues: FormValues, onSaved?: () => void) {
+export function useAutosave<V>({ key: id, serverRevision, serverValues, save, check = noProblems, onSaved }: AutosaveOptions<V>) {
   const router = useRouter();
   const [values, setValuesState] = useState(serverValues);
   const [status, setStatus] = useState<SaveStatus>("saved");
@@ -51,8 +67,12 @@ export function useAutosave(id: string, serverRevision: number, serverValues: Fo
   const channel = useRef<BroadcastChannel | null>(null);
   const tab = useRef("");
   const onSavedRef = useRef(onSaved);
+  const saveRef = useRef(save);
+  const checkRef = useRef(check);
   useEffect(() => {
     onSavedRef.current = onSaved;
+    saveRef.current = save;
+    checkRef.current = check;
   });
   // The timer calls the newest saveNow through this, as saveNow can't name itself while it is being made.
   const saveLater = useRef<() => void>(() => {});
@@ -67,25 +87,25 @@ export function useAutosave(id: string, serverRevision: number, serverValues: Fo
       clearTimeout(timer.current);
       if (inFlight.current) {
         await inFlight.current;
-        if (sameValues(latest.current, saved.current) && !force) return;
+        if (same(latest.current, saved.current) && !force) return;
       }
       const sending = latest.current;
-      const problems = checkValues(sending);
+      const problems = checkRef.current(sending);
       setErrors(problems);
       if (Object.keys(problems).length) return setState("invalid");
-      if (sameValues(sending, saved.current) && !force) return setState("saved");
+      if (same(sending, saved.current) && !force) return setState("saved");
       if (statusRef.current === "conflict" && !force) return;
       setState("saving");
       const run = (async () => {
         try {
-          const result = await saveArtworkEditsAction(id, revision.current, inputFromValues(sending), force);
+          const result = await saveRef.current(revision.current, sending, force);
           if (result.ok) {
             revision.current = result.revision ?? revision.current;
             saved.current = sending;
             setSavedAt(new Date());
             onSavedRef.current?.();
             channel.current?.postMessage({ tab: tab.current, revision: revision.current });
-            if (sameValues(latest.current, sending)) {
+            if (same(latest.current, sending)) {
               writeStored(id, null);
               setState("saved");
             } else {
@@ -97,7 +117,7 @@ export function useAutosave(id: string, serverRevision: number, serverValues: Fo
             setState("conflict");
           } else if (result.problem === "invalid") {
             const fields = Object.fromEntries((result.fields ?? []).map((f) => [f, " "])) as FieldErrors;
-            setErrors({ ...checkValues(sending), ...fields });
+            setErrors({ ...checkRef.current(sending), ...fields });
             setState("invalid");
           }
         } catch {
@@ -116,7 +136,7 @@ export function useAutosave(id: string, serverRevision: number, serverValues: Fo
   }, [saveNow]);
 
   const setValues = useCallback(
-    (change: (values: FormValues) => FormValues) => {
+    (change: (values: V) => V) => {
       setValuesState((current) => {
         const next = change(current);
         latest.current = next;
@@ -133,8 +153,8 @@ export function useAutosave(id: string, serverRevision: number, serverValues: Fo
 
   // On opening: changes this device kept but the server never got are brought back and saved.
   useEffect(() => {
-    const stored = readStored(id);
-    if (!stored || sameValues(stored.values, serverValues)) {
+    const stored = readStored<V>(id);
+    if (!stored || same(stored.values, serverValues)) {
       writeStored(id, null);
       return;
     }
@@ -166,7 +186,7 @@ export function useAutosave(id: string, serverRevision: number, serverValues: Fo
     writeStored(id, null);
   }, [id]);
   useEffect(() => {
-    const clean = sameValues(latest.current, saved.current) && (statusRef.current === "saved" || statusRef.current === "offline");
+    const clean = same(latest.current, saved.current) && (statusRef.current === "saved" || statusRef.current === "offline");
     if (serverRevision > revision.current && clean) adopt();
   }, [serverRevision, serverValues, adopt]);
 
@@ -174,11 +194,11 @@ export function useAutosave(id: string, serverRevision: number, serverValues: Fo
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     tab.current = crypto.randomUUID();
-    const bc = new BroadcastChannel(`teos:${id}`);
+    const bc = new BroadcastChannel(id);
     channel.current = bc;
     bc.onmessage = (event: MessageEvent<{ tab: string; revision: number }>) => {
       if (event.data.tab === tab.current || event.data.revision <= revision.current) return;
-      if (sameValues(latest.current, saved.current) && statusRef.current !== "saving") {
+      if (same(latest.current, saved.current) && statusRef.current !== "saving") {
         setOtherTab(true);
         router.refresh();
       } else {

@@ -2,6 +2,11 @@
 import type { SVGProps } from "react";
 
 const paths = {
+  undo: "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
+  redo: "M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  phone: "M8 3h8v18H8zM11 18h2",
+  desktop: "M3 5h18v11H3zM9 20h6M12 16v4",
   home: "M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z",
   artworks: "M4 5h16v14H4zM4 15l4.5-4 3.5 3 3-2.5L20 15",
   plus: "M12 5v14M5 12h14",
