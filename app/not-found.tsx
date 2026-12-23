@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { t } from "@/lib/labels";
 
+export const metadata = { title: t.site.notFoundTab };
+
 // Outside the site's pages (its own 404 is in app/(public)/not-found.tsx): plain, with the way back.
 export default function NotFound() {
   return (

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { t } from "@/lib/labels";
 
+export const metadata = { title: t.site.notFoundTab };
+
 export default function NotFound() {
   return (
     <section className="p-missing">

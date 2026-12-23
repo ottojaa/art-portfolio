@@ -2,7 +2,9 @@
 // out of the menu, the menu order, stored pages from before these fields, and moving a section in a list.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Swatches } from "@/components/cms/builder/controls";
 import { moveItem } from "@/components/cms/builder/use-sortable";
+import { autoSwatch, herWalls } from "@/components/cms/builder/walls";
 import { same } from "@/components/cms/editor/same";
 import { newBlock } from "@/lib/documents/blocks";
 import { blockName, pageChanges, settingsChanges, settingsChangeCount } from "@/lib/documents/changes";
@@ -154,5 +156,14 @@ describe("a draft kept on the device", () => {
     expect(same(kept, fromServer)).toBe(true);
     expect(same(kept, { ...fromServer, title: "Toinen" })).toBe(false);
     expect(same({ blocks: ["a", "b"] }, { blocks: ["b", "a"] })).toBe(false);
+  });
+});
+
+describe("the automatic colour", () => {
+  it("is marked the same way whatever value the form keeps for it, and nothing else is", () => {
+    for (const value of ["auto", ""]) {
+      const html = renderToStaticMarkup(<Swatches label="Seinä" value={value} options={[autoSwatch("#8d4a3b", value), ...herWalls()]} onChange={() => {}} />);
+      expect(html.match(/<span[^>]*>A<\/span>/g)).toHaveLength(1);
+    }
   });
 });
