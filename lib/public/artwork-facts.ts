@@ -69,10 +69,7 @@ export function labelRows(work: PublicArtwork): LabelRow[] {
   }
   const support = work.support === "muu" && work.supportOther ? work.supportOther : label(t.artwork.supports, work.support);
   rows.push({ key: t.artwork.support, value: capitalise(support) });
-  rows.push({
-    key: t.artwork.media,
-    value: work.media.length ? capitalise(work.media.map((m) => label(t.artwork.knownMedia, m).toLowerCase()).join(", ")) : "–"
-  });
+  if (work.media.length) rows.push({ key: t.artwork.media, value: capitalise(work.media.map((m) => label(t.artwork.knownMedia, m).toLowerCase()).join(", ")) });
   rows.push({ key: t.artwork.frame, value: frameText(f) });
   if (work.hangsBothWays) rows.push({ key: t.work.hanging, value: t.work.turnable });
   if (work.colours.length) rows.push({ key: t.artwork.colours, value: work.colours.map((c) => label(t.colours, c).toLowerCase()).join(", ") });
