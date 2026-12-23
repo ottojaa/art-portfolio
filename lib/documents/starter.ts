@@ -4,19 +4,11 @@
 // Plain data, checked against the blocks' schemas by tests: this module is also loaded at server start, without them.
 import type { PageContent } from "./content";
 
-const quiet = { eyebrow: "", title: "", text: "" };
-
 export const starterHome = (): PageContent => ({
   title: "",
   inMenu: true,
   blocks: [
-    {
-      id: "aloitus-hero",
-      type: "hero",
-      v: 1,
-      // Every style starts as quiet as the first, so trying another never puts words in her mouth.
-      props: { style: "seina", seina: quiet, lahikuva: quiet, ripustus: quiet, varikentta: quiet, vuorottelu: quiet, panoraama: quiet }
-    },
+    { id: "aloitus-hero", type: "hero", v: 1, props: {} },
     { id: "aloitus-viimeksi", type: "viimeksi-lisatyt", v: 1, props: {} },
     { id: "aloitus-kaikki", type: "kaikki-teokset", v: 1, props: { text: "" } }
   ]

@@ -574,20 +574,6 @@ export const fi = {
         vuorottelu: "Vuorottelu",
         panoraama: "Panoraama"
       },
-      defaults: {
-        eyebrow: "Taiteilijan nimi",
-        title: "Maalauksia vuosien varrelta",
-        seinaText: "Akryyliä kankaalle ja paperille: värejä, kerroksia ja muotoja. Jos jokin teos puhuttelee, merkitse se sydämellä.",
-        lahikuvaEyebrow: "Uusin työ",
-        lahikuvaTitle: "Lähempää",
-        lahikuvaText: "Lähempää katsottuna joka kerros on oma maalauksensa.",
-        ripustusEyebrow: "Viimeksi valmistuneet",
-        ripustusTitle: "Värejä seinältä",
-        ripustusText: "Uusimmat työt yhdessä, oikeissa kokosuhteissa.",
-        varikenttaText: "Värit ovat teoksesta itsestään.",
-        vuorotteluText: "Teokset vaihtuvat hitaasti; viemällä hiiren kuvan päälle vaihto pysähtyy.",
-        panoraamaText: "Akryyliä kankaalle ja paperille. Jos jokin teos puhuttelee, merkitse se sydämellä."
-      },
       readNote: {
         bad: (value: string, forced: boolean) =>
           `Heikko: ${value}. Teksti jää vaikealukuiseksi vielä varjostuksenkin kanssa. ${forced ? "Kokeile automaattista tekstin väriä tai " : "Kokeile "}suurempaa sumennusta tai pienempää peittävyyttä.`,

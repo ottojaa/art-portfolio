@@ -121,8 +121,10 @@ export function Toast() {
   );
 }
 
-/** "Vaihda nimi" in the footer. */
+/** "Vaihda nimesi" in the footer, for a visitor who has given a name. */
 export function ChangeName() {
+  const name = useSyncExternalStore(heartStore.subscribe, heartStore.name, () => "");
+  if (!name) return null;
   return (
     <button
       type="button"

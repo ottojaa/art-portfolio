@@ -6,15 +6,17 @@ import { t } from "@/lib/labels";
 import { workIds } from "@/lib/public/pick-works";
 import { defineBlock } from "./define";
 
-const d = t.blocks.hero.defaults;
 export const HERO_STYLES = ["seina", "lahikuva", "ripustus", "varikentta", "vuorottelu", "panoraama"] as const;
 export type HeroStyle = (typeof HERO_STYLES)[number];
 
-const text = (eyebrow: string, title: string, body: string) => ({
+/**
+ * The words start empty, so a new section never puts words in her mouth. An empty heading draws the artist's name.
+ */
+const text = () => ({
   /** The small line above the heading. */
-  eyebrow: z.string().max(200).catch(eyebrow),
-  title: z.string().max(200).catch(title),
-  text: z.string().max(2000).catch(body)
+  eyebrow: z.string().max(200).catch(""),
+  title: z.string().max(200).catch(""),
+  text: z.string().max(2000).catch("")
 });
 const wall = (fallback: "auto" | (typeof WALL_KEYS)[number]) => z.enum(["auto", ...WALL_KEYS]).catch(fallback);
 const point = (x: number, y: number) =>
@@ -32,7 +34,7 @@ export const heroSchema = z.object({
   style: z.enum(HERO_STYLES).catch("seina"),
   seina: style({
     works: workIds(1),
-    ...text(d.eyebrow, d.title, d.seinaText),
+    ...text(),
     wall: wall("auto"),
     /**
      * Which side of the painting the text is on, on a computer. Pages saved before this carry `align`, whose both
@@ -44,7 +46,7 @@ export const heroSchema = z.object({
   }),
   lahikuva: style({
     works: workIds(1),
-    ...text(d.lahikuvaEyebrow, d.lahikuvaTitle, d.lahikuvaText),
+    ...text(),
     /** The point in the picture it starts from, in %. */
     focus: point(30, 72),
     duration: choice([5, 7, 9, 12] as const, 7),
@@ -52,24 +54,24 @@ export const heroSchema = z.object({
   }),
   ripustus: style({
     works: workIds(5),
-    ...text(d.ripustusEyebrow, d.ripustusTitle, d.ripustusText),
+    ...text(),
     wall: wall("terra")
   }),
   varikentta: style({
     works: workIds(1),
-    ...text(d.eyebrow, d.title, d.varikenttaText),
+    ...text(),
     /** `auto`: the painting's first palette colour; or another of its colours. */
     colour: z.union([z.literal("auto"), z.string().regex(/^#[0-9a-f]{6}$/i)]).catch("auto"),
     side: z.enum(["right", "left"]).catch("right")
   }),
   vuorottelu: style({
     works: workIds(6),
-    ...text(d.eyebrow, d.title, d.vuorotteluText),
+    ...text(),
     interval: choice([4, 6, 8, 10] as const, 6)
   }),
   panoraama: style({
     works: workIds(1),
-    ...text(d.eyebrow, d.title, d.panoraamaText),
+    ...text(),
     /** The point that stays in view on every screen shape, in %. */
     focus: point(50, 45),
     zoom: slider(1, 3, 1.6),
