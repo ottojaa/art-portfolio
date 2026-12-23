@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ChangeName } from "@/components/public/heart-dialog";
 import { SiteHeader, type NavPage } from "@/components/public/site-header";
-import type { SiteSettings } from "@/lib/documents/content";
+import { artistName, type SiteSettings } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 
 /**
@@ -42,7 +42,8 @@ export function SiteFrame({
       {afterMain}
       <footer className="site-foot">
         <p>
-          {settings.artist} · {t.site.footerTagline}
+          {artistName(settings) ? `${artistName(settings)} · ` : ""}
+          {t.site.footerTagline}
         </p>
         <p>
           <ChangeName />

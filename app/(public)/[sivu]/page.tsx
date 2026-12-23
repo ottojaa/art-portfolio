@@ -4,6 +4,7 @@ import { TextPageView } from "@/components/site/page-views";
 import { publicPage } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import { HOME_SLUG } from "@/lib/documents/repo";
+import { artistName } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 import { pageMetadata } from "@/lib/public/metadata";
 import { publicPageContent } from "@/lib/public/queries";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!content) return {};
   return pageMetadata({
     title: content.title,
-    description: summary(content.blocks) ?? t.site.description(site.settings.artist),
+    description: summary(content.blocks) ?? t.site.description(artistName(site.settings)),
     siteName: site.settings.siteName
   });
 }

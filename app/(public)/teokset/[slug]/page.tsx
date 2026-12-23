@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ArtworkView } from "@/components/site/artwork-view";
 import { publicPage } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
+import { artistName } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 import { paintingSize, sizeText } from "@/lib/public/artwork-facts";
 import { pageMetadata } from "@/lib/public/metadata";
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const work = found.artwork;
   return pageMetadata({
     title: work.title,
-    description: describe(work) || t.site.description(site.settings.artist),
+    description: describe(work) || t.site.description(artistName(site.settings)),
     picture: work.picture,
     siteName: site.settings.siteName
   });

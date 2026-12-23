@@ -24,6 +24,11 @@
 .hs-light { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
   background: radial-gradient(ellipse 46% 58% at var(--lx, 64%) 44%, rgba(255,248,232,.55), rgba(255,248,232,0) 70%); }
 .hero-seina.text-left .hs-light { --lx: 36%; }
+/* With nothing but a name beside it, the painting takes the wide side of the wall, and the light. */
+.hero-seina.name-only { grid-template-columns: minmax(0, 1.4fr) minmax(280px, .75fr); }
+.hero-seina.name-only.text-left { grid-template-columns: minmax(280px, .75fr) minmax(0, 1.4fr); }
+.hero-seina.name-only .hs-light { --lx: 36%; }
+.hero-seina.name-only.text-left .hs-light { --lx: 64%; }
 .with-light .hs-light { animation: hs-light 2.6s .2s ease-out both; }
 .hero-seina.tone-dark .hs-light { background: radial-gradient(ellipse 46% 58% at var(--lx, 64%) 44%, rgba(255,236,200,.22), rgba(255,236,200,0) 70%); }
 @keyframes hs-rise { from { opacity: 0; transform: translateY(26px); } }
@@ -89,6 +94,7 @@
   .hero { grid-template-columns: 1fr !important; min-height: auto; padding: 88px var(--pad, 20px) 48px; gap: 30px; }
   .hero h1 { font-size: 44px; }
   .hero-seina.text-left .hs-art { order: 0; }
+  .hero-seina.name-only:is(.text-left, .text-right) .hs-light { --lx: 50%; }
   .hs-art, .hl-frame { width: 100%; }
   .hl-frame { order: -1; }
   .hr-wall { gap: 12px; flex-wrap: wrap; justify-content: center; }

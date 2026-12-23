@@ -8,7 +8,7 @@ import { useId, useMemo, useState } from "react";
 import type { NavPage } from "@/components/public/site-header";
 import { framePath } from "@/components/preview/protocol";
 import { settingsChanges } from "@/lib/documents/changes";
-import { COLOUR_VERSIONS, siteSettings, type SiteSettings } from "@/lib/documents/content";
+import { COLOUR_VERSIONS, isNamed, siteSettings, type SiteSettings } from "@/lib/documents/content";
 import { t, te } from "@/lib/labels";
 import { Icon } from "../icons";
 import { TextField } from "../editor/fields";
@@ -154,7 +154,7 @@ export function LookEditor({ look, defaults, menu, works }: LookEditorProps) {
         ) : null}
       </fieldset>
 
-      <Group title={l.names} summary={values.siteName} onReset={reset(l.names, ["siteName", "artist"])}>
+      <Group title={l.names} summary={values.siteName} open={!isNamed(look.published)} onReset={reset(l.names, ["siteName", "artist"])}>
         <TextField label={l.siteName} hint={l.siteNameHint} value={values.siteName} onChange={set("siteName", l.siteName, "siteName")} />
         <TextField label={l.artist} hint={l.artistHint} value={values.artist} onChange={set("artist", l.artist, "artist")} />
       </Group>

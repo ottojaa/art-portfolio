@@ -12,6 +12,7 @@ import { blockName, pageChanges, settingsChangeCount } from "@/lib/documents/cha
 import { newBlock, resolveBlock } from "@/lib/documents/blocks";
 import { pageContent, type PageContent, type SiteSettings, type StoredBlock } from "@/lib/documents/content";
 import { t, te } from "@/lib/labels";
+import { renderBlockList } from "@/lib/public/render-blocks";
 import type { PublicArtworkCard, SiteData } from "@/lib/public/types";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Icon } from "../icons";
@@ -67,9 +68,14 @@ export function PageEditor({ page, look, pages, works, newest }: PageEditorProps
   const message = useMemo(() => ({ settings: look.draft, menu, content: shown, selected: doc.looking ? null : selected }), [look.draft, menu, shown, selected, doc.looking]);
 
   const blocks = values.blocks;
+  // Sections the page leaves out for now, for want of works to show in them.
+  const resting = useMemo(() => {
+    const drawn = new Set(renderBlockList(blocks, site).map((block) => block.id));
+    return new Set(blocks.filter((block) => !block.hidden && !drawn.has(block.id) && resolveBlock(block).ok).map((block) => block.id));
+  }, [blocks, site]);
   const selectedBlock = blocks.find((block) => block.id === selected) ?? null;
   const lookChanges = settingsChangeCount(look.published, look.draft, look.defaults);
-  const changes = pageChanges(page.published ? doc.published : null, values);
+  const changes = pageChanges(page.published ? doc.published : null, values, isHome);
   const nothingToPublish = Boolean(doc.published) && changes[0] === b.changes.none && lookChanges === 0;
 
   const setBlocks = (label: string, update: (blocks: StoredBlock[]) => StoredBlock[], group?: string) =>
@@ -221,6 +227,7 @@ export function PageEditor({ page, look, pages, works, newest }: PageEditorProps
           <BlockPanel
             block={selectedBlock}
             site={site}
+            resting={resting.has(selectedBlock.id)}
             onBack={() => setSelected(null)}
             onChange={(label, update, group) =>
               setBlocks(label, (list) => list.map((x) => (x.id === selectedBlock.id ? { ...x, props: update(resolvedProps(x)) } : x)), group)
@@ -252,8 +259,8 @@ export function PageEditor({ page, look, pages, works, newest }: PageEditorProps
               <h2 id="osiot" className={styles.blockTitle}>
                 {b.sections}
               </h2>
-              <p className="hint">{b.sectionsHint}</p>
-              <SectionList blocks={blocks} selected={selected} actions={actions} />
+              <p className="hint">{isHome && resting.size && !works.length ? b.noWorksYet : b.sectionsHint}</p>
+              <SectionList blocks={blocks} selected={selected} resting={works.length ? resting : undefined} actions={actions} />
               <button type="button" className={styles.addButton} onClick={() => setAdding(true)}>
                 <Icon name="plus" />
                 {b.addSection}
@@ -278,12 +285,15 @@ const resolvedProps = (block: StoredBlock) => {
 function BlockPanel({
   block,
   site,
+  resting,
   onBack,
   onChange,
   menu
 }: {
   block: StoredBlock;
   site: SiteData;
+  /** Not on the page right now: no works for it to show. */
+  resting: boolean;
   onBack: () => void;
   onChange: FormContext["change"];
   menu: React.ReactNode;
@@ -305,6 +315,7 @@ function BlockPanel({
         {menu}
       </div>
       {block.hidden ? <p className={styles.warn}>{b.hiddenNote}</p> : null}
+      {resting ? <p className="hint">{b.notDrawn}</p> : null}
       {!resolved.ok ? (
         <p className="alert">{b.broken}</p>
       ) : block.type === "hero" ? (

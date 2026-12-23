@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { HeroView } from "@/components/public/heroes";
+import { heroWorks, HeroView } from "@/components/public/heroes";
 import { WALL_KEYS } from "@/lib/documents/content";
 import { PANORAMA_EXTRA, PANORAMA_HEIGHTS } from "@/lib/heroes/readability";
 import { t } from "@/lib/labels";
@@ -89,5 +89,8 @@ export const hero = defineBlock({
   label: t.blocks.hero.label,
   schema: heroSchema,
   fields: [],
-  Render: ({ props, site, place }) => <HeroView hero={props} site={site} first={place.first} />
+  // Panoraama is a blurred detail behind the text: the work itself hasn't been seen yet.
+  shows: ({ props, site }) => (props.style === "panoraama" ? [] : heroWorks(props, site)),
+  // Called, not rendered: a hero without a work must count as not drawn, so the page knows what comes first.
+  Render: ({ props, site, place }) => HeroView({ hero: props, site, first: place.first })
 });

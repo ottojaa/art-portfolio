@@ -23,8 +23,8 @@ export interface ListedPage {
   changed: boolean;
 }
 
-function State({ page }: { page: Pick<ListedPage, "isPublic" | "changed"> }) {
-  if (!page.isPublic) return <span className={styles.badge}>{l.notPublic}</span>;
+function State({ page, isHome }: { page: Pick<ListedPage, "isPublic" | "changed">; isHome?: boolean }) {
+  if (!page.isPublic) return <span className={styles.badge}>{isHome ? l.homeStarter : l.notPublic}</span>;
   if (page.changed) return <span className={styles.badge} data-tone="warn">{l.changed}</span>;
   return <span className="hint">{l.upToDate}</span>;
 }
@@ -71,7 +71,7 @@ export function PageList({ home, pages: initial }: { home: { id: string; isPubli
             <span className={styles.pageName}>{l.home}</span>
             <span className={styles.pageMeta}>
               <span className="hint">{l.homeHint}</span>
-              <State page={home} />
+              <State page={home} isHome />
             </span>
           </Link>
         </li>

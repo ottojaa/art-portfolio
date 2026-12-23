@@ -4,6 +4,7 @@ import type { Db } from "@/lib/db";
 import type { RenditionFile, LuminanceMap } from "@/lib/db/schema";
 import { parseContent, HOME_SLUG, SETTINGS_SLUG } from "@/lib/documents/repo";
 import { defaultSettings, roomSettings, type PageContent, type SiteSettings } from "@/lib/documents/content";
+import { starterHome } from "@/lib/documents/starter";
 import { effectiveColours } from "@/lib/photos/families";
 import type { PublicArtwork, PublicArtworkCard, PublicPicture } from "./types";
 
@@ -274,7 +275,8 @@ export async function publicPageContent(db: Db, slug: string): Promise<PageConte
   return parseContent(row.kind, row.content) as PageContent;
 }
 
-export const publicHomeContent = (db: Db) => publicPageContent(db, HOME_SLUG);
+/** The home page: what she has published, even if that is an empty page; before her first Julkaise, the starter page. */
+export const publicHomeContent = async (db: Db): Promise<PageContent> => (await publicPageContent(db, HOME_SLUG)) ?? starterHome();
 
 /** The published site settings, or the defaults before the first Julkaise. */
 export async function publicSettings(db: Db): Promise<SiteSettings> {

@@ -368,7 +368,7 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
             </div>
           </div>
           <p id="kulmat-ohje" className="hint">
-            {c.lead} {c.keys}
+            {c.lead} <span className={styles.keys}>{c.keys}</span>
           </p>
           <div className={styles.buttonRow}>
             <button type="button" onClick={suggest} disabled={!loaded}>

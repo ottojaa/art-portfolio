@@ -5,6 +5,7 @@ import type { Db } from "@/lib/db";
 import type { DocumentKind } from "@/lib/db/schema";
 import { ConflictError } from "@/lib/errors";
 import { defaultSettings, emptyPage, pageContent, siteSettings, type PageContent, type SiteSettings } from "./content";
+import { starterHome } from "./starter";
 
 export const HOME_SLUG = "etusivu";
 export const SETTINGS_SLUG = "asetukset";
@@ -18,15 +19,27 @@ export function parseContent(kind: DocumentKind, value: unknown) {
   return kind === "settings" ? siteSettings.parse(value ?? {}) : pageContent.parse(value ?? {});
 }
 
-/** The home page and the settings always exist; they are made on first use with their defaults. */
+/**
+ * The home page and the settings always exist; they are made on first use, the home page with the starter page in its
+ * draft. A home page made before there was a starter gets it too, but only while nobody has touched it: never saved
+ * (each save raises the revision), never published, and empty. One she emptied herself stays empty.
+ */
 export async function ensureCoreDocuments(db: Db) {
   await db
     .insertInto("documents")
     .values([
-      { kind: "home", slug: HOME_SLUG, draft: JSON.stringify(emptyPage()) },
+      { kind: "home", slug: HOME_SLUG, draft: JSON.stringify(starterHome()) },
       { kind: "settings", slug: SETTINGS_SLUG, draft: JSON.stringify(defaultSettings()) }
     ])
     .onConflict((oc) => oc.doNothing())
+    .execute();
+  await db
+    .updateTable("documents")
+    .set({ draft: JSON.stringify(starterHome()) })
+    .where("kind", "=", "home")
+    .where("published_version_id", "is", null)
+    .where("draft_revision", "=", 1)
+    .where(sql<boolean>`draft -> 'blocks' = '[]'::jsonb`)
     .execute();
 }
 

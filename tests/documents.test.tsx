@@ -19,6 +19,7 @@ import {
   saveDraft,
   SETTINGS_SLUG
 } from "@/lib/documents/repo";
+import { starterHome } from "@/lib/documents/starter";
 import { ConflictError } from "@/lib/errors";
 import { publicHomeContent, publicPageContent, publicPageLinks, publicSettings } from "@/lib/public/queries";
 import { renderBlocks } from "@/lib/public/render-blocks";
@@ -41,10 +42,10 @@ const emptySite: SiteData = { settings: siteSettings.parse({}), works: [], newes
 describe("drafts and publishing", () => {
   it("keeps edits as a draft until Julkaise, and keeps every published version", async () => {
     const { document } = await home();
-    expect(await publicHomeContent(env.db)).toBeUndefined();
+    expect(await publicHomeContent(env.db)).toEqual(starterHome());
 
     const r2 = await saveDraft(env.db, document.id, document.draft_revision, { title: "Eka", blocks: [textBlock("yksi")] });
-    expect(await publicHomeContent(env.db)).toBeUndefined();
+    expect(await publicHomeContent(env.db)).toEqual(starterHome());
     await publish(env.db, [{ id: document.id, revision: r2 }], null);
     expect((await publicHomeContent(env.db))?.title).toBe("Eka");
 
@@ -82,7 +83,7 @@ describe("drafts and publishing", () => {
     await expect(
       publish(env.db, [{ id: page.document.id, revision: r }, { id: settings.document.id, revision: settings.document.draft_revision }], null)
     ).rejects.toBeInstanceOf(ConflictError);
-    expect(await publicHomeContent(env.db)).toBeUndefined();
+    expect(await publicHomeContent(env.db)).toEqual(starterHome());
     expect((await publicSettings(env.db)).siteName).toBe("Elämän värit");
   });
 

@@ -16,6 +16,7 @@ export interface RenderedBlock {
 export function renderBlockList(blocks: StoredBlock[], site: SiteData): RenderedBlock[] {
   const rendered: RenderedBlock[] = [];
   let bandIndex = 0;
+  const above = new Set<string>(), inHero = new Set<string>();
   for (const block of blocks) {
     if (block.hidden) continue;
     const resolved = resolveBlock(block);
@@ -24,9 +25,14 @@ export function renderBlockList(blocks: StoredBlock[], site: SiteData): Rendered
       continue;
     }
     try {
-      const { Render, banded } = resolved.definition;
-      const node = Render({ props: resolved.props, site, place: { bandIndex, key: block.id, first: rendered.length === 0 } });
+      const { Render, shows, banded } = resolved.definition;
+      const input = { props: resolved.props, site, place: { bandIndex, key: block.id, first: rendered.length === 0, above, inHero } };
+      const node = Render(input);
       if (node === null || node === undefined) continue;
+      for (const { id } of shows?.(input) ?? []) {
+        above.add(id);
+        if (block.type === "hero") inHero.add(id);
+      }
       if (banded) bandIndex++;
       rendered.push({ id: block.id, node });
     } catch (error) {

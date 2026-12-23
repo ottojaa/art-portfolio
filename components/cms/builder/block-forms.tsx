@@ -4,7 +4,7 @@
 // fields with the same defaults. Every change goes through `change`, which makes it an undoable step.
 import { HERO_STYLES, heroSchema, type HeroProps, type HeroStyle } from "@/blocks/hero";
 import type { ColourVersion, SurfaceWalls } from "@/lib/documents/content";
-import { autoWalls } from "@/lib/documents/content";
+import { autoWalls, openingName } from "@/lib/documents/content";
 import { estimatedView, readability, readNote, type PanoramaHeight, type PanoramaSettings } from "@/lib/heroes/readability";
 import { t, te } from "@/lib/labels";
 import { pickWorks } from "@/lib/public/pick-works";
@@ -149,7 +149,7 @@ export function HeroForm({ ctx, props }: { ctx: FormContext; props: HeroProps })
 
       <Group title={f.text} open onReset={resetS(f.text, ["eyebrow", "title", "text"])}>
         <TextField label={h.eyebrow} hint={h.eyebrowHint} value={String(s.eyebrow ?? "")} onChange={setS("eyebrow", h.eyebrow)} />
-        <TextField label={h.title} value={String(s.title ?? "")} onChange={setS("title", h.title)} />
+        <TextField label={h.title} hint={h.titleHint(openingName(ctx.site.settings))} value={String(s.title ?? "")} onChange={setS("title", h.title)} />
         <TextField label={h.text} value={String(s.text ?? "")} multiline rows={3} onChange={setS("text", h.text)} />
       </Group>
 

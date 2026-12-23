@@ -4,9 +4,12 @@ import { surfaceWalls } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 import { blockSection } from "@/lib/public/block-surface";
 import { pickWorks, workIds } from "@/lib/public/pick-works";
+import type { SiteData } from "@/lib/public/types";
 import { defineBlock } from "./define";
 
 const SCALE = { desktop: 3.6, phone: 1.7 };
+
+const highlighted = ({ props, site }: { props: { works: string[] }; site: SiteData }) => pickWorks(site, props.works, props.works.length ? 1 : 4);
 
 /** A highlight: a few works she puts together, with a heading and a few words, in a room of their own. */
 export const kokonaisuus = defineBlock({
@@ -24,8 +27,9 @@ export const kokonaisuus = defineBlock({
     { name: "title", label: t.blocks.kokonaisuus.title, kind: "text" },
     { name: "intro", label: t.blocks.kokonaisuus.intro, kind: "textarea" }
   ],
+  shows: highlighted,
   Render: ({ props, site, place }) => {
-    const works = pickWorks(site, props.works, props.works.length ? 1 : 4);
+    const works = highlighted({ props, site });
     if (!works.length) return null;
     return (
       <section className="b-highlight" {...blockSection(place.key, props.title, props.walls, place.bandIndex)}>

@@ -6,6 +6,10 @@ import { t } from "@/lib/labels";
 import { paintingSize } from "@/lib/public/artwork-facts";
 import { defineBlock } from "./define";
 
+const STRIP = 9;
+/** With fewer works than this, a strip of works the page has just shown is only repetition. */
+const WORTH_REPEATING = 4;
+
 /** A strip of the newest works at their relative sizes, leading to all works. */
 export const kaikkiTeokset = defineBlock({
   type: "kaikki-teokset",
@@ -19,11 +23,12 @@ export const kaikkiTeokset = defineBlock({
     { name: "title", label: t.blocks["kaikki-teokset"].title, kind: "text" },
     { name: "text", label: t.blocks["kaikki-teokset"].text, kind: "text" }
   ],
-  Render: ({ props, site }) => (
+  shows: ({ site }) => site.newest.slice(0, STRIP),
+  Render: ({ props, site, place }) => (!site.works.length || (site.works.length < WORTH_REPEATING && site.works.every((work) => place.above.has(work.id)))) ? null : (
     <section className="b-all" data-reveal="" suppressHydrationWarning>
       <Link href="/teokset" className="all-link">
         <span className="all-strip" aria-hidden="true">
-          {site.newest.slice(0, 9).map((work) => {
+          {site.newest.slice(0, STRIP).map((work) => {
             const size = paintingSize(work);
             return (
               <span key={work.id} style={{ "--wcm": size.w, "--hcm": size.h } as CSSProperties}>

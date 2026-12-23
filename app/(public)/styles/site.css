@@ -129,3 +129,22 @@
 .site[data-ver="graafinen"] .works-head .seg button { color: var(--muted); }
 .site[data-ver="graafinen"] .works-head .seg button[aria-pressed="true"] { background: var(--on-band, var(--navy)); color: var(--band); }
 .site[data-ver="graafinen"] [data-band-tone="dark"] .works-head .seg button[aria-pressed="true"] { color: var(--navy); }
+
+/* Before the first painting: an empty wall, the light coming up where one will hang, a name and one line. */
+.hero-opening { place-items: center; text-align: center; }
+.hero-opening h1 { text-wrap: balance; }
+.hero-opening .lead { max-width: none; margin: 0; }
+.op-text { max-width: 100%; animation: hs-rise 1.4s .15s var(--ease) both; }
+.op-text .lead { animation: hs-fade 1.2s 1s var(--ease) both; }
+.op-light { position: absolute; inset: 0; z-index: -1; pointer-events: none; animation: hs-light 2.6s .2s ease-out both;
+  background: radial-gradient(ellipse 52% 56% at 50% 44%, rgba(255,250,238,.6), rgba(255,250,238,0) 70%); }
+.hero-opening.tone-dark .op-light { background: radial-gradient(ellipse 52% 56% at 50% 44%, rgba(255,236,200,.24), rgba(255,236,200,0) 70%); }
+.op-bands { display: flex; height: 10px; margin: 6px 0 30px; }
+.op-bands span { flex: 1; background: var(--c); transform-origin: left; animation: hv-wipe .9s calc(.5s + var(--i) * .12s) cubic-bezier(.7,0,.2,1) both; }
+
+/* A hero that is the whole page (the first painting, or the opening wall) fills the screen, down to the footer. */
+.site-main > .hero:only-child { min-height: 100svh; }
+.site:has(> .site-main > .hero:only-child) .site-foot { margin-top: 0; }
+@media (max-width: 760px) { .site-main > .hero:only-child:not(.hero-varikentta) { align-content: center; } }
+/* The artist's name can be one long word. */
+.hero h1 { overflow-wrap: break-word; }

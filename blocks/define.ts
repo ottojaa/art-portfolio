@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { z } from "zod";
-import type { SiteData } from "@/lib/public/types";
+import type { PublicArtworkCard, SiteData } from "@/lib/public/types";
 
 /** Where a block sits on its page. */
 export interface BlockPlace {
@@ -10,6 +10,10 @@ export interface BlockPlace {
   key: string;
   /** The first block on the page, under the site's header. */
   first: boolean;
+  /** The works the page already shows above this block, by id. */
+  above: ReadonlySet<string>;
+  /** Those of them that a hero shows. */
+  inHero: ReadonlySet<string>;
 }
 
 /** A field of the plain block form the CMS shows until the real editor comes. */
@@ -32,8 +36,10 @@ export interface BlockDefinition<Schema extends z.ZodType = z.ZodType> {
   fields: BlockField[];
   /** Whether the block takes a band in Graafinen (its heading sits on a colour band). */
   banded?: boolean;
+  /** The works the block will show, so that the blocks below it needn't repeat them. */
+  shows?: (props: { props: z.output<Schema>; site: SiteData; place: BlockPlace }) => PublicArtworkCard[];
   /**
-   * Draws the block from its props and the site's published works and settings. Synchronous and free of database
+   * Draws the block from its props and the site's published works and settings, or nothing when it has none to show. Synchronous and free of database
    * code, so a block renders from unsaved props on the server or in the browser alike (the CMS edits pages live).
    */
   Render: (props: { props: z.output<Schema>; site: SiteData; place: BlockPlace }) => ReactNode;
