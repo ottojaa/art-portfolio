@@ -1,5 +1,5 @@
 # Production containers. Everything specific to the server comes from its env file (passed with --env-file):
-# POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, and optionally APP_PORT, CLIENT_IP_HEADER, and
+# POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, and optionally APP_PORT, APP_USER, CLIENT_IP_HEADER, and
 # ART_PORTFOLIO_STORAGE / ART_PORTFOLIO_DATABASE (a Docker volume name, or a host folder) for the originals and the
 # database. scripts/deploy.sh is the way to run it. A machine's own additions (a tunnel, say) go in an untracked
 # docker-compose.server.yml beside this file, which the scripts pick up.
@@ -12,6 +12,9 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: art-portfolio
+    # Rootless Docker maps the container's root to the ordinary user running it: with a host folder for the photos,
+    # set APP_USER=0:0 there, or the app can't write to it.
+    user: ${APP_USER:-node}
     env_file:
       - ${ART_PORTFOLIO_ENV_FILE:-.env.production}
     environment:

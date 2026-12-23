@@ -36,6 +36,8 @@ main() {
     "${COMPOSE[@]}" up -d --wait postgres
     "${COMPOSE[@]}" run --rm migrate
     "${COMPOSE[@]}" up -d --wait
+    # A site that can't save photos looks healthy until someone adds one.
+    docker exec art-portfolio test -w /data/storage || { echo "ERROR: the photo storage isn't writable" >&2; exit 1; }
 
     # Remove the images this deploy replaced, by id. Not `docker image prune`: that would take other apps' too.
     after=$(image_ids)
