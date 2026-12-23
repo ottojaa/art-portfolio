@@ -37,8 +37,22 @@ function geometric(animation: Animation) {
   }
 }
 const moving = (el: Element | null) => !!el && el.getAnimations().some((a) => a.playState === "running" && geometric(a));
-/** What moves between the pages: a framed work moves with its frame, mat and glass; otherwise the picture itself. */
-const shared = (img: Element) => (img.closest(".fr") as HTMLElement | null) ?? (img as HTMLElement);
+/**
+ * What moves between the pages: the picture with whatever is drawn right around it, which is its frame, mat and glass
+ * and the element its shadow falls from. A shadow left behind on the page would be an empty box where the painting was.
+ */
+function shared(img: Element): HTMLElement {
+  let box = (img.closest(".fr") ?? img) as HTMLElement;
+  const r = box.getBoundingClientRect();
+  for (let a = box.parentElement, up = 0; a && up < 3; a = a.parentElement, up++) {
+    const style = getComputedStyle(a);
+    if (style.display === "inline" || style.display === "contents") continue; // <picture> has no box of its own
+    const q = a.getBoundingClientRect();
+    if (Math.abs(q.width - r.width) > 2 || Math.abs(q.height - r.height) > 2) break;
+    if (style.boxShadow !== "none") box = a;
+  }
+  return box;
+}
 
 function clipped(el: Element, r: DOMRect) {
   for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {

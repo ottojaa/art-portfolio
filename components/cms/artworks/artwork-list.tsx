@@ -25,7 +25,11 @@ interface Drag {
   x: number;
   y: number;
   width: number;
+  height: number;
 }
+
+/** A card's place in the grid, whatever it is gliding through on its way there. */
+const placeOf = (element: HTMLElement) => ({ left: element.offsetLeft, top: element.offsetTop, width: element.offsetWidth, height: element.offsetHeight });
 
 const media = (card: CmsArtworkCard) => card.media.map((m) => (t.artwork.knownMedia as Record<string, string>)[m] ?? m);
 
@@ -61,7 +65,8 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
   const [cardProblems, setCardProblems] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const elements = useRef(new Map<string, HTMLLIElement>());
-  const lastRects = useRef(new Map<string, { left: number; top: number }>());
+  const lastPlaces = useRef(new Map<string, { left: number; top: number }>());
+  const grid = useRef<HTMLUListElement>(null);
 
   // A fresh list from the server (after saving, or from another window) replaces ours unless she is mid-move.
   const [shownCards, setShownCards] = useState(cards);
@@ -81,21 +86,21 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
   const visible = ordered.filter((c) => (filter === "all" || c.status === filter) && matches(c, query.trim()));
   const canOrder = filter === "all" && !query.trim();
 
-  // Cards glide to their new places (unless she has asked for less motion). Places are measured on the page, not
-  // in the window, so scrolling is not taken for a move.
+  // Cards glide to their new places (unless she has asked for less motion), each from where it is seen right now: a
+  // card may be sent on again before it has arrived.
   useLayoutEffect(() => {
     const animate = !reduceMotion();
     for (const [id, element] of elements.current) {
-      const rect = element.getBoundingClientRect();
-      const now = { left: rect.left + window.scrollX, top: rect.top + window.scrollY };
-      const last = lastRects.current.get(id);
-      if (animate && last && id !== drag?.id && (Math.abs(last.left - now.left) > 1 || Math.abs(last.top - now.top) > 1)) {
-        element.animate([{ transform: `translate(${last.left - now.left}px, ${last.top - now.top}px)` }, { transform: "none" }], {
-          duration: 180,
-          easing: "cubic-bezier(0.2, 0.7, 0.2, 1)"
-        });
-      }
-      lastRects.current.set(id, now);
+      const now = placeOf(element);
+      const last = lastPlaces.current.get(id);
+      lastPlaces.current.set(id, now);
+      if (!animate || !last || id === drag?.id || (last.left === now.left && last.top === now.top)) continue;
+      const underway = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+      for (const glide of element.getAnimations()) if (glide.id === "glide") glide.cancel();
+      element.animate(
+        [{ transform: `translate(${last.left + underway.e - now.left}px, ${last.top + underway.f - now.top}px)` }, { transform: "none" }],
+        { id: "glide", duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
+      );
     }
   }, [order, drag?.id]);
 
@@ -132,7 +137,7 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
     if (!canOrder || event.button !== 0) return;
     event.preventDefault();
     const rect = elements.current.get(id)!.getBoundingClientRect();
-    const next = { id, before: order, pointerId: event.pointerId, grabX: event.clientX - rect.left, grabY: event.clientY - rect.top, x: event.clientX, y: event.clientY, width: rect.width };
+    const next = { id, before: order, pointerId: event.pointerId, grabX: event.clientX - rect.left, grabY: event.clientY - rect.top, x: event.clientX, y: event.clientY, width: rect.width, height: rect.width * 0.75 };
     dragRef.current = next;
     setDrag(next);
   }
@@ -140,25 +145,25 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
   const dragKey = drag ? `${drag.id}:${drag.pointerId}` : null;
   useEffect(() => {
     if (!dragKey) return;
-    // The card under the point gives the new place.
-    const place = (x: number, y: number) => {
+    // The place under the middle of the lifted card is its new place. Places are the grid's own, not where the cards
+    // are drawn: one gliding past would otherwise be taken for the place, and send the lifted card back again.
+    const place = () => {
       const current = dragRef.current;
-      if (!current) return;
+      const box = grid.current?.getBoundingClientRect();
+      if (!current || !box) return;
+      const x = current.x - current.grabX + current.width / 2 - box.left;
+      const y = current.y - current.grabY + current.height / 2 - box.top;
       const list = orderRef.current;
       for (const [id, element] of elements.current) {
-        if (id === current.id) continue;
-        const rect = element.getBoundingClientRect();
-        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-          const from = list.indexOf(current.id);
-          const to = list.indexOf(id);
-          if (to !== from) {
-            const next = move(list, from, to);
-            orderRef.current = next;
-            setOrder(next);
-            setAnnouncement(s.moved(byId.get(current.id)?.title ?? "", to + 1, list.length));
-          }
-          return;
-        }
+        const q = placeOf(element);
+        if (x < q.left || x > q.left + q.width || y < q.top || y > q.top + q.height) continue;
+        const from = list.indexOf(current.id), to = list.indexOf(id);
+        if (to === from) return;
+        const next = move(list, from, to);
+        orderRef.current = next;
+        setOrder(next);
+        setAnnouncement(s.moved(byId.get(current.id)?.title ?? "", to + 1, list.length));
+        return;
       }
     };
     const onMove = (event: globalThis.PointerEvent) => {
@@ -168,7 +173,7 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
       const next = { ...current, x: event.clientX, y: event.clientY };
       dragRef.current = next;
       setDrag(next);
-      place(event.clientX, event.clientY);
+      place();
     };
     const finish = (event: globalThis.PointerEvent, cancelled: boolean) => {
       const current = dragRef.current;
@@ -202,7 +207,7 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
         const by = current.y < edge ? -Math.ceil((edge - current.y) / 6) : current.y > window.innerHeight - edge ? Math.ceil((current.y - (window.innerHeight - edge)) / 6) : 0;
         if (by) {
           window.scrollBy(0, by);
-          place(current.x, current.y);
+          place();
         }
       }
       frame = requestAnimationFrame(tick);
@@ -300,7 +305,7 @@ export function ArtworkList({ cards }: { cards: CmsArtworkCard[] }) {
       {cards.length === 0 ? <p className={styles.empty}>{s.empty}</p> : null}
       {cards.length > 0 && visible.length === 0 ? <p className={styles.empty}>{s.noMatches}</p> : null}
 
-      <ul className={styles.grid}>
+      <ul ref={grid} className={styles.grid}>
         {visible.map((card) => {
           const upload = uploads.find((u) => u.artworkId === card.id);
           const index = order.indexOf(card.id);

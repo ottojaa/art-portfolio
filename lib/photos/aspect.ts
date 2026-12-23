@@ -7,12 +7,17 @@ type Vec3 = [number, number, number];
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
+/** A phone's ordinary camera: its focal length is about three quarters of the photo's long edge. */
+const PHONE_FOCAL = 0.75;
+/** How much perspective both directions need before the corners say anything about the camera's focal length. */
+const MEASURABLE = 0.02;
+
 /**
  * Width / height of the painting itself, estimated from where its corners are in a photo of `width` × `height`
  * pixels. Uses the camera's focal length recovered from the corners (Zhang & He, "Whiteboard scanning and image
- * enhancement", 2007), with the photo's centre as the optical centre. When the corners are too close to a
- * parallelogram to recover a focal length (a photo taken nearly straight on), the edge lengths are used instead,
- * which in that case are right.
+ * enhancement", 2007), with the photo's centre as the optical centre. That works only when the painting is turned in
+ * both directions. One leaning just backwards, or shot from below, gives a wild answer, so a phone's usual focal length
+ * is taken instead. For a photo taken straight on the focal length makes no difference.
  */
 export function estimateAspect(corners: Corners, width: number, height: number): number {
   const [tl, tr, br, bl] = corners;
@@ -28,13 +33,9 @@ export function estimateAspect(corners: Corners, width: number, height: number):
   if (!Number.isFinite(k2) || !Number.isFinite(k3)) return rough;
 
   const long = Math.max(width, height);
-  const denominator = n2[2] * n3[2];
-  const f2 = Math.abs(denominator) > 1e-9 ? -(n2[0] * n3[0] + n2[1] * n3[1]) / denominator : NaN;
-  // A phone's focal length is about its photo's long edge (0.5 to 3 times, from wide to zoomed). Anything else
-  // means the perspective is too slight to measure.
-  if (!(f2 > (0.4 * long) ** 2 && f2 < (4 * long) ** 2)) {
-    return Math.sqrt((n2[0] ** 2 + n2[1] ** 2) / (n3[0] ** 2 + n3[1] ** 2)) || rough;
-  }
+  const measured2 = -(n2[0] * n3[0] + n2[1] * n3[1]) / (n2[2] * n3[2]);
+  const measurable = Math.min(Math.abs(n2[2]), Math.abs(n3[2])) > MEASURABLE && measured2 > (0.5 * long) ** 2 && measured2 < (3 * long) ** 2;
+  const f2 = measurable ? measured2 : (PHONE_FOCAL * long) ** 2;
   const ratio2 = (n2[0] ** 2 / f2 + n2[1] ** 2 / f2 + n2[2] ** 2) / (n3[0] ** 2 / f2 + n3[1] ** 2 / f2 + n3[2] ** 2);
   const ratio = Math.sqrt(ratio2);
   return Number.isFinite(ratio) && ratio > 0 ? ratio : rough;

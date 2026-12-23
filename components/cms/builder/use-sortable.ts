@@ -71,7 +71,9 @@ export function useSortable({ ids, name, onDrop, texts }: Options) {
         if (y >= r.top && y <= r.bottom) {
           const from = current.order.indexOf(current.id);
           const to = current.order.indexOf(id);
-          if (from !== to) {
+          // Past the row's middle, so that a short row swapped with a tall one doesn't swap straight back.
+          const past = to > from ? y > (r.top + r.bottom) / 2 : y < (r.top + r.bottom) / 2;
+          if (from !== to && past) {
             const next = { ...current, order: moveItem(current.order, from, to) };
             state.current = next;
             setMoving(next);

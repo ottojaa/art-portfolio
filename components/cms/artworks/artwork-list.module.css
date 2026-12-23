@@ -48,6 +48,7 @@
 }
 
 .grid {
+  position: relative;
   list-style: none;
   margin: var(--space-4) 0 0;
   padding: 0;

@@ -1,8 +1,8 @@
 "use client";
 
-// Crop and straighten: she drags the painting's four corners on the original photo (finger, mouse or arrow keys)
-// with a magnifier under the finger, types the real size that sets the shape, and sees the straightened picture
-// live. Everything is redone from the original each time.
+// Crop and straighten, in two steps. First she drags the painting's four corners on the original photo (finger, mouse
+// or arrow keys) with a magnifier under the finger. Then the photo swings straight before her eyes, and she checks the
+// result, types the real size that sets the shape, and saves. Everything is redone from the original each time.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { recropPhotoAction, saveArtworkEditsAction } from "@/app/hallinta/_actions/artworks";
@@ -21,6 +21,7 @@ const NAMES = [c.corner.tl, c.corner.tr, c.corner.br, c.corner.bl];
 const SHAPE_WARNING = 1.15;
 const MAGNIFIER = 150;
 const ZOOM = 3.5;
+const SWING_MS = 750;
 
 interface Props {
   artworkId: string;
@@ -34,7 +35,6 @@ const parse = (value: string) => {
   const n = Number(value.trim().replace(",", "."));
   return Number.isFinite(n) && n > 0 && n <= 2000 ? n : null;
 };
-const ratio = (aspect: number) => `${aspect.toFixed(2).replace(".", ",")} : 1`;
 const inset = (w: number, h: number): Corners => [
   { x: w * 0.05, y: h * 0.05 },
   { x: w * 0.95, y: h * 0.05 },
@@ -49,6 +49,37 @@ const whole = (w: number, h: number): Corners => [
 ];
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** `source` seen through `quad`, drawn straight at `aspect` and as large as the canvas's box and the window allow. */
+function drawStraight(canvas: HTMLCanvasElement, source: ImageData, quad: Corners, aspect: number, adjust: LightAdjust) {
+  // On a phone the size fields show under it without scrolling.
+  const tall = Math.max(260, Math.min(620, window.innerHeight * (window.innerWidth < 900 ? 0.42 : 0.6)));
+  let w = Math.min(canvas.parentElement!.clientWidth - 32 || 320, 760);
+  let h = Math.round(w / aspect);
+  if (h > tall) {
+    h = Math.round(tall);
+    w = Math.round(h * aspect);
+  }
+  canvas.width = Math.max(1, w);
+  canvas.height = Math.max(1, h);
+  const map = squareToQuad(quad);
+  const out = new ImageData(canvas.width, canvas.height);
+  const { data: from, width: sw, height: sh } = source;
+  for (let j = 0; j < canvas.height; j++) {
+    for (let i = 0; i < canvas.width; i++) {
+      const [x, y] = map((i + 0.5) / canvas.width, (j + 0.5) / canvas.height);
+      const xi = Math.min(sw - 1, Math.max(0, Math.round(x - 0.5)));
+      const yi = Math.min(sh - 1, Math.max(0, Math.round(y - 0.5)));
+      const s = (yi * sw + xi) * 4, o = (j * canvas.width + i) * 4;
+      out.data[o] = from[s]!;
+      out.data[o + 1] = from[s + 1]!;
+      out.data[o + 2] = from[s + 2]!;
+      out.data[o + 3] = 255;
+    }
+  }
+  applyAdjust(out.data, 4, adjust);
+  canvas.getContext("2d")!.putImageData(out, 0, 0);
+}
+
 export function CropEditor({ artworkId, revision, input, published, photo }: Props) {
   const router = useRouter();
   const stage = useRef<HTMLDivElement>(null);
@@ -56,7 +87,10 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
   const magnifier = useRef<HTMLCanvasElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
   const source = useRef<{ data: ImageData; scale: number } | null>(null);
+  const top = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const [step, setStep] = useState<"corners" | "check">("corners");
+  const swung = useRef(true);
   const [display, setDisplay] = useState({ width: 0, height: 0 });
   const [corners, setCorners] = useState<Corners>(photo.corners ?? inset(photo.width, photo.height));
   const [info, setInfo] = useState<string>(c.loading);
@@ -80,15 +114,15 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
   const fit = useCallback(() => {
     const box = stage.current;
     const img = image.current;
-    if (!box || !img || !img.naturalWidth) return;
+    if (!box || !box.clientWidth || !img || !img.naturalWidth) return;
     // The stage's padding is the room the handles need around the photo, so the photo fits inside it.
     const style = getComputedStyle(box);
     const room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    // Tall enough to work with, short enough that the whole stage shows at once between the bars a phone keeps
-    // at the bottom (the tabs and the save buttons, about 170 px) and with its own padding.
-    const bars = window.innerWidth < 900 ? 170 : 40;
+    // Tall enough to work with, short enough that all four corners and the buttons show at once below the headings:
+    // under the photo a phone keeps the buttons and the tabs (about 160 px), a computer the buttons.
     const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-    const tall = Math.max(160, Math.min(window.innerHeight - bars - padding, window.innerHeight * 0.75));
+    const taken = box.getBoundingClientRect().top + window.scrollY + (window.innerWidth < 900 ? 165 : 90);
+    const tall = Math.max(300, Math.min(window.innerHeight - taken - padding, window.innerHeight * 0.75));
     const scale = Math.min(room / photo.width, tall / photo.height);
     setDisplay({ width: Math.floor(photo.width * scale), height: Math.floor(photo.height * scale) });
   }, [photo.width, photo.height]);
@@ -130,42 +164,28 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     if (img && img.complete && img.naturalWidth > 0 && !handledLoad.current) img.dispatchEvent(new Event("load"));
   }, []);
 
-  // The straightened picture, redrawn on the next frame whenever corners, size or light change.
+  // The straightened picture, redrawn on the next frame whenever its size or light changes. The first time, it swings
+  // into place from the photo as it was taken.
   useEffect(() => {
-    if (!loaded) return;
-    const frame = requestAnimationFrame(() => {
+    if (!loaded || step !== "check") return;
+    let frame = 0;
+    const started = performance.now();
+    const swing = !swung.current && !reduceMotion();
+    const all = whole(photo.width, photo.height);
+    const draw = (now: number) => {
       const canvas = preview.current;
       const src = source.current;
       if (!canvas || !src) return;
-      const box = canvas.parentElement!.clientWidth || 320;
-      let w = Math.min(box, 520);
-      let h = Math.round(w / aspect);
-      if (h > 460) {
-        h = 460;
-        w = Math.round(h * aspect);
-      }
-      canvas.width = Math.max(1, w);
-      canvas.height = Math.max(1, h);
-      const map = squareToQuad(corners.map((p) => ({ x: p.x * src.scale, y: p.y * src.scale })) as Corners);
-      const out = new ImageData(canvas.width, canvas.height);
-      const { data: from, width: sw, height: sh } = src.data;
-      for (let j = 0; j < canvas.height; j++) {
-        for (let i = 0; i < canvas.width; i++) {
-          const [x, y] = map((i + 0.5) / canvas.width, (j + 0.5) / canvas.height);
-          const xi = Math.min(sw - 1, Math.max(0, Math.round(x - 0.5)));
-          const yi = Math.min(sh - 1, Math.max(0, Math.round(y - 0.5)));
-          const s = (yi * sw + xi) * 4, o = (j * canvas.width + i) * 4;
-          out.data[o] = from[s]!;
-          out.data[o + 1] = from[s + 1]!;
-          out.data[o + 2] = from[s + 2]!;
-          out.data[o + 3] = 255;
-        }
-      }
-      applyAdjust(out.data, 4, adjust);
-      canvas.getContext("2d")!.putImageData(out, 0, 0);
-    });
+      const t = swing ? Math.min(1, Math.max(0, (now - started) / SWING_MS)) : 1;
+      const p = 1 - (1 - t) ** 3;
+      const quad = corners.map((q, i) => ({ x: (all[i]!.x + (q.x - all[i]!.x) * p) * src.scale, y: (all[i]!.y + (q.y - all[i]!.y) * p) * src.scale })) as Corners;
+      drawStraight(canvas, src.data, quad, (photo.width / photo.height) ** (1 - p) * aspect ** p, adjust);
+      if (t < 1) frame = requestAnimationFrame(draw);
+      else swung.current = true;
+    };
+    frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [loaded, corners, aspect, adjust, display.width]);
+  }, [loaded, step, corners, aspect, adjust, photo.width, photo.height]);
 
   // The magnifier: what is under the active corner, a few times larger, with the corner's two edges.
   useEffect(() => {
@@ -240,14 +260,24 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     setActive(index);
   }
 
-  const warnings: string[] = [];
-  if (sizeCm && shapeMismatch(corners, photo.width, photo.height, sizeCm.width, sizeCm.height) > SHAPE_WARNING) {
-    warnings.push(c.shapeOff(ratio(measured), formatSize(sizeCm.width, sizeCm.height)));
-  }
-  if (!sizeCm) warnings.push(c.shapeNoSize(ratio(measured)));
+  const shapeOff = sizeCm && shapeMismatch(corners, photo.width, photo.height, sizeCm.width, sizeCm.height) > SHAPE_WARNING ? c.shapeOff(measured < aspect, formatSize(sizeCm.width, sizeCm.height)) : null;
   const edge = 0.004 * Math.max(photo.width, photo.height);
   const isWhole = corners.every((p, i) => Math.abs(p.x - whole(photo.width, photo.height)[i]!.x) < 1 && Math.abs(p.y - whole(photo.width, photo.height)[i]!.y) < 1);
-  if (!isWhole && corners.some((p) => p.x < edge || p.y < edge || p.x > photo.width - edge || p.y > photo.height - edge)) warnings.push(c.atEdge);
+  const atEdge = !isWhole && corners.some((p) => p.x < edge || p.y < edge || p.x > photo.width - edge || p.y > photo.height - edge);
+
+  function go(to: "corners" | "check") {
+    if (to === "check") swung.current = false;
+    setActive(null);
+    setProblem(null);
+    setStep(to);
+    // The new step starts at its top, and a screen reader hears it from there.
+    requestAnimationFrame(() => {
+      const el = top.current;
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+    });
+  }
 
   async function apply() {
     setWorking(true);
@@ -284,8 +314,13 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     : null;
 
   return (
-    <div className={styles.crop}>
-      <div className={styles.work}>
+    <div ref={top} className={styles.crop} tabIndex={-1} aria-label={step === "corners" ? c.stepCorners : c.stepCheck} role="group">
+      <ol className={styles.steps} aria-label={c.steps}>
+        <li aria-current={step === "corners" ? "step" : undefined}>{c.stepCorners}</li>
+        <li aria-current={step === "check" ? "step" : undefined}>{c.stepCheck}</li>
+      </ol>
+      {/* The photo stays in the page during the second step, so that going back is instant. */}
+      <div hidden={step !== "corners"}>
         <div className={styles.stageWrap}>
           <p className={styles.info} aria-live="polite">
             {info}
@@ -342,21 +377,34 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
               ) : null}
             </div>
           </div>
-          <p id="kulmat-ohje" className="hint">
-            {c.lead} <span className={styles.keys}>{c.keys}</span>
-          </p>
-          <div className={styles.buttonRow}>
-            <button type="button" className="quiet" onClick={() => setCorners(whole(photo.width, photo.height))} disabled={!loaded}>
+          <div className={styles.actions}>
+            <button type="button" className="primary" onClick={() => go("check")} disabled={!loaded}>
+              {c.next}
+              <Icon name="right" />
+            </button>
+            <button type="button" onClick={() => setCorners(whole(photo.width, photo.height))} disabled={!loaded || isWhole}>
               {c.whole}
             </button>
           </div>
-          {input.frame ? <p className={styles.framed}>{c.framed}</p> : null}
+          {atEdge ? <Warning text={c.atEdge} /> : null}
+          <p id="kulmat-ohje" className="hint">
+            {c.framed} <span className={styles.keys}>{c.keys}</span>
+          </p>
         </div>
+      </div>
+
+      <div className={styles.work} hidden={step !== "check"}>
+        <figure className={styles.previewBox}>
+          <div className={styles.previewMat}>
+            <canvas ref={preview} className={styles.preview} role="img" aria-label={c.preview} />
+          </div>
+          <figcaption className="hint">{c.previewHint}</figcaption>
+        </figure>
 
         <aside className={styles.side}>
           <fieldset className={styles.size}>
             <legend>{c.size}</legend>
-            <p className="hint">{c.sizeHint}</p>
+            <p className="hint">{sizeCm ? c.sizeHint : c.shapeNoSize}</p>
             <div className={styles.sizeRow}>
               <label>
                 {t.studio.editor.width}
@@ -378,21 +426,7 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
             </div>
           </fieldset>
 
-          {warnings.map((warning) => (
-            <p key={warning} className={styles.warning}>
-              <Icon name="alert" size={20} />
-              <span>{warning}</span>
-            </p>
-          ))}
-
-          <figure className={styles.previewBox}>
-            <figcaption>
-              <strong>{c.preview}</strong> <span className="hint">{c.previewHint}</span>
-            </figcaption>
-            <div className={styles.previewMat}>
-              <canvas ref={preview} className={styles.preview} role="img" aria-label={c.preview} />
-            </div>
-          </figure>
+          {shapeOff ? <Warning text={shapeOff} /> : null}
 
           <details className={styles.light}>
             <summary>{c.light}</summary>
@@ -428,12 +462,22 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
               <Icon name="check" />
               {working ? c.applying : c.apply}
             </button>
-            <button type="button" onClick={() => router.push(`/hallinta/teokset/${artworkId}`)} disabled={working}>
-              {c.cancel}
+            <button type="button" onClick={() => go("corners")} disabled={working}>
+              <Icon name="left" />
+              {c.back}
             </button>
           </div>
         </aside>
       </div>
     </div>
+  );
+}
+
+function Warning({ text }: { text: string }) {
+  return (
+    <p className={styles.warning}>
+      <Icon name="alert" size={20} />
+      <span>{text}</span>
+    </p>
   );
 }
