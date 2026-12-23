@@ -44,6 +44,10 @@ describe("search engines", () => {
     expect(await headerFor("http://localhost/hallinta/kirjaudu")).toBe("noindex, nofollow");
     expect((await sitemap(new Request("http://localhost/sitemap.xml"), context)).status).toBe(200);
     expect(await (await robots(new Request("http://localhost/robots.txt"), context)).text()).toContain("Sitemap: http://localhost/sitemap.xml");
+    // Behind a proxy the server's own address is not the visitor's.
+    const proxied = { headers: { host: "taide.example", "x-forwarded-proto": "https" } };
+    expect(await (await robots(new Request("http://0.0.0.0:3000/robots.txt", proxied), context)).text()).toContain("Sitemap: https://taide.example/sitemap.xml");
+    expect(await (await sitemap(new Request("http://0.0.0.0:3000/sitemap.xml", proxied), context)).text()).toContain("<loc>https://taide.example/teokset</loc>");
   });
 
   it("are told noindex when the setting can't be read", async () => {
