@@ -88,8 +88,15 @@ function clearNames() {
   document.documentElement.removeAttribute("data-vt-solo");
 }
 
-/** Scroll positions per address, so Back returns to where the visitor was. */
-const scrolls = new Map<string, number>();
+/** Scroll positions per address, so Back returns to where the visitor was: down the page, and along each row of paintings. */
+const scrolls = new Map<string, { y: number; rows: number[] }>();
+const rows = () => $$(".wall-row", main());
+const remember = (path: string, y: number) => scrolls.set(path, { y, rows: rows().map((row) => row.scrollLeft) });
+function restore(path: string) {
+  const at = scrolls.get(path);
+  window.scrollTo({ top: at?.y ?? 0, behavior: "instant" });
+  rows().forEach((row, i) => row.scrollTo({ left: at?.rows[i] ?? 0, behavior: "instant" }));
+}
 const here = () => location.pathname;
 
 interface LeftViewer {
@@ -187,7 +194,7 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
     const p = pending;
     // Back and Forward: the scroll position was noted, and the old page named, in onPopState.
     if (p?.kind === "pop") return { morphIn: p.morphed, pop: true };
-    scrolls.set(previous.path, scrollY);
+    remember(previous.path, scrollY);
     const morphIn = nameOldPage(parse(previous.path), parse(this.props.path), p?.kind === "push" ? p.origin : null, p?.viewer);
     return { morphIn, pop: false };
   }
@@ -196,7 +203,8 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
     if (!snapshot) return;
     if (pending?.kind === "push") pending.viewer?.close();
     const from = parse(previous.path), to = parse(this.props.path);
-    window.scrollTo({ top: snapshot.pop ? (scrolls.get(this.props.path) ?? 0) : 0, behavior: "instant" });
+    if (snapshot.pop) restore(this.props.path);
+    else window.scrollTo({ top: 0, behavior: "instant" });
     // After the first page, everything arrives at rest: opening motion would fight the page change.
     if (!firstPage) document.documentElement.setAttribute("data-arrived", "");
     settle(snapshot.pop);
@@ -241,7 +249,7 @@ export function TransitionDirector() {
     // one off mid-picture and shows a blank page for the length of the change.
     const onPopState = (event: PopStateEvent) => {
       if (redispatching) return;
-      scrolls.set(currentPath, lastY);
+      remember(currentPath, lastY);
       const to = parse(location.pathname), from = parse(currentPath);
       const animate = to.path !== from.path && !!document.startViewTransition && !prefersReducedMotion() && !!(event.state as { __NA?: boolean } | null)?.__NA;
       if (!animate) {
