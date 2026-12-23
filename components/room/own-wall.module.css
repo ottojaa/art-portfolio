@@ -39,9 +39,9 @@
   box-shadow: calc(2.2px * var(--sh)) calc(3.8px * var(--sh)) calc(5px * var(--sh)) rgba(0,0,0,.32),
     calc(.3px * var(--sh)) calc(.5px * var(--sh)) calc(.9px * var(--sh)) rgba(0,0,0,.3); }
 .dialog[data-dragging] .art, .dialog[data-dragging] .grab { cursor: grabbing; }
-/* while measuring, the wall shows through the painting; it turns solid for Paikka and Kulmat */
-.art { transition: opacity .3s ease; }
-.dialog[data-step="scale"] .art { opacity: .3; }
+/* only while an end of the line is dragged: what is measured may be behind the painting */
+.art { transition: opacity .2s ease; }
+.dialog[data-measuring] .art { opacity: .3; }
 .pic { position: absolute; left: 50%; top: 50%; transition: transform .5s cubic-bezier(.3,.7,.2,1); }
 .pic > * { display: block; width: 100%; height: 100%; }
 .pic img { display: block; width: 100%; height: 100%; object-fit: fill; }
@@ -50,7 +50,7 @@
 .grab:focus-visible { outline: calc(3px * var(--ik)) solid #ffd84a; outline-offset: 0; }
 /* .dialog in front: the icon rule above (`.dialog svg`, 22 px) must not shrink the photo-sized line */
 .dialog .line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.dialog .line line { stroke: #ffd84a; stroke-width: calc(3px * var(--ik)); stroke-dasharray: calc(10px * var(--ik)) calc(6px * var(--ik));
+.dialog .line line { stroke: #ffd84a; stroke-width: calc(3px * var(--ik));
   filter: drop-shadow(0 0 calc(2px * var(--ik)) rgba(0,0,0,.8)); }
 /* a 44 px target around a smaller ring */
 .handle { position: absolute; width: calc(44px * var(--ik)); height: calc(44px * var(--ik)); margin: calc(-22px * var(--ik)) 0 0 calc(-22px * var(--ik));
@@ -59,7 +59,11 @@
   background: rgba(0,0,0,.25); box-shadow: 0 0 0 calc(1px * var(--ik)) rgba(0,0,0,.5); }
 .corner::before { inset: calc(9px * var(--ik)); border-color: #fff; border-radius: calc(4px * var(--ik)); }
 .handle:focus-visible { outline: calc(2px * var(--ik)) solid #ffd84a; outline-offset: 0; border-radius: 50%; }
-.dialog:not([data-step="scale"]) :is(.end, .line) { display: none; }
+/* the length, on the line it belongs to: tapping it goes to the field below, which wears the same yellow */
+.tag { position: absolute; transform: translate(-50%, -50%) scale(var(--ik)); min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; white-space: nowrap;
+  background: #ffd84a; color: #1f1d1a; font: 600 15px/1 var(--font-sans, inherit); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 3px 10px rgba(0,0,0,.35); cursor: pointer; }
+.dialog[data-measuring] .tag { pointer-events: none; }
+.dialog:not([data-step="scale"]) :is(.end, .line, .tag) { display: none; }
 .dialog:not([data-step="angle"]) .corner { display: none; }
 
 .bar { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: #1f1e1c; display: grid; gap: 10px; }
@@ -70,8 +74,10 @@
 .step { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 44px; }
 .step p { margin: 0; flex: 1 1 260px; color: rgba(243,241,236,.82); font-size: 13px; }
 .step p.estimate { flex-basis: 100%; color: rgba(243,241,236,.6); }
+.cm { display: flex; align-items: center; gap: 10px; }
 .cm input { width: 92px; min-height: 44px; box-sizing: border-box; font: 16px/1 var(--font-sans, inherit); padding: 9px 10px; border-radius: 8px;
-  border: 1px solid rgba(243,241,236,.4); background: #121110; color: inherit; }
+  border: 2px solid #ffd84a; background: #121110; color: inherit; }
+.measure { border-color: #ffd84a; color: #ffd84a; }
 .range { display: flex; align-items: center; gap: 10px; font-size: 13px; min-height: 44px; }
 .range input { width: 140px; height: 44px; accent-color: #ffd84a; }
 .range output { width: 3.5em; color: rgba(243,241,236,.7); }
@@ -79,6 +85,9 @@
 .link { min-height: 44px; padding: 0 4px; font: 14px/1 var(--font-sans, inherit); background: none; border: 0; color: inherit; text-decoration: underline;
   text-underline-offset: 3px; cursor: pointer; }
 .done { padding: 11px 22px; background: #f3f1ec; color: #1f1d1a; border-color: #f3f1ec; }
+
+/* the photo stays put from step to step */
+@media (max-width: 760px) { .step { min-height: 128px; align-content: flex-start; } }
 
 @media (prefers-reduced-motion: reduce) {
   .pic, .art { transition: none !important; }
