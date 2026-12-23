@@ -82,12 +82,32 @@ setting is published.
 
 ## Containers
 
-`Dockerfile` builds the standalone server. `docker-compose.yml` runs it with its own Postgres for local use;
-`docker-compose.prod.yml` takes everything server-specific from its env file (see the comment at its top). The
-originals and the database are in volumes. Make an account in the containers with:
+`docker-compose.yml` runs the site with its own Postgres for local use. Make an account in it with
+`docker compose --profile tools run --rm migrate pnpm user:create`.
+
+### On a server
+
+`docker-compose.prod.yml` takes everything specific to the machine from `.env.production` (see the comment at its
+top), and listens on the loopback address only: put a reverse proxy or a tunnel in front, and name the header that
+carries the visitor's address in `CLIENT_IP_HEADER`. Additions for one machine go in an untracked
+`docker-compose.server.yml`.
 
 ```bash
-docker compose --profile tools run --rm migrate pnpm user:create
+bash scripts/deploy.sh                        # fetch main, build, dump the database, migrate, start, wait for health
+bash scripts/backup.sh                        # dump the database and copy the photos; run it daily
+bash scripts/tools.sh pnpm user:create        # any of the command-line tools
+```
+
+Backups go to `BACKUP_DIR` (from `.env.production`): the newest 14 daily dumps and 7 from before deploys, and a copy
+of the photo storage from which nothing is ever deleted. To restore, stop the site, load a dump, and copy the photos
+back:
+
+```bash
+docker stop art-portfolio
+docker exec -i art-portfolio-postgres sh -c \
+  'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --single-transaction' < <dump>
+rsync -a <BACKUP_DIR>/storage/ <ART_PORTFOLIO_STORAGE>/
+docker start art-portfolio
 ```
 
 ## Licence

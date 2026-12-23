@@ -1,0 +1,14 @@
+# Kept out of the images: history, local data, secrets, and what the build makes itself.
+.git
+.github
+node_modules
+.next
+.pnpm-store
+.data
+coverage
+tsconfig.tsbuildinfo
+.env*
+!.env.example
+docker-compose*.yml
+*.log
+*.lock
