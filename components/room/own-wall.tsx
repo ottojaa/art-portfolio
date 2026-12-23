@@ -49,8 +49,8 @@ import { CloseIcon, MinusIcon, PlusIcon, TurnIcon, WallIcon } from "./icons";
 import type { RoomArtwork } from "./room-slot";
 import styles from "./own-wall.module.css";
 
-type Step = "scale" | "place" | "angle";
-const STEPS: Step[] = ["scale", "place", "angle"];
+type Step = "place" | "scale" | "angle";
+const STEPS: Step[] = ["place", "scale", "angle"];
 type Handle = "a" | "b" | 0 | 1 | 2 | 3;
 
 interface Scene {
@@ -71,6 +71,9 @@ type Drag =
   | { kind: "art"; from: Point; quad: Quad }
   | { kind: "pan"; from: Point; view: PhotoView }
   | { kind: "pinch"; dist: number; mid: Point; view: PhotoView };
+
+/** What the controls will take of the stage's height once a photo is open, in px: the first view is worked out before. */
+const BAR = { phone: 270, wide: 205 };
 
 const NO_LIGHT: WallLight = { brightness: 1, tint: [1, 1, 1] };
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -98,11 +101,14 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
   const [scene, setScene] = useState<Scene | null>(null);
   const [view, setView] = useState<PhotoView | null>(null);
   const [stage, setStage] = useState<Size | null>(null);
-  const [step, setStep] = useState<Step>("scale");
+  const [step, setStep] = useState<Step>("place");
+  const cmRef = useRef<HTMLInputElement>(null);
   const [cmText, setCmText] = useState("");
   const [light, setLight] = useState<WallLight>(NO_LIGHT);
   const [userBrightness, setUserBrightness] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** An end of the measuring line is being dragged: the painting lets the wall show through. */
+  const [measuring, setMeasuring] = useState(false);
 
   const outer = artwork.outerCm;
   const ppcOf = (s: Pick<Scene, "a" | "b" | "cm" | "guess">) => pixelsPerCm(s.a, s.b, s.cm, s.guess);
@@ -176,14 +182,20 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
         // Without samples the painting simply keeps its own brightness.
       }
       const u = size.w / (demo ? DEMO_PHOTO.w : size.w);
-      const a: Point = demo ? [DEMO_PHOTO.ref.a[0] * u, DEMO_PHOTO.ref.a[1] * u] : [size.w * 0.35, size.h * 0.6];
-      const b: Point = demo ? [DEMO_PHOTO.ref.b[0] * u, DEMO_PHOTO.ref.b[1] * u] : [size.w * 0.65, size.h * 0.6];
       const cm = demo ? DEMO_PHOTO.ref.cm : null;
       const centre: Point = demo ? [DEMO_PHOTO.place[0] * u, DEMO_PHOTO.place[1] * u] : [size.w * 0.5, size.h * 0.4];
       // the guess keeps the painting to half of what the first view shows, so the wall can be measured
       const el = stageRef.current;
-      const room = el && el.clientWidth && el.clientHeight ? { w: el.clientWidth, h: el.clientHeight } : null;
-      const first = room ? initialView(size, room, centre).scale : 0;
+      const bar = status === "photo" ? 0 : el && el.clientWidth <= 760 ? BAR.phone : BAR.wide;
+      const room = el && el.clientWidth && el.clientHeight > bar ? { w: el.clientWidth, h: el.clientHeight - bar } : null;
+      const view1 = room ? initialView(size, room, centre) : null;
+      const first = view1?.scale ?? 0;
+      // the measuring line starts under the painting, inside what is shown
+      const seen = room && view1
+        ? { x: Math.max(0, -view1.x / first), y: Math.max(0, -view1.y / first), w: Math.min(size.w, room.w / first), h: Math.min(size.h, room.h / first) }
+        : { x: 0, y: 0, ...size };
+      const a: Point = demo ? [DEMO_PHOTO.ref.a[0] * u, DEMO_PHOTO.ref.a[1] * u] : [seen.x + seen.w * 0.18, seen.y + seen.h * 0.8];
+      const b: Point = demo ? [DEMO_PHOTO.ref.b[0] * u, DEMO_PHOTO.ref.b[1] * u] : [seen.x + seen.w * 0.82, seen.y + seen.h * 0.8];
       const hungCm = turnedInRoom ? { w: outer.h, h: outer.w } : outer;
       const guess = guessPixelsPerCm(size, hungCm, room && first ? { w: room.w / first, h: room.h / first } : size);
       const ppc = pixelsPerCm(a, b, cm, guess);
@@ -191,11 +203,11 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
       setScene({ photo: size, a, b, cm, guess, quad, angled: false, turned: turnedInRoom });
       setCmText(cm ? String(cm) : "");
       setUserBrightness(null);
-      setStep("scale");
+      setStep("place");
       setStatus("photo");
       sampleLight(quad);
     },
-    [outer, turnedInRoom, sampleLight]
+    [outer, turnedInRoom, sampleLight, status]
   );
 
   const openPhoto = useCallback(
@@ -245,11 +257,14 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
     return () => ro.disconnect();
   }, []);
 
-  // A new photo, or a new stage size (a phone turned): the first view again, centred on the painting.
-  const [viewFor, setViewFor] = useState<{ photo: Size; stage: Size } | null>(null);
+  // A new photo, or a phone turned: the first view again, centred on the painting. The stage also changes height a
+  // little with each step's controls: a view the visitor has zoomed or moved stays as it is then.
+  const [viewFor, setViewFor] = useState<{ photo: Size; stage: Size; first: PhotoView } | null>(null);
   if (scene && stage && stage.w && stage.h && (viewFor?.photo !== scene.photo || viewFor.stage !== stage)) {
-    setViewFor({ photo: scene.photo, stage });
-    setView(initialView(scene.photo, stage, centroid(scene.quad)));
+    const moved = view && viewFor && viewFor.photo === scene.photo && viewFor.stage.w === stage.w && view !== viewFor.first;
+    const next = moved ? clampView(view, scene.photo, stage) : initialView(scene.photo, stage, centroid(scene.quad));
+    setViewFor({ photo: scene.photo, stage, first: moved ? viewFor.first : next });
+    setView(next);
   }
 
   const zoomBy = (factor: number, at?: Point) => {
@@ -325,9 +340,9 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
     if (target) {
       const h = target.dataset.handle!;
       drag.current = { kind: "handle", handle: h === "a" || h === "b" ? h : (Number(h) as Handle) };
+      setMeasuring(h === "a" || h === "b");
     } else if (inQuad(scene.quad, p)) {
       drag.current = { kind: "art", from: p, quad: scene.quad };
-      if (step === "scale") setStep("place");
     } else {
       drag.current = { kind: "pan", from: toStage(e.clientX, e.clientY), view };
     }
@@ -366,6 +381,7 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
     } else if (pointers.current.size === 0) {
       drag.current = null;
       setDragging(false);
+      setMeasuring(false);
       if (scene && (d.kind === "art" || (d.kind === "handle" && typeof d.handle === "number"))) sampleLight(scene.quad);
     }
   };
@@ -387,7 +403,6 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
     const d = arrow(e);
     if (!d || !scene) return;
     e.preventDefault();
-    if (step === "scale") setStep("place");
     setScene({ ...scene, quad: moveQuadWithin(scene.quad, d[0], d[1], scene.photo) });
   };
   const keyUp = () => scene && sampleLight(scene.quad);
@@ -420,10 +435,15 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
       height: outer.h * ppc,
       transform: `translate(-50%, -50%) rotate(${scene.turned ? 90 : 0}deg)`
     };
-    const size = sizeText(outer);
+    const size = sizeText(outer).replaceAll(" ", "\u00a0");
     estimate = scene.cm ? t.room.own.sizeKnown(artwork.framed ? t.room.framed(size) : size) : t.room.own.sizeGuess;
   }
   const brightness = Math.round((userBrightness ?? light.brightness) * 100);
+  // The length sits on the middle of the line; on a line too short for it, just below.
+  const tag = (s: Scene, scale: number): CSSProperties => {
+    const short = dist(s.a, s.b) * scale < 210;
+    return { left: (s.a[0] + s.b[0]) / 2, top: (s.a[1] + s.b[1]) / 2 + (short ? 48 / scale : 0) };
+  };
   const at = (p: Point): CSSProperties => ({ left: p[0], top: p[1] });
   const canZoomIn = !!(scene && view && stage && view.scale < maxScale(scene.photo, stage) - 1e-6);
   const canZoomOut = !!(scene && view && stage && Math.abs(clampView({ ...view, scale: 0 }, scene.photo, stage).scale - view.scale) > 1e-6);
@@ -435,6 +455,7 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
       aria-labelledby={`${ids}-title`}
       data-step={status === "photo" ? step : undefined}
       data-dragging={dragging || undefined}
+      data-measuring={measuring || undefined}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -518,6 +539,22 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
               </svg>
               <button type="button" className={`${styles.handle} ${styles.end}`} data-handle="a" style={at(scene.a)} aria-label={t.room.own.lineStart} aria-describedby={`${ids}-hint`} onKeyDown={keyHandle("a")} />
               <button type="button" className={`${styles.handle} ${styles.end}`} data-handle="b" style={at(scene.b)} aria-label={t.room.own.lineEnd} aria-describedby={`${ids}-hint`} onKeyDown={keyHandle("b")} />
+              {view ? (
+                <button
+                  type="button"
+                  className={styles.tag}
+                  style={tag(scene, view.scale)}
+                  data-empty={!scene.cm || undefined}
+                  aria-label={`${t.room.own.lengthLabel}: ${scene.cm ? t.room.own.lengthValue(cmText) : t.room.own.lengthAsk}`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => {
+                    cmRef.current?.focus();
+                    cmRef.current?.select();
+                  }}
+                >
+                  {scene.cm ? t.room.own.lengthValue(cmText) : t.room.own.lengthAsk}
+                </button>
+              ) : null}
               {scene.quad.map((c, i) => (
                 <button
                   key={i}
@@ -542,9 +579,9 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
       {status === "photo" && scene ? (
         <div className={styles.bar}>
           <div className={styles.steps} role="group" aria-label={t.room.own.stepsLabel}>
-            {STEPS.map((s, i) => (
+            {STEPS.map((s) => (
               <button key={s} type="button" aria-pressed={step === s} onClick={() => setStep(s)}>
-                {i + 1} {t.room.own.steps[s]}
+                {t.room.own.steps[s]}
               </button>
             ))}
           </div>
@@ -552,12 +589,15 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
             <div className={styles.step}>
               <p>{t.room.own.scaleHelp}</p>
               <label className={styles.cm}>
+                <span>{t.room.own.lengthLabel}</span>
                 <input
+                  ref={cmRef}
+                  enterKeyHint="done"
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                   type="text"
                   inputMode="decimal"
                   value={cmText}
                   placeholder={t.room.own.length}
-                  aria-label={t.room.own.lengthLabel}
                   onChange={(e) => onCm(e.target.value)}
                 />{" "}
                 cm
@@ -569,7 +609,14 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
           ) : null}
           {step === "place" ? (
             <div className={styles.step}>
-              <p>{t.room.own.placeHelp}</p>
+              <p>
+                {t.room.own.placeHelp} {estimate}
+              </p>
+              {scene.cm ? null : (
+                <button type="button" className={`${styles.btn} ${styles.small} ${styles.measure}`} onClick={() => setStep("scale")}>
+                  {t.room.own.measure}
+                </button>
+              )}
               <label className={styles.range}>
                 {t.room.own.brightness}
                 <input type="range" min={40} max={120} step={1} value={brightness} onChange={(e) => setUserBrightness(Number(e.target.value) / 100)} />
@@ -595,7 +642,7 @@ export default function OwnWall({ artwork, painting, turned: turnedInRoom, onClo
             <button type="button" className={styles.link} onClick={newPhoto}>
               {t.room.own.newPhoto}
             </button>
-            <button type="button" className={`${styles.btn} ${styles.done}`} onClick={close}>
+            <button type="button" className={`${styles.btn} ${styles.done}`} onClick={() => (step === "place" ? close() : setStep("place"))}>
               {t.room.own.done}
             </button>
           </div>

@@ -110,6 +110,10 @@ html[data-arrived] [data-reveal][data-seen] { transition: none; } /* arrived wit
 
 /* artwork page */
 .p-work { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px clamp(40px, 5vw, 96px); padding: 120px var(--pad) 0; align-items: center; }
+.p-work { position: relative; }
+.work-back { position: absolute; top: 74px; left: var(--pad); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 12px; font-size: 14px; text-decoration: none; }
+.work-back span { transition: transform .4s var(--ease); }
+@media (hover: hover) { .work-back:hover span { transform: translateX(-4px); } }
 .work-wall { display: grid; place-items: center; min-height: calc(100svh - 200px); }
 .work-canvas { cursor: zoom-in; width: min(100%, calc((100svh - 220px) * var(--ar))); }
 .placard { align-self: center; border-left: 1px solid var(--line); padding-left: 32px; }
@@ -164,7 +168,8 @@ html[data-arrived] [data-reveal][data-seen] { transition: none; } /* arrived wit
   .mode-scale .wall-grid { --k: 1.6; gap: 56px 28px; }
   .mode-even .wall-grid { gap: 48px; }
   .mode-even .hang { width: 100%; }
-  .p-work { grid-template-columns: minmax(0, 1fr); padding-top: 84px; gap: 32px; }
+  .p-work { grid-template-columns: minmax(0, 1fr); padding-top: 108px; gap: 32px; }
+  .work-back { top: 60px; }
   .work-wall { min-height: 0; }
   .work-canvas { width: 100%; }
   .placard { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }

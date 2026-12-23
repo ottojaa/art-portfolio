@@ -4,7 +4,8 @@ const PATHS = {
   next: "M9 5l7 7-7 7",
   minus: "M5 12h14",
   plus: "M12 5v14M5 12h14",
-  fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  fill: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  unfill: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
   turn: "M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"
 } as const;
 

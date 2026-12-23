@@ -2,9 +2,12 @@
 
 // The full-screen viewer: the painting fitted to the screen, then zoom (wheel, pinch, double tap, keys, buttons) down
 // into the brushwork on the largest picture, drag to move, arrows or a swipe to the previous and next work, and a
-// quarter turn for works that hang either way. It opens from the painting on the page and returns to it.
+// quarter turn for works that hang either way. It opens from the painting on the page and returns to it, or, closed on
+// another work, goes to that work's page.
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
+import { useRouter } from "next/navigation";
+import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import type { ColourVersion } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 import { srcSet, pictureUrl } from "@/lib/pictures";
@@ -12,6 +15,7 @@ import { paintingSize, sizeText } from "@/lib/public/sizes";
 import type { ViewerEntry } from "@/lib/public/queries";
 import { accentOf, tone, wallFor } from "@/lib/site/colour";
 import { Icon } from "./icon";
+import { leaveViewer } from "./transitions";
 import { prefersReducedMotion } from "./use-reduced-motion";
 
 type Opener = (entry: ViewerEntry, origin: HTMLElement | null) => void;
@@ -45,13 +49,22 @@ function preload({ picture }: ViewerEntry, width: number) {
   return img;
 }
 
+const workPath = (slug: string) => `/teokset/${slug}`;
+/** On a work's page, and showing another work. */
+const elsewhere = (slug: string) => location.pathname.startsWith("/teokset/") && decodeURIComponent(location.pathname) !== workPath(slug);
+
 const EASE = "cubic-bezier(.2,.7,.2,1)";
 const pad = () => (innerWidth < 700 ? 0 : 48);
 /** The middle of the viewer's stage (the whole screen). */
 const centre = (): [number, number] => [innerWidth / 2, innerHeight / 2];
 
 export function Viewer({ version, stripe }: { version: ColourVersion; stripe: boolean }) {
+  const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+  const [canFill, setCanFill] = useState(false);
+  const [filled, setFilled] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
   const [entry, setEntry] = useState<ViewerEntry | null>(null);
@@ -146,6 +159,7 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
       const d = dialog.current;
       if (!d) return;
       V.current.origin = origin;
+      setCanFill(document.fullscreenEnabled);
       document.documentElement.classList.add("viewer-open");
       d.showModal();
       d.querySelector<HTMLButtonElement>(".vw-close")?.focus({ preventScroll: true });
@@ -178,10 +192,14 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
     };
   }, [open]);
 
-  const close = useCallback(() => {
-    const d = dialog.current, el = img.current, v = V.current;
-    if (!d?.open || !el) return;
+  const close = useCallback(async () => {
+    const d = dialog.current, v = V.current;
+    if (!d?.open || closing.current) return;
+    closing.current = true;
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    const el = img.current!;
     const finish = () => {
+      closing.current = false;
       d.close();
       document.documentElement.classList.remove("viewer-open");
       [d, ...d.querySelectorAll("*")].forEach((x) => x.getAnimations().forEach((a) => a.cancel()));
@@ -189,6 +207,13 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
       document.dispatchEvent(new CustomEvent("viewer:close"));
       v.origin?.closest<HTMLElement>("button, a")?.focus({ preventScroll: true });
     };
+    const slug = current.current?.slug;
+    if (slug && elsewhere(slug)) {
+      // In place of the page it was opened on, so Back still goes to where the visitor came from.
+      leaveViewer({ img: el, close: finish });
+      router.replace(workPath(slug));
+      return;
+    }
     // Return to the painting it came from, if that is the same work and still on screen.
     const back = v.origin?.isConnected && v.origin.dataset.slug === current.current?.slug ? v.origin.getBoundingClientRect() : null;
     if (prefersReducedMotion() || !back || back.bottom < 0 || back.top > innerHeight) {
@@ -200,7 +225,22 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
     d.querySelectorAll(".vw-top, .vw-bar, .vw-hint").forEach((x) => x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
     d.animate([{ backgroundColor: getComputedStyle(d).backgroundColor }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: 420, fill: "forwards" });
     el.animate([{ transform: el.style.transform }, { transform: t1 }], { duration: 440, easing: "cubic-bezier(.3,0,.2,1)", fill: "forwards" }).onfinish = finish;
+  }, [router]);
+
+  // The work's own page is fetched while it is looked at, so closing the viewer goes there at once.
+  useEffect(() => {
+    if (!entry || !elsewhere(entry.slug)) return;
+    const timer = setTimeout(() => router.prefetch(workPath(entry.slug), { kind: "full" as PrefetchKind }), 200);
+    return () => clearTimeout(timer);
+  }, [entry, router]);
+
+  // The whole screen, without the browser's bars. An iPhone's browser can't, so the button isn't there.
+  useEffect(() => {
+    const onChange = () => setFilled(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+  const fill = () => void (document.fullscreenElement ? document.exitFullscreen() : screen.current!.requestFullscreen({ navigationUI: "hide" })).catch(() => {});
 
   const step = useCallback(
     (d: number) => {
@@ -352,9 +392,11 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
       style={{ "--vwall": skin.bg, "--vtint": entry?.valoTint ?? (entry ? accentOf(entry.picture) : undefined), "--accent": entry ? accentOf(entry.picture) : undefined } as CSSProperties}
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        void close();
       }}
     >
+      {/* What fills the screen: a dialog itself may not. */}
+      <div className="vw-screen" ref={screen}>
       <div className="vw-stage" ref={stage}>
         {/* A new image element for each work: see mount(). React's updates leave the place and zoom set on it alone. */}
         <picture key={entry?.picture.renditionId ?? ""}>
@@ -384,7 +426,7 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
         <i className="vw-pal" aria-hidden="true" hidden={!stripe}>
           {entry?.picture.palette.map((c, i) => <span key={i} style={{ "--c": c } as CSSProperties} />)}
         </i>
-        <button type="button" className="vw-btn vw-close" aria-label={t.viewer.close} onClick={close}>
+        <button type="button" className="vw-btn vw-close" aria-label={t.viewer.close} onClick={() => void close()}>
           <Icon name="close" />
         </button>
       </div>
@@ -402,13 +444,17 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
         <button type="button" className="vw-btn" aria-label={t.viewer.zoomOut} onClick={() => zoomAt(V.current.s / 1.6, ...centre(), true)}>
           <Icon name="minus" />
         </button>
-        <span className="vw-zoom">{zoomText}</span>
+        <button type="button" className="vw-zoom" aria-label={`${t.viewer.reset}, ${zoomText}`} title={t.viewer.reset} onClick={reset}>
+          {zoomText}
+        </button>
         <button type="button" className="vw-btn" aria-label={t.viewer.zoomIn} onClick={() => zoomAt(V.current.s * 1.6, ...centre(), true)}>
           <Icon name="plus" />
         </button>
-        <button type="button" className="vw-btn" aria-label={t.viewer.reset} onClick={reset}>
-          <Icon name="fit" />
-        </button>
+        {canFill ? (
+          <button type="button" className="vw-btn" aria-label={filled ? t.viewer.leaveFullscreen : t.viewer.fullscreen} onClick={fill}>
+            <Icon name={filled ? "unfill" : "fill"} />
+          </button>
+        ) : null}
         {entry?.turnable ? (
           <button type="button" className="vw-btn" data-vw="turn" aria-label={t.viewer.turn} aria-pressed={turned} onClick={turn}>
             <Icon name="turn" />
@@ -416,6 +462,7 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
         ) : null}
       </div>
       <p className="vw-hint">{t.viewer.hint}</p>
+      </div>
     </dialog>
   );
 }

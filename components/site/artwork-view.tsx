@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { BackLink } from "@/components/public/back-link";
 import { Framed } from "@/components/public/framed";
 import { HeartButton } from "@/components/public/heart-button";
 import { Icon } from "@/components/public/icon";
@@ -30,7 +31,8 @@ function neighbours(works: PublicArtworkCard[], id: string) {
 
 function Neighbour({ work, dir }: { work: PublicArtworkCard; dir: "prev" | "next" }) {
   return (
-    <Link prefetch className={`nb nb-${dir}`} href={`/teokset/${work.slug}`}>
+    // in place of this page, so Back goes to where the visitor came from rather than through every work seen
+    <Link prefetch replace className={`nb nb-${dir}`} href={`/teokset/${work.slug}`}>
       <span className="nb-k">{dir === "prev" ? `←\u00a0${t.work.prev}` : `${t.work.next}\u00a0→`}</span>
       {work.picture ? <Picture picture={work.picture} alt="" slug={work.slug} sizes="88px" /> : null}
       <span className="nb-t">{work.title}</span>
@@ -70,6 +72,7 @@ export function ArtworkView({ work, site }: { work: PublicArtwork; site: SiteDat
 
   return (
     <article className="p-work" data-block={`work:${work.slug}`} data-block-title={work.title} {...surfaceAttributes(surface)} data-amb={accent}>
+      <BackLink />
       <div className="work-wall" data-view-scope="" style={accentStyle}>
         {entry ? (
           <ViewButton

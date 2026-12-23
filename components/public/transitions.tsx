@@ -92,8 +92,18 @@ function clearNames() {
 const scrolls = new Map<string, number>();
 const here = () => location.pathname;
 
+interface LeftViewer {
+  img: HTMLImageElement;
+  /** Closes the viewer, once the page under it is the new one. */
+  close: () => void;
+}
+/** The viewer is about to change the page to the work it shows: its painting flies into its place there. */
+export function leaveViewer(viewer: LeftViewer) {
+  pending = { kind: "push", origin: null, from: here(), viewer };
+}
+
 /** What the next commit is: a link followed (with the picture that was clicked), or a step through history. */
-let pending: { kind: "push"; origin: HTMLImageElement | null; from: string } | { kind: "pop"; from: string; named: boolean; morphed: boolean } | null = null;
+let pending: { kind: "push"; origin: HTMLImageElement | null; from: string; viewer?: LeftViewer } | { kind: "pop"; from: string; named: boolean; morphed: boolean } | null = null;
 let redispatching = false;
 let firstPage = true;
 
@@ -105,12 +115,17 @@ function carryOver(img: Element) {
 }
 
 /** Names the old page's painting: the one that will move into, or out of, an artwork page. */
-function nameOldPage(from: Route, to: Route, origin: HTMLImageElement | null) {
+function nameOldPage(from: Route, to: Route, origin: HTMLImageElement | null, viewer?: LeftViewer) {
   clearNames();
   carried = "";
   // The page itself fades as well: React leaves the root out of the transition (so the new page would simply be there
   // under the moving painting) unless <html> carries a name of its own.
   name(document.documentElement, "root");
+  if (viewer) {
+    name(viewer.img, "morph");
+    carry(viewer.img);
+    return true;
+  }
   let morphIn = false;
   if (to.work) {
     const source = origin && origin.dataset.slug === to.work && shareable(origin) ? origin : findWork(to.work);
@@ -173,12 +188,13 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
     // Back and Forward: the scroll position was noted, and the old page named, in onPopState.
     if (p?.kind === "pop") return { morphIn: p.morphed, pop: true };
     scrolls.set(previous.path, scrollY);
-    const morphIn = nameOldPage(parse(previous.path), parse(this.props.path), p?.kind === "push" ? p.origin : null);
+    const morphIn = nameOldPage(parse(previous.path), parse(this.props.path), p?.kind === "push" ? p.origin : null, p?.viewer);
     return { morphIn, pop: false };
   }
 
   componentDidUpdate(previous: { path: string }, _state: unknown, snapshot: { morphIn: boolean; pop: boolean } | null) {
     if (!snapshot) return;
+    if (pending?.kind === "push") pending.viewer?.close();
     const from = parse(previous.path), to = parse(this.props.path);
     window.scrollTo({ top: snapshot.pop ? (scrolls.get(this.props.path) ?? 0) : 0, behavior: "instant" });
     // After the first page, everything arrives at rest: opening motion would fight the page change.
