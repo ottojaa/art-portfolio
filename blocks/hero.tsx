@@ -34,7 +34,11 @@ export const heroSchema = z.object({
     works: workIds(1),
     ...text(d.eyebrow, d.title, d.seinaText),
     wall: wall("auto"),
-    align: z.enum(["left", "right"]).catch("left"),
+    /**
+     * Which side of the painting the text is on, on a computer. Pages saved before this carry `align`, whose both
+     * values drew the text on the right; it is not read any more, so those pages keep their text there.
+     */
+    textSide: z.enum(["right", "left"]).catch("right"),
     /** The light comes up on the painting. */
     light: z.boolean().catch(true)
   }),

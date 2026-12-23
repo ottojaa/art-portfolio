@@ -218,7 +218,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
   const wall = wallHex(b.wall, wallFor(colours(work)));
   return (
     <section
-      className={`hero hero-seina tone-${tone(wall)} align-${b.align}${b.light ? " with-light" : ""}`}
+      className={`hero hero-seina tone-${tone(wall)} text-${b.textSide}${b.eyebrow || b.text ? "" : " name-only"}${b.light ? " with-light" : ""}`}
       data-block="hero"
       style={{ "--wall": wall, "--accent": accentOf(colours(work)) } as CSSProperties}
     >

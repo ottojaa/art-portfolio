@@ -14,9 +14,8 @@ export const starterHome = (): PageContent => ({
       id: "aloitus-hero",
       type: "hero",
       v: 1,
-      // The text on the right gives the painting the wide side of the wall, and the light.
       // Every style starts as quiet as the first, so trying another never puts words in her mouth.
-      props: { style: "seina", seina: { ...quiet, align: "right" }, lahikuva: quiet, ripustus: quiet, varikentta: quiet, vuorottelu: quiet, panoraama: quiet }
+      props: { style: "seina", seina: quiet, lahikuva: quiet, ripustus: quiet, varikentta: quiet, vuorottelu: quiet, panoraama: quiet }
     },
     { id: "aloitus-viimeksi", type: "viimeksi-lisatyt", v: 1, props: {} },
     { id: "aloitus-kaikki", type: "kaikki-teokset", v: 1, props: { text: "" } }

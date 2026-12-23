@@ -13,6 +13,7 @@ export function SiteFrame({
   pages,
   path,
   start,
+  afterHeader,
   afterMain,
   end,
   children
@@ -22,6 +23,7 @@ export function SiteFrame({
   /** The page's address as the site knows it, when the browser's address is another one (the CMS's frame). */
   path?: string;
   start?: ReactNode;
+  afterHeader?: ReactNode;
   afterMain?: ReactNode;
   end?: ReactNode;
   children: ReactNode;
@@ -33,6 +35,7 @@ export function SiteFrame({
         {t.site.skipToContent}
       </a>
       <SiteHeader siteName={settings.siteName} pages={pages} path={path} />
+      {afterHeader}
       <main id="sisalto" className="site-main" tabIndex={-1}>
         {children}
       </main>

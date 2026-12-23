@@ -1090,6 +1090,9 @@ fieldset.control {
 .narrowHidden {
   display: inline;
 }
+.narrowOnly {
+  display: none;
+}
 
 /* ---- Phones and narrow windows: the panel is a sheet over the page. */
 @media (max-width: 899px) {
@@ -1146,6 +1149,17 @@ fieldset.control {
   }
   .narrowHidden {
     display: none;
+  }
+  .narrowOnly {
+    display: inline;
+  }
+  .sectionName {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
   }
   .stepButtons {
     display: flex;
