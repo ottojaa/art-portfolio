@@ -150,7 +150,7 @@ export const editorFi = {
       work: "Teos",
       works: "Teokset",
       wall: "Seinän väri",
-      align: "Tekstin paikka",
+      textSide: "Tekstin paikka",
       left: "Vasen",
       right: "Oikea",
       light: "Valo syttyy teokseen",

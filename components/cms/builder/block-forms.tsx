@@ -161,7 +161,7 @@ export function HeroForm({ ctx, props }: { ctx: FormContext; props: HeroProps })
         {style === "seina" ? (
           <>
             <Swatches label={h.wall} value={String(s.wall)} options={[autoSwatch(autoWall), ...herWalls()]} onChange={setS("wall", h.wall)} />
-            <Choice label={h.align} value={String(s.align)} options={[["left", h.left], ["right", h.right]]} onChange={setS("align", h.align)} />
+            <Choice label={h.textSide} value={String(s.textSide)} options={[["left", h.left], ["right", h.right]]} onChange={setS("textSide", h.textSide)} />
             <Switch label={h.light} hint={h.lightHint} checked={Boolean(s.light)} onChange={setS("light", h.light)} />
           </>
         ) : null}
