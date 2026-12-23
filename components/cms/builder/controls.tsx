@@ -16,11 +16,13 @@ const b = te.builder;
 export interface Swatch {
   value: string;
   name: string;
-  /** The colour shown; for "auto", the colour it would be now, if known. */
+  /** The colour shown; for the automatic choice, the colour it would be now, if known. */
   hex: string | null;
+  /** The automatic choice: marked with an A, as its colour can be the same as another one's. */
+  auto?: boolean;
 }
 
-/** A choice of colour, as round swatches. "auto" shows an A. */
+/** A choice of colour, as round swatches. */
 export function Swatches({ label, value, options, onChange, note }: { label: string; value: string; options: Swatch[]; onChange: (value: string) => void; note?: string }) {
   const name = useId();
   const current = options.find((o) => o.value === value);
@@ -35,7 +37,7 @@ export function Swatches({ label, value, options, onChange, note }: { label: str
           <label key={o.value} className={styles.swatch} title={o.name}>
             <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} aria-label={o.name} />
             <span style={{ background: o.hex ?? "repeating-linear-gradient(45deg,#e7e1d7 0 6px,#f6f2eb 6px 12px)" }} data-tone={o.hex ? tone(o.hex) : "light"}>
-              {o.value === "auto" ? "A" : ""}
+              {o.auto ? "A" : ""}
             </span>
           </label>
         ))}

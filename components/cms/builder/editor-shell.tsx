@@ -145,11 +145,21 @@ export function saveLine(form: SaveState, waiting: boolean, texts = { restored: 
 }
 
 export function SaveLine({ form, waiting, className }: { form: SaveState; waiting: boolean; className?: string }) {
-  const line = saveLine(form, waiting, { restored: b.restoredLocal, otherTab: b.otherTab });
+  const texts = { restored: b.restoredLocal, otherTab: b.otherTab };
+  const line = saveLine(form, waiting, texts);
+  // The phone's sheet has room for one short line: that it is saved. Julkaise is right above it.
+  const short = saveLine(form, false, texts);
   return (
     <p className={`${styles.saveLine} ${className ?? ""}`} role="status" aria-live="polite" data-state={form.status}>
       {form.status === "offline" ? <Icon name="wifiOff" size={18} /> : form.status === "saved" && form.savedAt ? <Icon name="check" size={18} /> : null}
-      {line ? <span>{line}</span> : null}
+      {line === short ? (
+        line ? <span>{line}</span> : null
+      ) : (
+        <>
+          <span className={styles.narrowHidden}>{line}</span>
+          <span className={styles.narrowOnly}>{short}</span>
+        </>
+      )}
     </p>
   );
 }
