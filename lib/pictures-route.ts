@@ -10,7 +10,8 @@ const TYPES = { avif: "image/avif", webp: "image/webp" } as const;
 
 /**
  * Serves a web picture. A published work's pictures are public and cached for a year (the address changes when
- * the picture does). Pictures of drafts, hidden or binned works go only to a signed-in session.
+ * the picture does); a cache in front of the site keeps them an hour, so a work she hides goes from there too.
+ * Pictures of drafts, hidden or binned works go only to a signed-in session.
  */
 export async function servePicture(renditionId: string, file: string): Promise<Response> {
   if (!z.uuid().safeParse(renditionId).success) return new Response(null, { status: 404 });
@@ -24,6 +25,7 @@ export async function servePicture(renditionId: string, file: string): Promise<R
       "content-type": TYPES[found.file.format],
       "content-length": String(bytes.length),
       "cache-control": found.access === "public" ? "public, max-age=31536000, immutable" : "private, no-store",
+      ...(found.access === "public" ? { "cdn-cache-control": "public, max-age=3600" } : {}),
       "x-content-type-options": "nosniff"
     }
   });

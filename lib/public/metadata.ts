@@ -1,20 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { pictureUrl } from "@/lib/pictures";
+import { siteOrigin } from "@/lib/request";
 import type { PublicPicture } from "./types";
-
-/** This site's own address, from the request (behind the proxy, from the headers it forwards). */
-async function origin(): Promise<URL | undefined> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (!host) return undefined;
-  const proto = h.get("x-forwarded-proto") ?? (/^(localhost|127\.|\[::1\])/.test(host) ? "http" : "https");
-  try {
-    return new URL(`${proto}://${host}`);
-  } catch {
-    return undefined;
-  }
-}
 
 /** The picture a link preview shows: the WebP closest to 1200 px wide. */
 export function previewImage(picture: Pick<PublicPicture, "renditionId" | "files">) {
@@ -42,7 +30,7 @@ export async function pageMetadata({
   return {
     ...(title ? { title } : {}),
     description,
-    metadataBase: await origin(),
+    metadataBase: siteOrigin(await headers()),
     openGraph: {
       title: title ?? siteName,
       description,

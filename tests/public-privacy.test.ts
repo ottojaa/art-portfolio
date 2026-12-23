@@ -99,6 +99,7 @@ describe("the public queries", () => {
       if (picture.artwork_id === published) {
         expect(response.status).toBe(200);
         expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+        expect(response.headers.get("cdn-cache-control")).toBe("public, max-age=3600");
         expect(response.headers.get("content-type")).toMatch(/^image\/(avif|webp)$/);
       } else {
         expect(response.status).toBe(404);
