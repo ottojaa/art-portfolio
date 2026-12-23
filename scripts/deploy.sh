@@ -39,10 +39,10 @@ main() {
     # A site that can't save photos looks healthy until someone adds one.
     docker exec art-portfolio test -w /data/storage || { echo "ERROR: the photo storage isn't writable" >&2; exit 1; }
 
-    # Remove the images this deploy replaced, by id. Not `docker image prune`: that would take other apps' too.
+    # Remove the images this deploy replaced, by id (newer Docker has already done it). Not `docker image prune`: that would take other apps' too.
     after=$(image_ids)
     for id in $before; do
-        grep -qxF "$id" <<<"$after" || docker image rm "$id" >/dev/null || true
+        grep -qxF "$id" <<<"$after" || docker image rm "$id" >/dev/null 2>&1 || true
     done
 
     echo "Deployed $(git rev-parse --short HEAD)"
