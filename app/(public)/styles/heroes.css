@@ -94,6 +94,7 @@
   .hero { grid-template-columns: 1fr !important; min-height: auto; padding: 88px var(--pad, 20px) 48px; gap: 30px; }
   .hero h1 { font-size: 44px; }
   .hero-seina.text-left .hs-art { order: 0; }
+  .hero-seina.name-only:is(.text-left, .text-right) .hs-light { --lx: 50%; }
   .hs-art, .hl-frame { width: 100%; }
   .hl-frame { order: -1; }
   .hr-wall { gap: 12px; flex-wrap: wrap; justify-content: center; }
