@@ -347,7 +347,7 @@ export const editorFi = {
     computer: "Tietokone",
     width: "Leveys",
     close: "Sulje esikatselu",
-    noHearts: "Esikatselussa sydäntä ei voi antaa."
+    noHearts: "Esikatselussa ei voi tykätä."
   }
 };
 

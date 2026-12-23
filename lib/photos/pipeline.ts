@@ -9,7 +9,8 @@ import { applyAdjust, cleanAdjust } from "./adjust";
 import { averageColour, blurredPreview, colourFamilies, fitWithin, luminanceMap, palette } from "./analyse";
 import { decodePhoto, type RgbImage } from "./decode";
 import { MAX_UPLOAD_BYTES, PhotoError } from "./errors";
-import { cornersAspect, cornersProblem, straighten, straightenedSize, wholePhoto } from "./perspective";
+import { estimateAspect } from "./aspect";
+import { cornersProblem, straighten, straightenedSize, wholePhoto } from "./perspective";
 import { extensionOf, mimeOf, sniffPhotoType, type PhotoType } from "./sniff";
 import {
   makeTempDir,
@@ -58,9 +59,9 @@ async function render(photo: RgbImage, corners: Corners | null, sizeCm: SizeCm |
   const quad = corners ?? wholePhoto(photo.width, photo.height);
   const warnings: PhotoWarning[] = [];
   if (!sizeCm) warnings.push("eiKokoa");
-  const aspect = sizeCm ? sizeCm.width / sizeCm.height : cornersAspect(quad);
+  const aspect = sizeCm ? sizeCm.width / sizeCm.height : estimateAspect(quad, photo.width, photo.height);
   if (sizeCm && corners) {
-    const ratio = cornersAspect(quad) / aspect;
+    const ratio = estimateAspect(quad, photo.width, photo.height) / aspect;
     if (ratio > SHAPE_WARNING_RATIO || ratio < 1 / SHAPE_WARNING_RATIO) warnings.push("muoto");
   }
   const size = straightenedSize(quad, aspect);

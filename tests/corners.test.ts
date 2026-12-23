@@ -23,6 +23,13 @@ describe("the painting's real shape", () => {
     expect(estimateAspect(corners, 4032, 3024)).toBeCloseTo(1.5, 3);
   });
 
+  it("is close for a painting leaning in one direction only, where the corners don't give away the camera's zoom", () => {
+    for (const pitch of [-35, -20, 20, 35]) {
+      const corners = cameraCorners(3024, 4032, 0.43, 0.4, pitch, 0.96, 0.3);
+      expect(Math.abs(estimateAspect(corners, 3024, 4032) / 0.43 - 1)).toBeLessThan(0.1);
+    }
+  });
+
   it("says how far it is from the size she typed", () => {
     const corners = cameraCorners(4032, 3024, 1.5, 35, 8, 0.9);
     expect(shapeMismatch(corners, 4032, 3024, 150, 100)).toBeLessThan(1.03);
