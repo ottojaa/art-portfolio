@@ -9,3 +9,8 @@ next-env.d.ts
 .env.production
 # Local data: the dev database and the photo storage (originals included).
 .data
+# On a server: settings and logs that belong to that machine.
+docker-compose.server.yml
+deploy.log
+deploy.lock
+backup.log

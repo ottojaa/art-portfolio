@@ -1,6 +1,6 @@
 name: Deploy
 
-# Manual only until the server is set up; merges to main must not deploy yet.
+# Manual only: a merge to main doesn't deploy by itself.
 on:
   workflow_dispatch:
 
@@ -21,4 +21,4 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
           script: |
-            cd /opt/art-portfolio && git pull origin main && bash scripts/deploy.sh
+            bash /opt/art-portfolio/scripts/deploy.sh

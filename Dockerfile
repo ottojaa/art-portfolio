@@ -19,9 +19,12 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     STORAGE_DIR=/data/storage
-RUN addgroup -S app && adduser -S app -G app && mkdir -p /data/storage && chown app:app /data/storage
-COPY --from=builder --chown=app:app /app/.next/standalone ./
-COPY --from=builder --chown=app:app /app/.next/static ./.next/static
-USER app
+# The image's own `node` user (uid 1000): on most servers that is also the first ordinary user, so a storage folder on
+# the host needs no special ownership.
+RUN mkdir -p /data/storage && chown node:node /data/storage
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -1,9 +1,13 @@
 # Production containers. Everything specific to the server comes from its env file (passed with --env-file):
 # POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, and optionally APP_PORT, CLIENT_IP_HEADER, and
 # ART_PORTFOLIO_STORAGE / ART_PORTFOLIO_DATABASE (a Docker volume name, or a host folder) for the originals and the
-# database. Untested here (Docker isn't run on the dev machine).
+# database. scripts/deploy.sh is the way to run it. A machine's own additions (a tunnel, say) go in an untracked
+# docker-compose.server.yml beside this file, which the scripts pick up.
+name: art-portfolio
+
 services:
   art-portfolio:
+    image: art-portfolio-app
     build:
       context: .
       dockerfile: Dockerfile
@@ -19,10 +23,19 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    # robots.txt reads the settings, so this covers the server, the database and the migrations together.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/robots.txt"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
     restart: unless-stopped
 
   # Tools: docker compose -f docker-compose.prod.yml --env-file <file> run --rm migrate pnpm user:create
   migrate:
+    image: art-portfolio-tools
     build:
       context: .
       dockerfile: Dockerfile
