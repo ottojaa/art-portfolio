@@ -41,6 +41,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 .hang { margin: 0; width: calc(var(--wcm) * var(--k) * 1px); max-width: 100%; flex: none; }
 .label { margin-top: 18px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .label .t { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--ink); }
+.label .m { white-space: nowrap; }
 .given-sm { color: var(--ink); }
 
 /* reveal: rise gently into place */

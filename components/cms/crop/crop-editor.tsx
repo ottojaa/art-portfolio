@@ -2,7 +2,7 @@
 
 // Crop and straighten: she drags the painting's four corners on the original photo (finger, mouse or arrow keys)
 // with a magnifier under the finger, types the real size that sets the shape, and sees the straightened picture
-// live. Corners are suggested where the photo makes it clear. Everything is redone from the original each time.
+// live. Everything is redone from the original each time.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { recropPhotoAction, saveArtworkEditsAction } from "@/app/hallinta/_actions/artworks";
@@ -12,7 +12,6 @@ import { formatSize } from "@/lib/format";
 import { t } from "@/lib/labels";
 import { applyAdjust, NO_ADJUST } from "@/lib/photos/adjust";
 import { estimateAspect, shapeMismatch } from "@/lib/photos/aspect";
-import { findCorners } from "@/lib/photos/find-corners";
 import { squareToQuad } from "@/lib/photos/perspective";
 import { Icon } from "../icons";
 import styles from "./crop-editor.module.css";
@@ -37,10 +36,10 @@ const parse = (value: string) => {
 };
 const ratio = (aspect: number) => `${aspect.toFixed(2).replace(".", ",")} : 1`;
 const inset = (w: number, h: number): Corners => [
-  { x: w * 0.1, y: h * 0.1 },
-  { x: w * 0.9, y: h * 0.1 },
-  { x: w * 0.9, y: h * 0.9 },
-  { x: w * 0.1, y: h * 0.9 }
+  { x: w * 0.05, y: h * 0.05 },
+  { x: w * 0.95, y: h * 0.05 },
+  { x: w * 0.95, y: h * 0.95 },
+  { x: w * 0.05, y: h * 0.95 }
 ];
 const whole = (w: number, h: number): Corners => [
   { x: 0, y: 0 },
@@ -107,29 +106,6 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     };
   }, [fit]);
 
-  /** Looks for the painting's edges in a small copy of the photo. */
-  const suggest = useCallback(() => {
-    const img = image.current;
-    if (!img) return;
-    setInfo(c.finding);
-    setTimeout(() => {
-      const scale = Math.min(1, 640 / Math.max(img.naturalWidth, img.naturalHeight));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.naturalWidth * scale);
-      canvas.height = Math.round(img.naturalHeight * scale);
-      const context = canvas.getContext("2d", { willReadFrequently: true })!;
-      context.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const found = findCorners({ data: context.getImageData(0, 0, canvas.width, canvas.height).data, width: canvas.width, height: canvas.height, channels: 4 });
-      const toOriginal = photo.width / canvas.width;
-      if (found) {
-        setCorners(found.corners.map((p) => ({ x: p.x * toOriginal, y: p.y * toOriginal })) as Corners);
-        setInfo(c.suggested);
-      } else {
-        setInfo(c.notFound);
-      }
-    }, 30);
-  }, [photo.width]);
-
   const handledLoad = useRef(false);
   function onLoad() {
     if (handledLoad.current) return;
@@ -145,8 +121,7 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
     source.current = { data: context.getImageData(0, 0, canvas.width, canvas.height), scale: canvas.width / photo.width };
     setLoaded(true);
     fit();
-    if (photo.corners) setInfo(c.kept);
-    else suggest();
+    setInfo(photo.corners ? c.kept : c.start);
   }
 
   // A photo the browser already had can finish loading before React listens for it; then its load is played again.
@@ -371,10 +346,6 @@ export function CropEditor({ artworkId, revision, input, published, photo }: Pro
             {c.lead} <span className={styles.keys}>{c.keys}</span>
           </p>
           <div className={styles.buttonRow}>
-            <button type="button" onClick={suggest} disabled={!loaded}>
-              <Icon name="star" size={18} />
-              {c.suggest}
-            </button>
             <button type="button" className="quiet" onClick={() => setCorners(whole(photo.width, photo.height))} disabled={!loaded}>
               {c.whole}
             </button>
