@@ -11,6 +11,7 @@ export const fi = {
     noWorksYet: "Teoksia ei ole vielä julkaistu.",
     works: "Teokset",
     mainNav: "Päävalikko",
+    menu: "Valikko",
     footerTagline: "Maalauksia perheelle ja ystäville",
     changeName: "Vaihda nimi",
     seeAll: "Katso kaikki",

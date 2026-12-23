@@ -109,7 +109,7 @@ export function FrameSite({ initial, edit }: { initial: FrameData; edit: boolean
       const target = event.target as Element | null;
       if (!target) return;
       if (edit) {
-        if (target.closest("dialog")) return;
+        if (target.closest("dialog, .menu-btn, .menu-veil")) return;
         const block = target.closest<HTMLElement>("[data-edit-block]");
         if (target.closest("a, button, .site-main, .site-head")) event.preventDefault();
         event.stopPropagation();
