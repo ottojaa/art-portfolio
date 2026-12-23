@@ -62,7 +62,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 .more:hover span { transform: translateX(5px); }
 
 .b-recent { padding-top: 60px; --k: var(--k-wide, 2.3); }
-.wall-row { display: flex; align-items: center; justify-content: safe center; gap: clamp(48px, 5vw, 96px); overflow-x: auto; padding: 30px var(--pad) 40px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.wall-row { display: flex; align-items: center; justify-content: safe center; --free: calc(100vw - 18px - var(--pad) - var(--across) * var(--k) * 1px); gap: clamp(32px, (var(--free) - var(--pad)) / var(--gaps), clamp(48px, 5vw, 96px)); overflow-x: auto; padding: 30px clamp(16px, var(--free) - 32px * var(--gaps), var(--pad)) 40px var(--pad); scroll-snap-type: x proximity; scrollbar-width: thin; }
 .wall-row .hang { scroll-snap-align: center; }
 .wall-row .hang .label { min-height: 3em; }
 .scale-note { padding: 0 var(--pad); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
@@ -149,7 +149,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
   .brand { font-size: 22px; }
   .nav-links { gap: 20px; }
   .b-recent { --k: var(--k-phone, 1.45); }
-  .wall-row { gap: 40px; padding-block: 16px 24px; }
+  .wall-row { gap: 40px; padding: 16px var(--pad) 24px; }
   .b-highlight { padding-top: 110px; --k: 1.7; }
   .room { gap: 72px 32px; }
   .room-head { margin-bottom: 56px; }
