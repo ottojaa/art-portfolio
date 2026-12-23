@@ -49,6 +49,8 @@ export const viimeksiLisatyt = defineBlock({
     const works = recentWorks({ props, site, place });
     if (!works.length) return null;
     const scale = recentScale(works);
+    // What the row's gaps shrink by, so that a row that nearly fits doesn't scroll.
+    const row = { "--across": works.reduce((sum, work) => sum + outerSize(work).w, 0), "--gaps": Math.max(1, works.length - 1) };
     const { style, ...attributes } = blockSection(place.key, props.title, props.walls, place.bandIndex);
     return (
       <section className="b-recent" {...attributes} style={{ ...style, "--k-wide": scale.desktop, "--k-phone": scale.phone } as CSSProperties}>
@@ -58,7 +60,7 @@ export const viimeksiLisatyt = defineBlock({
             {t.site.seeAll} <span aria-hidden="true">→</span>
           </Link>
         </div>
-        <div className="wall-row" tabIndex={0} role="group" aria-label={props.title}>
+        <div className="wall-row" style={row as CSSProperties} tabIndex={0} role="group" aria-label={props.title}>
           {works.map((work, i) => (
             <Hang key={work.id} work={work} scale={scale} index={i} />
           ))}
