@@ -128,6 +128,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 .nb-t { font-family: var(--serif); font-style: italic; font-size: 20px; }
 .nb-next { grid-template-columns: auto 88px; text-align: right; }
 .nb-next img { grid-column: 2; grid-row: 1 / 3; }
+.nb-next:only-child { margin-left: auto; }
 
 /* text page */
 .p-page { padding-top: 60px; }
@@ -166,6 +167,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
   .placard h1 { font-size: 34px; }
   /* side by side, a thumbnail and a one-line "← Edellinen" don't fit half a phone: each stacks, and the halves share the row */
   .neighbours { gap: 16px; }
+  .nb-next:only-child { max-width: 50%; }
   .nb { flex: 1 1 0; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 64px auto 1fr; gap: 6px 0; }
   /* a 64 px row, each thumbnail on its floor, so both labels line up whatever the pictures' shapes */
   .nb img { grid-row: 1; grid-column: 1; align-self: end; width: auto; height: auto; max-width: 64px; max-height: 64px; }

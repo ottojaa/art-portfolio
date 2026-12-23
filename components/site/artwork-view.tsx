@@ -169,7 +169,7 @@ export function ArtworkView({ work, site }: { work: PublicArtwork; site: SiteDat
       ) : null}
       {near ? (
         <nav className="neighbours" aria-label={t.work.otherWorks}>
-          <Neighbour work={near.prev} dir="prev" />
+          {near.prev.id === near.next.id ? null : <Neighbour work={near.prev} dir="prev" />}
           <Neighbour work={near.next} dir="next" />
         </nav>
       ) : null}

@@ -44,7 +44,12 @@
 @keyframes hl-pull { 0% { transform: scale(3.4); } 18% { transform: scale(3.4); } 100% { transform: scale(1); } }
 
 /* Ripustus: a close hang of several works at their relative sizes */
-.hero-ripustus { grid-template-columns: minmax(240px, .5fr) minmax(0, 2fr); }
+.hero-ripustus { grid-template-columns: minmax(240px, .7fr) minmax(0, 2fr); }
+/* The heading follows its own narrow column, so a long surname stays in one piece. */
+@media (min-width: 761px) {
+  .hr-text { container-type: inline-size; }
+  .hr-text h1 { font-size: clamp(38px, 18cqi, 84px); }
+}
 .hr-wall { display: flex; align-items: center; gap: clamp(14px, 2vw, 34px); }
 .hr-art { display: block; flex: var(--wcm) 1 0; min-width: 0; aspect-ratio: var(--ar); animation: hs-rise 1.3s calc(.2s + var(--i) * .16s) var(--ease) both;
   transition: transform .5s var(--ease); }

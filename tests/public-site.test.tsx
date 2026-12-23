@@ -65,7 +65,8 @@ describe("settings and block schemas", () => {
     expect(hero.varikentta).toMatchObject({ colour: "auto", side: "right" });
     expect(hero.vuorottelu).toMatchObject({ interval: 6 });
     expect(hero.panoraama).toMatchObject({ focus: { x: 50, y: 45 }, zoom: 1.6, blur: 3, contrast: 100, opacity: 85, bg: "auto", ink: "auto", height: "keski" });
-    for (const style of HERO_STYLES) expect(hero[style].title).not.toBe("");
+    // No words are put in her mouth; an empty heading draws the artist's name.
+    for (const style of HERO_STYLES) expect(hero[style]).toMatchObject({ eyebrow: "", title: "", text: "" });
   });
 
   it("keep every style's settings and fall back value by value", () => {

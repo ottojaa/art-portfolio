@@ -197,7 +197,8 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
             {words(b)}
           </div>
           <div className="hv-stripes" aria-hidden="true">
-            {palette.map((c, i) => (
+            {/* Not the field's own colour: on the field it would be a gap. */}
+            {palette.filter((c) => c !== field).map((c, i) => (
               <span key={i} style={{ "--c": c, "--i": i } as CSSProperties} />
             ))}
           </div>
