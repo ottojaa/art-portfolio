@@ -21,12 +21,12 @@ export interface PropImage {
 }
 
 export const PROPS: Record<RoomProp, PropImage> = {
-  sohva: { file: "/room/sohva.webp", w: 1247, h: 568, K: 4, origin: { x: 554, y: 377 }, dims: { w: 212.2, h: 90.9, d: 90.8 } },
-  nojatuoli: { file: "/room/nojatuoli.webp", w: 755, h: 622, K: 4, origin: { x: 302, y: 421 }, dims: { w: 82, h: 102.3, d: 98.7 } },
-  tv: { file: "/room/tv.webp", w: 1124, h: 627, K: 4, origin: { x: 476, y: 506 }, dims: { w: 160, h: 124.2, d: 40.2 } },
-  lamppu: { file: "/room/lamppu.webp", w: 922, h: 1184, K: 4, origin: { x: 461, y: 1062 }, dims: { w: 40.4, h: 165.2, d: 40.4 } },
-  kasvi: { file: "/room/kasvi.webp", w: 747, h: 702, K: 4, origin: { x: 282, y: 549 }, dims: { w: 58.7, h: 135, d: 63.4 } },
-  poyta: { file: "/room/poyta.webp", w: 554, h: 470, K: 4, origin: { x: 212, y: 342 }, dims: { w: 45, h: 81.7, d: 45 } }
+  sohva: { file: "/room/sohva.webp", w: 1583, h: 709, K: 5, origin: { x: 705, y: 471 }, dims: { w: 217.6, h: 90.8, d: 94.1 } },
+  nojatuoli: { file: "/room/nojatuoli.webp", w: 942, h: 778, K: 5, origin: { x: 377, y: 526 }, dims: { w: 82, h: 102.3, d: 98.7 } },
+  tv: { file: "/room/tv.webp", w: 1400, h: 780, K: 5, origin: { x: 593, y: 628 }, dims: { w: 160, h: 123.2, d: 40 } },
+  lamppu: { file: "/room/lamppu.webp", w: 1152, h: 1478, K: 5, origin: { x: 576, y: 1326 }, dims: { w: 40.3, h: 165.1, d: 40.3 } },
+  kasvi: { file: "/room/kasvi.webp", w: 921, h: 880, K: 5, origin: { x: 346, y: 685 }, dims: { w: 56.5, h: 135, d: 65.5 } },
+  poyta: { file: "/room/poyta.webp", w: 690, h: 585, K: 5, origin: { x: 264, y: 425 }, dims: { w: 45, h: 81.4, d: 45 } }
 };
 
 /** The camera looks at the wall from this many degrees above. */
