@@ -37,6 +37,9 @@ function geometric(animation: Animation) {
   }
 }
 const moving = (el: Element | null) => !!el && el.getAnimations().some((a) => a.playState === "running" && geometric(a));
+/** The same for what holds the picture, where a transition is only the few pixels a link lifts under the pointer. */
+const drifting = (el: Element | null) =>
+  !!el && el.getAnimations().some((a) => a.playState === "running" && !(a instanceof CSSTransition) && geometric(a));
 /**
  * What moves between the pages: the picture with whatever is drawn right around it, which is its frame, mat and glass
  * and the element its shadow falls from. A shadow left behind on the page would be an empty box where the painting was.
@@ -65,9 +68,9 @@ function clipped(el: Element, r: DOMRect) {
 }
 
 export function shareable(el: Element | null): el is HTMLElement {
-  if (!el || el.closest('[data-nomorph], [aria-hidden="true"]') || moving(el) || moving(el.closest("a"))) return false;
+  if (!el || el.closest('[data-nomorph], [aria-hidden="true"]') || moving(el) || drifting(el.closest("a"))) return false;
   const box = shared(el);
-  if (box !== el && moving(box)) return false;
+  if (box !== el && drifting(box)) return false;
   const r = box.getBoundingClientRect();
   if (!r.width || !r.height) return false;
   const seen =
@@ -94,9 +97,17 @@ let pending: { kind: "push"; origin: HTMLImageElement | null; from: string } | {
 let redispatching = false;
 let firstPage = true;
 
+/** The file the moving painting was showing: the new page shows it too until its own size has loaded. */
+let carried = "";
+const carry = (img: Element | null | undefined) => (carried = img instanceof HTMLImageElement && img.complete ? img.currentSrc : "");
+function carryOver(img: Element) {
+  if (carried && img instanceof HTMLImageElement) img.style.backgroundImage = `url("${carried}")`;
+}
+
 /** Names the old page's painting: the one that will move into, or out of, an artwork page. */
 function nameOldPage(from: Route, to: Route, origin: HTMLImageElement | null) {
   clearNames();
+  carried = "";
   // The page itself fades as well: React leaves the root out of the transition (so the new page would simply be there
   // under the moving painting) unless <html> carries a name of its own.
   name(document.documentElement, "root");
@@ -105,12 +116,16 @@ function nameOldPage(from: Route, to: Route, origin: HTMLImageElement | null) {
     const source = origin && origin.dataset.slug === to.work && shareable(origin) ? origin : findWork(to.work);
     if (source) {
       name(shared(source), "morph");
+      carry(source);
       morphIn = true;
     }
   }
   if (from.work && !to.work) {
     const big = document.querySelector<HTMLElement>("[data-morph]");
-    if (big) name(shared(big), "morph");
+    if (big) {
+      name(shared(big), "morph");
+      carry(big);
+    }
   }
   return morphIn;
 }
@@ -120,13 +135,27 @@ function nameNewPage(from: Route, to: Route, morphIn: boolean) {
   if (to.work) {
     const big = document.querySelector<HTMLElement>("[data-morph]");
     if (big && (morphIn || from.work)) name(shared(big), "morph");
+    if (big && morphIn) carryOver(big);
   } else if (from.work) {
     // The thumbnail of the work we came from, if it is on screen: the big painting shrinks into it. Otherwise the big
     // one fades out with the page instead of hanging over the new one.
     const thumb = findWork(from.work);
-    if (thumb) name(shared(thumb), "morph");
-    else document.documentElement.setAttribute("data-vt-solo", "");
+    if (thumb) {
+      name(shared(thumb), "morph");
+      thumb.loading = "eager";
+      thumb.decoding = "sync";
+      carryOver(thumb);
+    } else document.documentElement.setAttribute("data-vt-solo", "");
   }
+}
+
+/**
+ * The new page is in place when the change starts: what is on screen doesn't also rise into view, which would move the
+ * spot the painting is flying to. Going back, nothing further down does either, as it has been seen.
+ */
+function settle(all: boolean) {
+  const waiting = $$("[data-reveal]:not([data-seen])", main());
+  for (const el of all ? waiting : waiting.filter((e) => e.getBoundingClientRect().top < innerHeight)) el.setAttribute("data-seen", "");
 }
 
 function afterTransition() {
@@ -152,9 +181,10 @@ class Commit extends Component<{ path: string; onDone: (path: string) => void }>
     if (!snapshot) return;
     const from = parse(previous.path), to = parse(this.props.path);
     window.scrollTo({ top: snapshot.pop ? (scrolls.get(this.props.path) ?? 0) : 0, behavior: "instant" });
-    nameNewPage(from, to, snapshot.morphIn);
-    // After the first page, heroes arrive at rest: their opening motion would fight the page change.
+    // After the first page, everything arrives at rest: opening motion would fight the page change.
     if (!firstPage) document.documentElement.setAttribute("data-arrived", "");
+    settle(snapshot.pop);
+    nameNewPage(from, to, snapshot.morphIn);
     main().focus({ preventScroll: true });
     pending = null;
     this.props.onDone(this.props.path);

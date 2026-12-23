@@ -4,6 +4,7 @@
 // into the brushwork on the largest picture, drag to move, arrows or a swipe to the previous and next work, and a
 // quarter turn for works that hang either way. It opens from the painting on the page and returns to it.
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import type { ColourVersion } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 import { srcSet, pictureUrl } from "@/lib/pictures";
@@ -26,6 +27,23 @@ const loadList = () =>
       listPromise = null;
       return [];
     }));
+
+/** Fetches a work's picture at the width it will be shown at, so it is there when the visitor steps to it. */
+function preload({ picture }: ViewerEntry, width: number) {
+  const box = document.createElement("picture");
+  for (const format of ["avif", "webp"] as const) {
+    const source = document.createElement("source");
+    source.type = `image/${format}`;
+    source.sizes = `${width}px`;
+    source.srcset = srcSet(picture.renditionId, picture.files, format);
+    box.append(source);
+  }
+  const img = document.createElement("img");
+  box.append(img);
+  const largest = picture.files.filter((f) => f.format === "webp").at(-1);
+  if (largest) img.src = pictureUrl(picture.renditionId, largest.file);
+  return img;
+}
 
 const EASE = "cubic-bezier(.2,.7,.2,1)";
 const pad = () => (innerWidth < 700 ? 0 : 48);
@@ -106,18 +124,35 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
     [apply, fitRect]
   );
 
+  /**
+   * Puts a work on the stage. Each work has an image element of its own (keyed below), in the page before it is laid
+   * out: one element for all would keep showing the last work, stretched to the new one's shape, until its file came.
+   */
+  const mount = useCallback(
+    (e: ViewerEntry) => {
+      const width = Math.ceil(fitRect(e).w);
+      flushSync(() => {
+        setSizes(`${width}px`);
+        setEntry(e);
+      });
+      current.current = e;
+      return layout(e);
+    },
+    [fitRect, layout]
+  );
+
   const open = useCallback<Opener>(
     (e, origin) => {
       const d = dialog.current;
       if (!d) return;
       V.current.origin = origin;
-      setEntry(e);
-      current.current = e;
       document.documentElement.classList.add("viewer-open");
       d.showModal();
       d.querySelector<HTMLButtonElement>(".vw-close")?.focus({ preventScroll: true });
       loadList().then((all) => setList(all.some((x) => x.slug === e.slug) ? all : [e]));
-      const to = layout(e);
+      const to = mount(e);
+      // The picture it grows out of stands in until the full-screen one has loaded.
+      if (origin instanceof HTMLImageElement && origin.complete && origin.currentSrc) img.current!.style.backgroundImage = `url("${origin.currentSrc}")`;
       const from = origin?.getBoundingClientRect();
       if (prefersReducedMotion() || !from || !from.width) {
         d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: prefersReducedMotion() ? 150 : 300 });
@@ -133,7 +168,7 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
         { duration: 520, easing: "cubic-bezier(.2,.75,.15,1)" }
       );
     },
-    [layout]
+    [mount]
   );
 
   useEffect(() => {
@@ -173,20 +208,26 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
       if (all.length < 2 || !current.current) return;
       const i = all.findIndex((x) => x.slug === current.current!.slug);
       const next = all[(i + d + all.length) % all.length]!;
-      const show = () => {
-        setEntry(next);
-        current.current = next;
-        layout(next);
-      };
+      if (prefersReducedMotion()) return void mount(next);
       const el = img.current!;
-      if (prefersReducedMotion()) return show();
       el.animate([{ opacity: 1, transform: el.style.transform }, { opacity: 0, transform: `translateX(${-d * 40}px)` }], { duration: 160, easing: "ease-in" }).onfinish = () => {
-        show();
-        el.animate([{ opacity: 0, transform: `translateX(${d * 40}px)` }, { opacity: 1, transform: "translateX(0)" }], { duration: 280, easing: EASE });
+        mount(next);
+        img.current!.animate([{ opacity: 0, transform: `translateX(${d * 40}px)` }, { opacity: 1, transform: "translateX(0)" }], { duration: 280, easing: EASE });
       };
     },
-    [layout, list]
+    [mount, list]
   );
+
+  // The works on either side are fetched while this one is looked at.
+  useEffect(() => {
+    if (!entry || list.length < 2) return;
+    const i = list.findIndex((x) => x.slug === entry.slug);
+    if (i < 0) return;
+    for (const d of [1, -1]) {
+      const near = list[(i + d + list.length) % list.length]!;
+      preload(near, Math.ceil(fitRect(near).w));
+    }
+  }, [entry, list, fitRect]);
 
   const turn = useCallback(() => {
     const v = V.current, r = stageRect(), p = pad();
@@ -315,8 +356,8 @@ export function Viewer({ version, stripe }: { version: ColourVersion; stripe: bo
       }}
     >
       <div className="vw-stage" ref={stage}>
-        {/* One image element for every work, so the place and zoom set on it survive React's updates. */}
-        <picture>
+        {/* A new image element for each work: see mount(). React's updates leave the place and zoom set on it alone. */}
+        <picture key={entry?.picture.renditionId ?? ""}>
           {entry ? <source type="image/avif" srcSet={srcSet(entry.picture.renditionId, entry.picture.files, "avif")} sizes={sizes} /> : null}
           {entry ? <source type="image/webp" srcSet={srcSet(entry.picture.renditionId, entry.picture.files, "webp")} sizes={sizes} /> : null}
           <img

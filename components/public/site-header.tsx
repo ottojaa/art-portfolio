@@ -73,7 +73,7 @@ export function SiteHeader({ siteName, pages, path: givenPath }: { siteName: str
   return (
     // data-menu is set on the page itself, before React wakes up (fitHeader).
     <header ref={head} className={`site-head${scrolled || open ? " scrolled" : ""}${open ? " open" : ""}`} suppressHydrationWarning>
-      <Link className="brand" href="/" aria-current={path === "/" ? "page" : undefined} onClick={close}>
+      <Link prefetch className="brand" href="/" aria-current={path === "/" ? "page" : undefined} onClick={close}>
         {siteName}
       </Link>
       {open ? <div className="menu-veil" aria-hidden="true" onClick={close} /> : null}
@@ -95,11 +95,11 @@ export function SiteHeader({ siteName, pages, path: givenPath }: { siteName: str
           <span aria-hidden="true" />
         </button>
         <div id={linksId} className="nav-links" onClick={close}>
-          <Link href="/teokset" aria-current={current("/teokset") ? "page" : undefined}>
+          <Link prefetch href="/teokset" aria-current={current("/teokset") ? "page" : undefined}>
             {t.site.works}
           </Link>
           {pages.map((page) => (
-            <Link key={page.slug} href={`/${page.slug}`} aria-current={current(`/${page.slug}`) ? "page" : undefined}>
+            <Link prefetch key={page.slug} href={`/${page.slug}`} aria-current={current(`/${page.slug}`) ? "page" : undefined}>
               {page.title}
             </Link>
           ))}
