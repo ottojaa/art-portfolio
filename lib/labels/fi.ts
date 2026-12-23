@@ -8,11 +8,12 @@ export const fi = {
     allWorks: "Kaikki teokset",
     home: "Etusivu",
     notFound: "Sivua ei löytynyt.",
-    noWorksYet: "Teoksia ei ole vielä julkaistu.",
+    /** The site before its first painting. */
+    beingHung: "Näyttelyä ripustetaan.",
     works: "Teokset",
     mainNav: "Päävalikko",
     footerTagline: "Maalauksia perheelle ja ystäville",
-    changeName: "Vaihda nimi",
+    changeName: "Vaihda nimesi",
     seeAll: "Katso kaikki",
     worksCount: (n: number) => `${n} ${n === 1 ? "teos" : "teosta"}`,
     scaleNote: "1 metri. Teokset on ripustettu oikeassa kokosuhteessa.",
@@ -24,7 +25,7 @@ export const fi = {
     errorText: "Sivua ei voitu näyttää juuri nyt. Yritä hetken päästä uudelleen.",
     tryAgain: "Yritä uudelleen",
     backHome: "Etusivulle",
-    description: (artist: string) => `${artist}: maalauksia perheelle ja ystäville.`
+    description: (artist: string | null) => (artist ? `${artist}: maalauksia perheelle ja ystäville.` : "Maalauksia perheelle ja ystäville.")
   },
   works: {
     view: "Näkymä",
@@ -240,7 +241,7 @@ export const fi = {
       hearts: "Sydämet",
       more: "Muuta",
       pages: "Sivut",
-      settings: "Asetukset",
+      settings: "Ulkoasu ja nimet",
       bin: "Roskakori",
       password: "Salasana",
       publicSite: "Katso sivustoa",
@@ -248,7 +249,7 @@ export const fi = {
       close: "Sulje"
     },
     signIn: {
-      lead: "Kirjaudu sisään lisätäksesi ja muokataksesi teoksiasi.",
+      lead: "Täällä lisäät teoksia ja muokkaat sivustoasi.",
       remembered: "Tämä laite muistaa sinut vuoden ajan."
     },
     home: {
@@ -302,7 +303,7 @@ export const fi = {
     },
     upload: {
       title: "Lisää teos",
-      lead: "Aloita kuvasta. Voit ottaa sen nyt tai valita valmiin kuvan. Useasta kuvasta tulee kustakin oma luonnos.",
+      lead: "Aloita kuvasta. Voit ottaa sen nyt tai valita valmiin kuvan. Jos valitset monta kuvaa, jokaisesta tulee oma luonnos.",
       takePhoto: "Ota kuva",
       choose: "Valitse kuvista",
       chooseFiles: "Valitse tiedostot",
@@ -448,7 +449,7 @@ export const fi = {
     crop: {
       title: "Rajaa ja suorista",
       lead: "Vedä neljä kulmaa maalauksen kulmiin. Kuva suoristetaan antamaasi kokoon.",
-      keys: "Voit myös valita kulman sarkaimella ja siirtää sitä nuolinäppäimillä (vaihto-näppäimen kanssa isommin askelin).",
+      keys: "Näppäimistöllä: siirry kulmaan sarkaimella ja siirrä sitä nuolinäppäimillä. Vaihtonäppäin pohjassa askel on pidempi.",
       corner: { tl: "Vasen yläkulma", tr: "Oikea yläkulma", br: "Oikea alakulma", bl: "Vasen alakulma" },
       loading: "Ladataan alkuperäistä kuvaa…",
       finding: "Etsitään maalauksen reunoja…",

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { HeroProps } from "@/blocks/hero";
+import { openingName } from "@/lib/documents/content";
 import { estimatedView, panoramaBackground, PANORAMA_HEIGHTS, readBanner, type PanoramaPicture } from "@/lib/heroes/readability";
 import { t } from "@/lib/labels";
 import { outerSize, paintingSize, sizeText } from "@/lib/public/artwork-facts";
@@ -52,17 +53,32 @@ function Art({ work, sizes, priority }: { work: PublicArtworkCard; sizes: string
 const HEADER_PX = { wide: 76, narrow: 62 };
 const rgbTriplet = (hex: string) => rgb(hex).map((x) => Math.round(x * 255)).join(" ");
 
+/** How many works each style shows: at least (topped up with the newest), and at most. */
+const HERO_WORKS: Record<HeroProps["style"], [min: number, max: number]> = {
+  seina: [1, 1],
+  lahikuva: [1, 1],
+  ripustus: [3, 5],
+  varikentta: [1, 1],
+  vuorottelu: [2, 6],
+  panoraama: [1, 1]
+};
+export const heroWorks = (hero: HeroProps, site: SiteData) => pickWorks(site, hero[hero.style].works, ...HERO_WORKS[hero.style]);
+
 export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteData; first: boolean }): ReactNode {
   const s = hero.style;
+  const works = heroWorks(hero, site);
+  // Without a heading of her own the page opens with the artist's name.
+  const words = ({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) => (
+    <HeroText eyebrow={eyebrow} title={title.trim() || openingName(site.settings)} text={text} />
+  );
   if (s === "ripustus") {
     const b = hero.ripustus;
-    const works = pickWorks(site, b.works, 3, 5);
     if (!works.length) return null;
     const wall = wallHex(b.wall, wallFor(colours(works[0]!)));
     return (
       <section className={`hero hero-ripustus tone-${tone(wall)}`} data-block="hero" style={{ "--wall": wall } as CSSProperties}>
         <div className="hr-text">
-          <HeroText {...b} />
+          {words(b)}
         </div>
         <div className="hr-wall">
           {works.map((w, i) => (
@@ -85,7 +101,6 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
 
   if (s === "vuorottelu") {
     const b = hero.vuorottelu;
-    const works = pickWorks(site, b.works, 2, 6);
     if (!works.length) return null;
     const slides = works.map((w) => {
       const wall = wallFor(colours(w));
@@ -93,14 +108,14 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
     });
     return (
       <Slideshow slides={slides} interval={b.interval}>
-        <HeroText {...b} />
+        {words(b)}
       </Slideshow>
     );
   }
 
   if (s === "panoraama") {
     const b = hero.panoraama;
-    const work = pickWorks(site, b.works, 1, 1)[0];
+    const work = works[0];
     if (!work?.picture) return null;
     const picture: PanoramaPicture = { ...work.picture, luminance: work.picture.luminance ?? null };
     const wide = readBanner(b, picture, estimatedView(b.height, { w: 1440, h: 900 }), first ? HEADER_PX.wide : 0);
@@ -138,7 +153,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
         </div>
         <div className="hp-text">
           <div className="hp-scrim" aria-hidden="true" />
-          <HeroText {...b} />
+          {words(b)}
           <Caption work={work} extra={b.zoom > 1.05 ? ` · ${t.work.detail}` : ""} />
         </div>
       </PanoramaBanner>
@@ -147,7 +162,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
 
   if (s === "lahikuva") {
     const b = hero.lahikuva;
-    const work = pickWorks(site, b.works, 1, 1)[0];
+    const work = works[0];
     if (!work) return null;
     const wall = wallHex(b.wall, wallFor(colours(work)));
     return (
@@ -162,7 +177,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
           </Link>
         </div>
         <div className="hl-text">
-          <HeroText {...b} />
+          {words(b)}
           <Caption work={work} />
         </div>
       </section>
@@ -171,7 +186,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
 
   if (s === "varikentta") {
     const b = hero.varikentta;
-    const work = pickWorks(site, b.works, 1, 1)[0];
+    const work = works[0];
     if (!work) return null;
     const palette = (work.picture?.palette.length ? work.picture.palette : [accentOf(colours(work))]).slice(0, 4);
     const field = b.colour !== "auto" ? b.colour : palette[0]!;
@@ -179,7 +194,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
       <section className={`hero hero-varikentta tone-${tone(field)} side-${b.side}`} data-block="hero" style={{ "--field": field } as CSSProperties}>
         <div className="hv-field">
           <div className="hv-text">
-            <HeroText {...b} />
+            {words(b)}
           </div>
           <div className="hv-stripes" aria-hidden="true">
             {palette.map((c, i) => (
@@ -198,7 +213,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
   }
 
   const b = hero.seina;
-  const work = pickWorks(site, b.works, 1, 1)[0];
+  const work = works[0];
   if (!work) return null;
   const wall = wallHex(b.wall, wallFor(colours(work)));
   return (
@@ -214,7 +229,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
         </Framed>
       </Link>
       <div className="hs-text">
-        <HeroText {...b} />
+        {words(b)}
         <Caption work={work} />
       </div>
     </section>

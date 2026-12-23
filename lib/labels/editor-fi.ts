@@ -7,6 +7,25 @@ type Widen<T> = T extends string
     : { [K in keyof T]: Widen<T[K]> };
 
 export const editorFi = {
+  // The CMS's first page on a new site: three steps, until they are done or closed.
+  firstSteps: {
+    greeting: "Tervetuloa!",
+    title: "Kolme askelta alkuun",
+    painting: "Lisää ensimmäinen maalaus",
+    paintingHint: "Ota kuva tai valitse valmis, kirjoita nimi ja koko, ja paina Julkaise.",
+    paintingWaiting: (title: string) => `”${title}” on vielä luonnos. Avaa se ja paina Julkaise, niin se näkyy sivustolla.`,
+    paintingDone: "Ensimmäinen teos on esillä.",
+    name: "Anna sivustolle nimi",
+    nameHint: "Kirjoita sivuston nimi ja oma nimesi, ja paina Julkaise.",
+    nameWaiting: "Nimi on tallessa luonnoksena. Avaa ja paina Julkaise, niin se näkyy sivustolla.",
+    nameDone: "Nimi näkyy sivustolla.",
+    home: "Katso etusivua ja tee siitä omasi",
+    homeHint: "Etusivu on koottu valmiiksi. Muuta mitä haluat ja paina Julkaise.",
+    homeWaiting: "Muutokset ovat tallessa luonnoksena. Avaa ja paina Julkaise, niin ne näkyvät sivustolla.",
+    homeDone: "Oma etusivusi on julkaistu.",
+    done: "tehty",
+    close: "Sulje tämä ohje"
+  },
   // Editing pages and the look on the real page: the editors' frame and panel, sections, the hero, works, versions.
   builder: {
     frameTitle: "Sivu sellaisena kuin se näkyy",
@@ -68,6 +87,9 @@ export const editorFi = {
     movedTo: (what: string, place: number, of: number) => `${what}, paikka ${place}/${of}.`,
     dropped: (what: string, place: number) => `${what} paikalla ${place}.`,
     moveCancelled: (what: string) => `${what}: siirto peruttu.`,
+    noWorksYet: "Osiot tulevat näkyviin sivulle, kun olet julkaissut ensimmäisen teoksen.",
+    notDrawn: "Tämä osio ei näy sivulla juuri nyt: sen teokset ovat jo esillä ylempänä, tai julkaistuja teoksia ei vielä ole. Se tulee näkyviin itsestään, kun julkaiset lisää teoksia.",
+    notDrawnBadge: "Näkyy, kun teoksia on enemmän",
     broken: "Tätä osiota ei voi näyttää, koska sen tiedot ovat vanhentuneet. Se ei näy sivulla; voit poistaa sen.",
     types: {
       hero: { name: "Aloituskuva", about: "Sivun avaava iso kuva ja otsikko. Kuusi tyyliä." },
@@ -85,6 +107,7 @@ export const editorFi = {
       none: "Ei vielä muita sivuja. Tee ensimmäinen alla.",
       notInMenu: "Ei valikossa",
       notPublic: "Ei vielä julkaistu",
+      homeStarter: "Valmis aloitussivu käytössä",
       changed: "Julkaisemattomia muutoksia",
       upToDate: "Julkaistu",
       handle: (what: string) => `Siirrä sivua ${what}`,
@@ -146,6 +169,7 @@ export const editorFi = {
       eyebrow: "Pieni rivi otsikon yllä",
       eyebrowHint: "Esimerkiksi taiteilijan nimi. Voi jättää tyhjäksi.",
       title: "Otsikko",
+      titleHint: (name: string) => `Jos jätät tämän tyhjäksi, otsikkona on ”${name}”.`,
       text: "Teksti",
       work: "Teos",
       works: "Teokset",
@@ -153,8 +177,8 @@ export const editorFi = {
       align: "Tekstin paikka",
       left: "Vasen",
       right: "Oikea",
-      light: "Valo syttyy teokseen",
-      lightHint: "Sivu avautuu hämärästä, ja valo nousee teokseen.",
+      light: "Valo syttyy maalaukselle",
+      lightHint: "Sivu aukeaa hämäränä, ja valo syttyy vähitellen.",
       focus: "Aloituskohta",
       focusHint: "Napauta kuvasta kohtaa, josta lähikuva alkaa.",
       duration: "Liukumisen kesto",
@@ -212,6 +236,7 @@ export const editorFi = {
       title: "Julkaistaanko?",
       lead: "Nämä muutokset tulevat näkyviin sivustolle:",
       firstTime: "Sivu tulee näkyviin sivustolle ensimmäistä kertaa.",
+      firstHome: "Oma etusivusi tulee valmiin aloitussivun tilalle.",
       alsoLook: (n: number) => `Julkaise samalla ulkoasun ${n === 1 ? "muutos" : `${n} muutosta`}`,
       alsoLookHint: "Esikatselu näyttää sivun uudella ulkoasulla. Jos jätät tämän pois, sivu näkyy sivustolla nykyisellä ulkoasulla.",
       confirm: "Julkaise",
@@ -262,7 +287,7 @@ export const editorFi = {
     siteName: "Sivuston nimi",
     siteNameHint: "Näkyy sivuston yläreunassa ja selaimen välilehdellä.",
     artist: "Taiteilijan nimi",
-    artistHint: "Näkyy teosten tiedoissa ja sivun alareunassa.",
+    artistHint: "Näkyy etusivulla, teosten tiedoissa ja sivujen alareunassa.",
     version: "Väriversio",
     versionIdeas: {
       huoneet: "Jokainen osio omassa maalatussa huoneessaan.",

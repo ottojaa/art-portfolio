@@ -109,9 +109,11 @@ export type ColourVersion = (typeof COLOUR_VERSIONS)[number];
  * that no longer fits loses only that field.
  */
 export const SETTINGS_VERSION = 1;
+/** The names a new site has until she gives it her own. */
+export const PLACEHOLDER_NAMES = { siteName: "Elämän värit", artist: "Taiteilijan nimi" };
 export const siteSettings = z.object({
-  siteName: z.string().trim().min(1).max(100).catch("Elämän värit"),
-  artist: z.string().trim().max(100).catch("Taiteilijan nimi"),
+  siteName: z.string().trim().min(1).max(100).catch(PLACEHOLDER_NAMES.siteName),
+  artist: z.string().trim().max(100).catch(PLACEHOLDER_NAMES.artist),
   colourVersion: z.enum(COLOUR_VERSIONS).catch("huoneet"),
   /** The painting's own colours as a stripe on its page and in the viewer. */
   stripe: z.boolean().catch(true),
@@ -123,6 +125,14 @@ export const siteSettings = z.object({
   searchVisible: z.boolean().catch(false)
 });
 export type SiteSettings = z.infer<typeof siteSettings>;
+
+/** The artist's name, or null while it is still the placeholder (or empty): visitors never see "Taiteilijan nimi". */
+export const artistName = (settings: Pick<SiteSettings, "artist">): string | null =>
+  settings.artist && settings.artist !== PLACEHOLDER_NAMES.artist ? settings.artist : null;
+/** The name a page can open with: the artist's, or the site's until there is one. */
+export const openingName = (settings: Pick<SiteSettings, "artist" | "siteName">): string => artistName(settings) ?? settings.siteName;
+/** Whether she has given the site either name. */
+export const isNamed = (settings: SiteSettings | null): boolean => Boolean(settings && (settings.siteName !== PLACEHOLDER_NAMES.siteName || artistName(settings)));
 
 export const defaultSettings = (): SiteSettings => siteSettings.parse({});
 export const emptyPage = (title = ""): PageContent => ({ title, inMenu: true, blocks: [] });

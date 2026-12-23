@@ -1,5 +1,6 @@
 // The all-works page: every work on one wall, with the colour filter.
 import { Hang, type WallScale } from "@/components/public/hang";
+import { Opening } from "@/components/public/opening";
 import { WorksWall } from "@/components/public/works-wall";
 import { t } from "@/lib/labels";
 import { COLOUR_FAMILIES, type ColourFamily } from "@/lib/photos/families";
@@ -22,9 +23,10 @@ export function filterFamilies(site: SiteData): ColourFamily[] | null {
   return site.settings.colourFilter ? COLOUR_FAMILIES.filter((c) => present.has(c)) : null;
 }
 
-/** All works on one wall, with the colour filter. `picked` are the colours asked for in the address. */
+/** All works on one wall, with the colour filter; before the first one, the opening wall. `picked` are the colours asked for in the address. */
 export function WorksView({ site, picked }: { site: SiteData; picked: ColourFamily[] }) {
   const { settings, works } = site;
+  if (!works.length) return <Opening title={t.site.allWorks} site={site} />;
   const families = filterFamilies(site);
   const shown = families ? picked.filter((c) => families.includes(c)) : [];
   return (
@@ -35,7 +37,6 @@ export function WorksView({ site, picked }: { site: SiteData; picked: ColourFami
       colours={works.map((w) => w.colours)}
       families={families}
     >
-      {works.length === 0 ? <p className="works-empty">{t.site.noWorksYet}</p> : null}
       <div className="wall-grid">
         {works.map((work, i) => (
           <Hang key={work.id} work={work} scale={SCALE} index={i} evenSizes={sizes(work)} hidden={!showsWork(work.colours, shown)} />

@@ -6,6 +6,7 @@ import { Icon } from "@/components/public/icon";
 import { Picture } from "@/components/public/picture";
 import { ViewButton } from "@/components/public/view-button";
 import { RoomSlot } from "@/components/room/room-slot";
+import { artistName } from "@/lib/documents/content";
 import { t } from "@/lib/labels";
 import { framing, labelRows, outerSize } from "@/lib/public/artwork-facts";
 import type { ViewerEntry } from "@/lib/public/queries";
@@ -86,7 +87,7 @@ export function ArtworkView({ work, site }: { work: PublicArtwork; site: SiteDat
         )}
       </div>
       <aside className="placard" style={accentStyle}>
-        <p className="artist">{site.settings.artist}</p>
+        {artistName(site.settings) ? <p className="artist">{artistName(site.settings)}</p> : null}
         <h1>
           <em>{work.title}</em>
           {work.year ? `, ${work.year}` : ""}

@@ -92,14 +92,16 @@ export function WorksWall({ attrs, title, total, colours, families, children }: 
       <div className="works-head" data-reveal="" suppressHydrationWarning>
         <h1>{title}</h1>
         <p>{t.site.worksCount(total)}.</p>
-        <div className="seg" role="group" aria-label={t.works.view}>
-          <button type="button" aria-pressed={!view.even} onClick={() => view.even && change({ ...view, even: false })}>
-            {t.works.trueSize}
-          </button>
-          <button type="button" aria-pressed={view.even} onClick={() => !view.even && change({ ...view, even: true })}>
-            {t.works.evenSize}
-          </button>
-        </div>
+        {total > 1 ? (
+          <div className="seg" role="group" aria-label={t.works.view}>
+            <button type="button" aria-pressed={!view.even} onClick={() => view.even && change({ ...view, even: false })}>
+              {t.works.trueSize}
+            </button>
+            <button type="button" aria-pressed={view.even} onClick={() => !view.even && change({ ...view, even: true })}>
+              {t.works.evenSize}
+            </button>
+          </div>
+        ) : null}
         {families && families.length > 1 ? (
           <div className="col-filter" role="group" aria-label={t.works.filterGroup}>
             <span className="cf-k">{t.works.filter}</span>

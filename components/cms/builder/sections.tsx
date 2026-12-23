@@ -23,7 +23,15 @@ export interface SectionActions {
   remove: (id: string) => void;
 }
 
-export function SectionList({ blocks, selected, actions }: { blocks: StoredBlock[]; selected: string | null; actions: SectionActions }) {
+interface SectionListProps {
+  blocks: StoredBlock[];
+  selected: string | null;
+  /** Sections the page leaves out until there are more works. */
+  resting?: ReadonlySet<string>;
+  actions: SectionActions;
+}
+
+export function SectionList({ blocks, selected, resting, actions }: SectionListProps) {
   const byId = new Map(blocks.map((block) => [block.id, block]));
   const name = (id: string) => (byId.get(id) ? blockName(byId.get(id)!) : "");
   const sortable = useSortable({
@@ -61,7 +69,7 @@ export function SectionList({ blocks, selected, actions }: { blocks: StoredBlock
                 <span className={styles.sectionThumb}>{SECTION_THUMBS[block.type] ?? null}</span>
                 <span className={styles.sectionText}>
                   <span className={styles.sectionName}>{label}</span>
-                  {block.hidden ? <span className={styles.badge}>{b.hiddenBadge}</span> : null}
+                  {block.hidden ? <span className={styles.badge}>{b.hiddenBadge}</span> : resting?.has(id) ? <span className={styles.badge}>{b.notDrawnBadge}</span> : null}
                 </span>
               </button>
               <span className={styles.stepButtons}>

@@ -25,9 +25,9 @@ function capped(lines: string[]) {
   return lines.length > MAX ? [...lines.slice(0, MAX - 1), `… ${lines.length - MAX + 1} muuta`] : lines;
 }
 
-/** A page's changes. `before` is null when it has never been published. */
-export function pageChanges(before: PageContent | null, after: PageContent): string[] {
-  if (!before) return [te.builder.publish.firstTime];
+/** A page's changes. `before` is null when it has never been published (visitors then see the starter as the home page). */
+export function pageChanges(before: PageContent | null, after: PageContent, isHome = false): string[] {
+  if (!before) return [isHome ? te.builder.publish.firstHome : te.builder.publish.firstTime];
   const lines: string[] = [];
   if (before.title !== after.title) lines.push(c.title(before.title, after.title));
   if (before.inMenu !== after.inMenu) lines.push(c.inMenu(after.inMenu));

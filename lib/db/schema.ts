@@ -62,6 +62,7 @@ export interface UsersTable {
   created_at: CreatedAt;
   password_changed_at: Timestamp;
   hearts_seen_at: Timestamp;
+  first_steps_closed_at: NullableTimestamp;
 }
 
 export interface SessionsTable {

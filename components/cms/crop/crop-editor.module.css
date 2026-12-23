@@ -248,3 +248,8 @@
     box-shadow: var(--shadow);
   }
 }
+
+/* Keyboard help is only noise on a phone. A screen reader still gets it from the picture's description. */
+@media (hover: none) {
+  .keys { display: none; }
+}
