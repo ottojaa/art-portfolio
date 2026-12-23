@@ -29,7 +29,7 @@ export function HeroText({ eyebrow, title, text }: { eyebrow: string; title: str
 export function Caption({ work, extra, className = "hero-cap" }: { work: PublicArtworkCard; extra?: string; className?: string }) {
   return (
     <p className={className}>
-      <Link href={`/teokset/${work.slug}`}>
+      <Link prefetch href={`/teokset/${work.slug}`}>
         <em>{work.title}</em>
         {work.year ? `, ${work.year}` : ""}
       </Link>
@@ -82,7 +82,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
         </div>
         <div className="hr-wall">
           {works.map((w, i) => (
-            <Link
+            <Link prefetch
               key={w.id}
               className="hr-art"
               href={`/teokset/${w.slug}`}
@@ -172,7 +172,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
         style={{ "--wall": wall, "--fx": `${b.focus.x}%`, "--fy": `${b.focus.y}%`, "--dur": `${b.duration}s`, "--ar": ratio(work) } as CSSProperties}
       >
         <div className="hl-frame">
-          <Link className="hl-art" href={`/teokset/${work.slug}`} aria-label={work.title}>
+          <Link prefetch className="hl-art" href={`/teokset/${work.slug}`} aria-label={work.title}>
             <Art work={work} sizes="(max-width: 760px) 100vw, 70vw" priority />
           </Link>
         </div>
@@ -203,7 +203,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
             ))}
           </div>
         </div>
-        <Link className="hv-art" href={`/teokset/${work.slug}`} aria-label={work.title} style={{ "--ar": outerRatio(work) } as CSSProperties}>
+        <Link prefetch className="hv-art" href={`/teokset/${work.slug}`} aria-label={work.title} style={{ "--ar": outerRatio(work) } as CSSProperties}>
           <Framed work={work}>
             <Art work={work} sizes="(max-width: 760px) 90vw, 40vw" priority />
           </Framed>
@@ -224,7 +224,7 @@ export function HeroView({ hero, site, first }: { hero: HeroProps; site: SiteDat
       style={{ "--wall": wall, "--accent": accentOf(colours(work)) } as CSSProperties}
     >
       <div className="hs-light" aria-hidden="true" />
-      <Link className="hs-art" href={`/teokset/${work.slug}`} aria-label={work.title} style={{ "--ar": outerRatio(work) } as CSSProperties}>
+      <Link prefetch className="hs-art" href={`/teokset/${work.slug}`} aria-label={work.title} style={{ "--ar": outerRatio(work) } as CSSProperties}>
         <Framed work={work}>
           <Art work={work} sizes="(max-width: 760px) 100vw, 60vw" priority />
         </Framed>

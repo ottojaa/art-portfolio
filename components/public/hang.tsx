@@ -44,7 +44,7 @@ export function Hang({
       data-colours={work.colours.join(" ")}
       hidden={hidden}
     >
-      <Link className="canvas" href={`/teokset/${work.slug}`} aria-label={work.title}>
+      <Link prefetch className="canvas" href={`/teokset/${work.slug}`} aria-label={work.title}>
         <Framed work={work}>
           {work.picture ? (
             <Picture picture={work.picture} alt={work.title} slug={work.slug} sizes={evenSizes ?? hangSizes(outer.w, scale)} />

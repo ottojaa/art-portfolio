@@ -36,7 +36,9 @@ h1, h2 { font-family: var(--serif); font-weight: 300; line-height: 1.05; margin:
 /* a hung painting */
 .canvas { display: block; position: relative; padding: 0; border: 0; background: none; box-shadow: var(--shadow); transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
 .canvas img { width: 100%; }
-a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0 1px 1px rgba(40,30,20,.10), 6px 14px 22px -8px rgba(40,30,20,.26), 22px 40px 70px -20px rgba(40,30,20,.3); }
+@media (hover: hover) { /* a tap would start the lift just as the page changes */
+  a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0 1px 1px rgba(40,30,20,.10), 6px 14px 22px -8px rgba(40,30,20,.26), 22px 40px 70px -20px rgba(40,30,20,.3); }
+}
 .is-photo .canvas, .canvas.is-photo { box-shadow: 0 0 0 1px var(--line); }
 .hang { margin: 0; width: calc(var(--wcm) * var(--k) * 1px); max-width: 100%; flex: none; }
 .label { margin-top: 18px; font-size: 13px; line-height: 1.45; color: var(--muted); }
@@ -48,6 +50,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 [data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
 [data-reveal].in, [data-reveal][data-seen] { opacity: 1; transform: none; }
 .hang[data-reveal] { transition-delay: calc(var(--i, 0) * 80ms); }
+html[data-arrived] [data-reveal][data-seen] { transition: none; } /* arrived with a page change: see settle() */
 
 .lead { font-family: var(--serif); font-size: clamp(20px, 1.6vw, 24px); line-height: 1.45; margin: 0 0 32px; max-width: 30ch; }
 .hero-cap { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin: 0; }
@@ -103,7 +106,7 @@ a.canvas:hover, button.canvas:hover { transform: translateY(-3px); box-shadow: 0
 .mode-scale .wall-grid { --k: 3; }
 .mode-even .wall-grid { align-items: flex-start; gap: 80px 48px; }
 .mode-even .hang { width: calc(var(--wcm) / var(--hcm) * 300px); max-width: 100%; }
-::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2,.75,.15,1); }
+::view-transition-group(*) { animation-duration: .4s; animation-timing-function: cubic-bezier(.2,.75,.15,1); }
 
 /* artwork page */
 .p-work { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px clamp(40px, 5vw, 96px); padding: 120px var(--pad) 0; align-items: center; }

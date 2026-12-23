@@ -51,7 +51,7 @@ export function Slideshow({ slides, interval, children }: { slides: Slide[]; int
     >
       <div className="hu-slides">
         {slides.map(({ work, tone, wall, ratio }, i) => (
-          <Link
+          <Link prefetch
             key={work.id}
             className={`hu-slide${i === index ? " on" : ""}`}
             href={`/teokset/${work.slug}`}

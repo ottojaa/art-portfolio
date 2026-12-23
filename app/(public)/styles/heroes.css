@@ -57,7 +57,7 @@
 .hr-art.framed { padding: 0; }
 /* Margins in % follow the item's width on every side, so the 10 cm mat stays even. */
 .hr-art.framed img { margin: var(--mat); width: calc(100% - 2 * var(--mat)); height: auto; aspect-ratio: var(--iar); object-fit: cover; }
-.hr-art:hover { transform: translateY(-4px); }
+@media (hover: hover) { .hr-art:hover { transform: translateY(-4px); } }
 .hr-text { animation: hs-fade 1.2s .2s var(--ease) both; }
 
 /* Värikenttä: a colour field taken from the painting, with its colours as stripes */

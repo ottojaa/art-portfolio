@@ -30,7 +30,7 @@ function neighbours(works: PublicArtworkCard[], id: string) {
 
 function Neighbour({ work, dir }: { work: PublicArtworkCard; dir: "prev" | "next" }) {
   return (
-    <Link className={`nb nb-${dir}`} href={`/teokset/${work.slug}`}>
+    <Link prefetch className={`nb nb-${dir}`} href={`/teokset/${work.slug}`}>
       <span className="nb-k">{dir === "prev" ? `←\u00a0${t.work.prev}` : `${t.work.next}\u00a0→`}</span>
       {work.picture ? <Picture picture={work.picture} alt="" slug={work.slug} sizes="88px" /> : null}
       <span className="nb-t">{work.title}</span>

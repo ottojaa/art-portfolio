@@ -104,6 +104,7 @@ section[data-block], .p-work[data-block], .sec-head, .room-head, .works-head, .s
 .site[data-stripe] .work-pal span { transform: none; }
 .vw-pal { position: absolute; left: 24px; top: 46px; display: flex; width: 140px; height: 4px; opacity: 0; transition: opacity .5s; pointer-events: none; }
 .vw-pal span { flex: 1; background: var(--c); }
+@media (max-width: 700px) { .vw-pal { left: 16px; top: 58px; } } /* below the size, which has a line of its own here */
 .site[data-stripe] .vw-pal { opacity: 1; }
 
 /* ===== The viewer in each version ===== */
