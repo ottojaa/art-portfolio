@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { blockDefinitions } from "@/blocks";
 import { heroSchema, HERO_STYLES } from "@/blocks/hero";
+import { fitHeader } from "@/components/public/fit-header";
 import { siteSettings } from "@/lib/documents/content";
 import { estimatedView, readability, readBanner, readNote, type PanoramaSettings } from "@/lib/heroes/readability";
 import { PageBlocks } from "@/lib/public/render-blocks";
@@ -58,7 +59,7 @@ describe("settings and block schemas", () => {
     });
     const hero = heroSchema.parse({});
     expect(hero.style).toBe("seina");
-    expect(hero.seina).toMatchObject({ works: [], wall: "auto", align: "left", light: true });
+    expect(hero.seina).toMatchObject({ works: [], wall: "auto", textSide: "right", light: true });
     expect(hero.lahikuva).toMatchObject({ focus: { x: 30, y: 72 }, duration: 7, wall: "kalkki" });
     expect(hero.ripustus).toMatchObject({ wall: "terra" });
     expect(hero.varikentta).toMatchObject({ colour: "auto", side: "right" });
@@ -91,6 +92,15 @@ describe("settings and block schemas", () => {
         expect(page).toContain(`hero-${style}`);
       }
     }
+  });
+
+  it("Seinällä's text is on the right of the painting unless she moves it, also on pages saved before it could move", () => {
+    const draw = (seina: unknown) => renderToStaticMarkup(<PageBlocks blocks={[{ id: "h", type: "hero", v: 1, props: { style: "seina", seina } }]} site={site} />);
+    expect(draw({})).toContain("text-right");
+    // Both of the old choices drew it there.
+    expect(draw({ align: "left" })).toContain("text-right");
+    expect(draw({ align: "right" })).toContain("text-right");
+    expect(draw({ align: "left", textSide: "left" })).toContain("text-left");
   });
 
   it("gives Graafinen's automatic bands in turn down the page", () => {
@@ -158,5 +168,27 @@ describe("the all-works address", () => {
     expect(showsWork(["sininen"], [])).toBe(true);
     expect(showsWork(["sininen"], ["punainen", "sininen"])).toBe(true);
     expect(showsWork(["sininen"], ["punainen"])).toBe(false);
+  });
+});
+
+describe("the header's fit", () => {
+  // The layout puts the function's source in the page, so it is run here from its source too.
+  const fit = new Function("getComputedStyle", `return (${fitHeader.toString()})`)(() => ({ paddingLeft: "20px", paddingRight: "20px", columnGap: "28px" })) as (head: unknown) => void;
+  const menuShown = (width: number, ...parts: number[]) => {
+    const attributes = new Set(["data-menu"]);
+    fit({
+      clientWidth: width,
+      querySelectorAll: () => parts.map((w) => ({ getBoundingClientRect: () => ({ width: w }) })),
+      setAttribute: (name: string) => attributes.add(name),
+      removeAttribute: (name: string) => attributes.delete(name)
+    });
+    return attributes.has("data-menu");
+  };
+
+  it("keeps the whole menu while it and the name fit with room between them, else asks for the button", () => {
+    expect(menuShown(390, 137, 138)).toBe(false);
+    expect(menuShown(390, 184, 138)).toBe(false);
+    expect(menuShown(390, 185, 138)).toBe(true);
+    expect(menuShown(320, 137, 138)).toBe(true);
   });
 });

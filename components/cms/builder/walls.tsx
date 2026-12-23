@@ -10,7 +10,7 @@ import styles from "./builder.module.css";
 const b = te.builder;
 const wallName = (key: string) => (t.room.walls as Record<string, string>)[key] ?? key;
 
-export const autoSwatch = (hex: string | null = null): Swatch => ({ value: "auto", name: b.auto, hex });
+export const autoSwatch = (hex: string | null = null, value = "auto"): Swatch => ({ value, name: b.auto, hex, auto: true });
 export const herWalls = (): Swatch[] => WALL_KEYS.map((k) => ({ value: k, name: wallName(k), hex: WALLS[k] }));
 export const bandSwatches = (): Swatch[] => BAND_KEYS.map((k) => ({ value: k, name: b.walls.bands[k], hex: BANDS[k] }));
 export const homeWalls = (): Swatch[] => (Object.keys(HOME_WALLS) as (keyof typeof HOME_WALLS)[]).map((k) => ({ value: k, name: wallName(k), hex: HOME_WALLS[k] }));

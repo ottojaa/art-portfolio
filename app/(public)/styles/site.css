@@ -19,6 +19,40 @@
   .site:has(> .site-main > .hero-panoraama.n-ink-light:first-child) .site-head:not(.scrolled) { color: #f6f1e9; }
 }
 
+/* Värikenttä on a phone: the colour field is on top, under the whole header. */
+@media (max-width: 760px) {
+  .site:has(> .site-main > .hero-varikentta.tone-dark:first-child) .site-head:not(.scrolled) { color: #f6f1e9; }
+}
+
+/* The header when the name and the menu don't fit on one line (data-menu, see fit-header.ts): the menu waits behind a
+   button and opens over the page, on the header's own paper. A name too long even for that goes on to a second line. */
+.menu-btn { display: none; }
+.site-head[data-menu] { align-items: center; }
+.site-head[data-menu] .brand { flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.15; padding-block: 10px; margin-block: -10px; }
+.site-head[data-menu] .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; margin: -5px -11px -5px 0; padding: 0; border: 0; background: none; }
+.menu-btn span { position: relative; width: 22px; height: 9px; }
+.menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform .3s var(--ease); }
+.menu-btn span::before { top: 0; }
+.menu-btn span::after { bottom: 0; }
+.menu-btn[aria-expanded="true"] span::before { transform: translateY(3.75px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] span::after { transform: translateY(-3.75px) rotate(-45deg); }
+.menu-veil { position: fixed; inset: 0; z-index: -1; }
+.site .site-head.scrolled.open { background: var(--menu-bg, var(--bg)); backdrop-filter: none; transition-property: padding, box-shadow; }
+/* Closing over a coloured wall turns the letters pale at once, so the paper under them goes at once too. */
+.site-head[data-menu]:not(.scrolled) { transition-property: padding, box-shadow; }
+.site[data-ver="valo"] .site-head { --menu-bg: var(--tint); }
+.site-head[data-menu] .nav-links { display: none; position: absolute; top: 100%; right: 0; width: 100%; max-height: calc(100dvh - 100%); overflow-y: auto;
+  flex-direction: column; gap: 0; padding: 8px var(--pad) 20px; background: var(--menu-bg, var(--bg)); box-shadow: 0 1px 0 var(--line), 0 24px 40px -24px rgba(31,29,26,.4); }
+.site-head[data-menu].open .nav-links { display: flex; animation: menu-in .25s var(--ease); }
+.site-head[data-menu] nav a { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 8px 0; font-family: var(--serif); font-size: 22px; line-height: 1.25; letter-spacing: .01em;
+  text-transform: none; white-space: normal; overflow-wrap: anywhere; }
+.site-head[data-menu] nav a + a { border-top: 1px solid var(--line); }
+.site-head[data-menu] nav a::after { display: none; }
+.site-head[data-menu] nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.site[data-ver="graafinen"] .site-head[data-menu] nav a[aria-current] { text-decoration: underline 3px var(--terra); }
+@media (min-width: 761px) { .site-head[data-menu] .nav-links { width: calc(300px + var(--pad)); padding-left: 32px; } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+
 /* Panoraama: the server's estimate for a computer, and for a phone; the measured values (set inline) win. */
 .hero-panoraama { --sc: var(--sc-w); --sa: var(--sa-w); --ta: var(--ta-w); --th: var(--th-w); }
 .hero-panoraama.ink-light a, .hero-panoraama.ink-dark a { color: inherit; }

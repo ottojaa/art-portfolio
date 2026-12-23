@@ -15,6 +15,7 @@ import { accentOf, wallFor } from "@/lib/site/colour";
 import { Swatches, Switch, type Swatch } from "./controls";
 import { PageFrame } from "./editor-shell";
 import { RoomControls } from "./room-controls";
+import { autoSwatch } from "./walls";
 import styles from "./builder.module.css";
 
 const a = te.artworkLook;
@@ -34,7 +35,7 @@ const FIELD: Record<ColourVersion, "wallColour" | "valoTint" | "bandColour"> = {
 const DRAW_WIDTH = { phone: 400, computer: 1280 } as const;
 
 function options(version: ColourVersion, autoHex: string | null): Swatch[] {
-  const auto: Swatch = { value: "", name: b.auto, hex: autoHex };
+  const auto = autoSwatch(autoHex, "");
   if (version === "graafinen") return [auto, ...BAND_KEYS.map((k) => ({ value: BANDS[k], name: b.walls.bands[k], hex: BANDS[k] }))];
   return [auto, ...WALL_KEYS.map((k) => ({ value: WALLS[k], name: wallName(k), hex: WALLS[k] }))];
 }
